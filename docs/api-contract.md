@@ -1,6 +1,6 @@
 # Korban Kasih API contract
 
-This is the contract between the React front end (this repo) and the Laravel API. The backend implements it. If the backend prompt and this file disagree on a path or a field, this file wins, and the backend records the difference in `docs/backend-notes.md`.
+This is the contract between the React front end (`frontend/`) and the Laravel API (`backend/`). The backend implements it. If the backend prompt and this file disagree on a path or a field, this file wins, and the backend records the difference in `docs/backend-notes.md`.
 
 Sources of truth in this repo:
 

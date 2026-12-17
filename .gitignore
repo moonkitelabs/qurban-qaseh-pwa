@@ -7,6 +7,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Node / Vite (frontend/)
 node_modules
 dist
 dist-ssr
@@ -25,4 +26,20 @@ dist-ssr
 .env
 
 # Client logo, pending usage confirmation
-public/angkasa-caps.png
+frontend/public/angkasa-caps.png
+
+# Laravel (backend/)
+backend/vendor/
+backend/.env
+backend/.env.backup
+backend/.env.production
+backend/.phpunit.result.cache
+backend/.phpunit.cache/
+backend/public/storage
+backend/public/hot
+backend/public/build
+backend/storage/*.key
+backend/storage/pail
+backend/auth.json
+backend/Homestead.json
+backend/Homestead.yaml

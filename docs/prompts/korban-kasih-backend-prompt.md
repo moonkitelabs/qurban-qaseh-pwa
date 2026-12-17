@@ -2,7 +2,7 @@
 
 You are building the **production backend** for **Korban Kasih**, a platform where **ANGKASA members** book and pay in full for **overseas qurban** programmes run by **one organiser (Penganjur)**. **Co-operatives registered under ANGKASA** act as referral agents and earn commission. **Overseas implementers (Pelaksana)** upload proof.
 
-The React front end already exists as a prototype. It calls the API only through `src/api/`, and **`docs/api-contract.md` in the front-end repo is the contract you implement**. Where this prompt and that file disagree on a path or field name, follow the contract file and note the difference in `docs/backend-notes.md`.
+The React front end already exists as a prototype. It lives in `frontend/` of this monorepo and calls the API only through `frontend/src/api/`, and **`docs/api-contract.md` at the repo root is the contract you implement**. Where this prompt and that file disagree on a path or field name, follow the contract file and note the difference in `docs/backend-notes.md`.
 
 Work autonomously and in the build order in section 14. Do not stop to ask questions. Where something is undecided, use the default given here, make it configurable, and record it in `docs/backend-notes.md`.
 

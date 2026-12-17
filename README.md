@@ -13,11 +13,21 @@ Portals:
 | Pelaksana field app | `/pelaksana` (mobile, offline-capable) | Implementing partners overseas |
 | Demo guide | `/demo` | Walkthrough scripts, sample data, email previews |
 
+## Repository layout
+
+This is a monorepo:
+
+- `frontend/`: the React + Vite PWA described below (deploys to Vercel)
+- `backend/`: the Laravel API (to be built; deploys to DigitalOcean)
+- `docs/api-contract.md`: the contract between the two
+- `docs/prompts/`: original frontend and backend briefs
+
 ## Run it
 
-Requires Node 22+.
+Requires Node 22+. Run these from `frontend/`.
 
 ```bash
+cd frontend
 npm install
 npm run dev          # http://localhost:5173
 npm run build        # type-check (tsc -b) + production build into dist/ (with PWA service worker)
@@ -25,7 +35,7 @@ npm run preview      # serve the build locally
 npm run lint         # oxlint
 ```
 
-Copy `.env.example` to `.env` to change settings. The default `VITE_API_MODE=mock` needs no backend.
+Copy `frontend/.env.example` to `frontend/.env` to change settings. The default `VITE_API_MODE=mock` needs no backend.
 
 ## Using the demo
 
@@ -68,7 +78,7 @@ Email previews (OTP, receipt, allocation, slaughter, report and certificate) are
 ## Project structure
 
 ```
-src/
+frontend/src/
   api/            the only data access layer
     index.ts      exports `api` = mockApi or httpApi (VITE_API_MODE)
     types.ts      all request/response types
@@ -82,8 +92,9 @@ src/
   portals/        public, admin, penganjur, agen, pelaksana
   demo/           persona switcher, demo guide, email previews
   brand.ts        name, organiser placeholders, colours, WhatsApp
+backend/               Laravel API (not built yet)
 docs/api-contract.md   contract for the Laravel backend
-prompts/               original frontend and backend briefs
+docs/prompts/          original frontend and backend briefs
 ```
 
 Screens never touch the store directly; they call `api.*`. Every mutation invalidates all queries, so a change in one portal shows everywhere at once.
@@ -91,6 +102,7 @@ Screens never touch the store directly; they call `api.*`. Every mutation invali
 ## Switching to the real API
 
 ```bash
+cd frontend
 VITE_API_MODE=http VITE_API_BASE_URL=https://api.staging.korbankasih.com npm run dev
 ```
 
@@ -100,15 +112,15 @@ VITE_API_MODE=http VITE_API_BASE_URL=https://api.staging.korbankasih.com npm run
 
 The app is a static SPA.
 
-1. Import the repo in Vercel (framework preset: Vite). Build command `npm run build`, output `dist`.
+1. Import the repo in Vercel and set **Root Directory** to `frontend` (framework preset: Vite). Build command `npm run build`, output `dist`.
 2. Set `VITE_API_MODE=mock` (or `http` plus `VITE_API_BASE_URL`).
-3. `vercel.json` rewrites all routes to `index.html`. For Netlify or Cloudflare Pages, `public/_redirects` does the same.
+3. `frontend/vercel.json` rewrites all routes to `index.html`. For Netlify or Cloudflare Pages, `frontend/public/_redirects` does the same.
 
 The PWA manifest starts at `/pelaksana` so partners can install the field app to their home screen.
 
 ## Placeholders awaiting the client
 
-All are in `src/brand.ts`. The organiser details, WhatsApp number and anti-scam text can also be changed in the demo at Admin → Tetapan → Platform.
+All are in `frontend/src/brand.ts`. The organiser details, WhatsApp number and anti-scam text can also be changed in the demo at Admin → Tetapan → Platform.
 
 - `[NAMA PENGANJUR]`, `[NO. PENDAFTARAN]`, `[NO. LESEN KUTIPAN]`, `[ALAMAT PENGANJUR]`
 - WhatsApp number `60XXXXXXXXX`, phone `03-XXXX XXXX`

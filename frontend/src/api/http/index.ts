@@ -1,5 +1,5 @@
 /**
- * The real API implementation (Laravel, see docs/api-contract.md). Fully written, unused while
+ * The real API implementation (Laravel, see docs/api-contract.md at the repo root). Fully written, unused while
  * VITE_API_MODE=mock. Every function mirrors the mock signature so screens do not change.
  */
 import type { mockApi } from '../mock'
