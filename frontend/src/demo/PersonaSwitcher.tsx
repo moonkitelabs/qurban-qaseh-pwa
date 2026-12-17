@@ -62,24 +62,24 @@ export function PersonaSwitcher() {
             {PERSONAS.map((p) => (
               <li key={p.id}>
                 <button type="button" disabled={busy} onClick={async () => { setBusy(true); await switchPersona(p.id); setBusy(false); setOpen(false); nav(p.home); toast.info(`Persona: ${p.label}`) }}
-                  className={cx('flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-lav', cur === p.id && 'bg-lav')}>
-                  <span className={cx('size-2.5 shrink-0 rounded-full', cur === p.id ? 'bg-ok' : 'bg-lav-2')} aria-hidden />
+                  className={cx('flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-soft', cur === p.id && 'bg-soft')}>
+                  <span className={cx('size-2.5 shrink-0 rounded-full', cur === p.id ? 'bg-ok' : 'bg-sand')} aria-hidden />
                   <span className="min-w-0"><span className="block text-sm font-bold text-ink">{p.label}</span><span className="block truncate text-xs text-text-3">{p.sub}</span></span>
                 </button>
               </li>
             ))}
           </ul>
           <div className="grid grid-cols-2 gap-1.5 border-t border-line p-2">
-            <Link to="/demo" onClick={() => setOpen(false)} className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl text-sm font-bold text-navy hover:bg-lav"><BookOpen className="size-4" /> Panduan demo</Link>
+            <Link to="/demo" onClick={() => setOpen(false)} className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl text-sm font-bold text-forest hover:bg-soft"><BookOpen className="size-4" /> Panduan demo</Link>
             <button type="button" disabled={busy} onClick={async () => { if (!confirm('Pulihkan semua data demo kepada asal? Semua perubahan akan hilang.')) return; setBusy(true); await resetDemoData(); setBusy(false); setOpen(false); nav('/'); toast.ok('Data demo dipulihkan') }}
               className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl text-sm font-bold text-bad hover:bg-bad-bg"><RotateCcw className="size-4" /> Reset data demo</button>
           </div>
         </div>
       )}
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`Mod demo · ${label}`}
-        className={cx('flex min-h-11 items-center gap-2 rounded-full border-2 border-dashed border-navy-muted bg-white/95 text-sm font-bold text-ink shadow-lg backdrop-blur hover:border-navy', phone ? 'size-11 justify-center' : 'max-sm:size-11 max-sm:justify-center sm:px-3.5')}>
-        <FlaskConical className="size-4 shrink-0 text-navy" aria-hidden />
-        <span className={cx('items-center gap-2', phone ? 'hidden' : 'hidden sm:flex')}>Mod demo · <span className="max-w-28 truncate text-navy">{label}</span>
+        className={cx('flex min-h-11 items-center gap-2 rounded-full border-2 border-dashed border-forest-muted bg-white/95 text-sm font-bold text-ink shadow-lg backdrop-blur hover:border-forest', phone ? 'size-11 justify-center' : 'max-sm:size-11 max-sm:justify-center sm:px-3.5')}>
+        <FlaskConical className="size-4 shrink-0 text-forest" aria-hidden />
+        <span className={cx('items-center gap-2', phone ? 'hidden' : 'hidden sm:flex')}>Mod demo · <span className="max-w-28 truncate text-forest">{label}</span>
           <ChevronDown className={cx('size-4 transition-transform', open && 'rotate-180')} aria-hidden /></span>
       </button>
     </div>

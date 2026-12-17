@@ -19,8 +19,8 @@ export default defineConfig({
         start_url: '/pelaksana',
         scope: '/',
         display: 'standalone',
-        background_color: '#F5F8FB',
-        theme_color: '#0070B0',
+        background_color: '#FBF8F1',
+        theme_color: '#1F5135',
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },

@@ -19,18 +19,18 @@ export function QrCode({ value, size = 160, className, label }: { value: string;
   }, [value])
   const finder = (x: number, y: number) => (
     <g key={`${x}-${y}`}>
-      <rect x={x} y={y} width={7} height={7} fill="#0D2436" />
+      <rect x={x} y={y} width={7} height={7} fill="#1C2B22" />
       <rect x={x + 1} y={y + 1} width={5} height={5} fill="#fff" />
-      <rect x={x + 2} y={y + 2} width={3} height={3} fill="#0D2436" />
+      <rect x={x + 2} y={y + 2} width={3} height={3} fill="#1C2B22" />
     </g>
   )
   return (
     <svg viewBox={`-2 -2 ${n + 4} ${n + 4}`} width={size} height={size} className={className} role="img" aria-label={label ?? `Kod QR untuk ${value}`} shapeRendering="crispEdges">
       <rect x={-2} y={-2} width={n + 4} height={n + 4} fill="#fff" />
-      {cells.map(([x, y]) => <rect key={`${x}.${y}`} x={x} y={y} width={1} height={1} fill="#0D2436" />)}
+      {cells.map(([x, y]) => <rect key={`${x}.${y}`} x={x} y={y} width={1} height={1} fill="#1C2B22" />)}
       {finder(0, 0)}{finder(n - 7, 0)}{finder(0, n - 7)}
-      <rect x={n / 2 - 2.5} y={n / 2 - 2.5} width={5} height={5} rx={1} fill="#0070B0" />
-      <path d={`M${n / 2} ${n / 2 + 1.4}s-1.6-1-1.6-2.1c0-.6.4-1.1 1-1.1.3 0 .5.1.6.3.1-.2.3-.3.6-.3.6 0 1 .5 1 1.1 0 1.1-1.6 2.1-1.6 2.1z`} fill="#F2A900" />
+      <rect x={n / 2 - 2.5} y={n / 2 - 2.5} width={5} height={5} rx={1} fill="#1F5135" />
+      <path d={`M${n / 2} ${n / 2 + 1.4}s-1.6-1-1.6-2.1c0-.6.4-1.1 1-1.1.3 0 .5.1.6.3.1-.2.3-.3.6-.3.6 0 1 .5 1 1.1 0 1.1-1.6 2.1-1.6 2.1z`} fill="#C9962E" />
     </svg>
   )
 }

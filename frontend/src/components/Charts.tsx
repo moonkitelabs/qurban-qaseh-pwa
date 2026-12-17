@@ -1,20 +1,22 @@
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { brand } from '@/brand'
 import { money, moneyShort, num } from '@/lib/format'
 
-const NAVY = '#0070B0', AMBER = '#F2A900', MUTED = '#2A84B8', LAV2 = '#C8DDEC'
-export const chartColors = [NAVY, AMBER, MUTED, '#1E6B45', '#8A1C14', LAV2]
+const FOREST = brand.colors.forest, GOLD = brand.colors.gold, MUTED = brand.colors.forestMuted, SAND = brand.colors.sand
+export const chartColors = [FOREST, GOLD, MUTED, '#7A5410', '#8A1C14', SAND]
+const GRID = brand.colors.border, TICK = brand.colors.text3
 
-const tip = { contentStyle: { borderRadius: 12, border: '1px solid #DCE6EF', fontFamily: 'Plus Jakarta Sans', fontSize: 13 }, cursor: { fill: '#E8F2F9' } }
+const tip = { contentStyle: { borderRadius: 12, border: `1px solid ${GRID}`, fontFamily: 'Plus Jakarta Sans', fontSize: 13 }, cursor: { fill: brand.colors.soft } }
 
 export function MoneyBarChart({ data, xKey, yKey, height = 240 }: { data: Record<string, unknown>[]; xKey: string; yKey: string; height?: number }) {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-        <CartesianGrid vertical={false} stroke="#DCE6EF" />
-        <XAxis dataKey={xKey} tickLine={false} axisLine={false} tick={{ fill: '#566B7E', fontSize: 12 }} />
-        <YAxis tickLine={false} axisLine={false} tick={{ fill: '#566B7E', fontSize: 12 }} tickFormatter={(v: number) => moneyShort(v)} width={72} />
+        <CartesianGrid vertical={false} stroke={GRID} />
+        <XAxis dataKey={xKey} tickLine={false} axisLine={false} tick={{ fill: TICK, fontSize: 12 }} />
+        <YAxis tickLine={false} axisLine={false} tick={{ fill: TICK, fontSize: 12 }} tickFormatter={(v: number) => moneyShort(v)} width={72} />
         <Tooltip {...tip} formatter={(v) => [money(Number(v)), 'Kutipan']} />
-        <Bar dataKey={yKey} fill={NAVY} radius={[6, 6, 0, 0]} maxBarSize={56} />
+        <Bar dataKey={yKey} fill={FOREST} radius={[6, 6, 0, 0]} maxBarSize={56} />
       </BarChart>
     </ResponsiveContainer>
   )
@@ -24,9 +26,9 @@ export function CountBarChart({ data, xKey, yKey, height = 240, colors, valueLab
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-        <CartesianGrid vertical={false} stroke="#DCE6EF" />
-        <XAxis dataKey={xKey} tickLine={false} axisLine={false} tick={{ fill: '#566B7E', fontSize: 11 }} interval={0} />
-        <YAxis tickLine={false} axisLine={false} tick={{ fill: '#566B7E', fontSize: 12 }} allowDecimals={false} />
+        <CartesianGrid vertical={false} stroke={GRID} />
+        <XAxis dataKey={xKey} tickLine={false} axisLine={false} tick={{ fill: TICK, fontSize: 11 }} interval={0} />
+        <YAxis tickLine={false} axisLine={false} tick={{ fill: TICK, fontSize: 12 }} allowDecimals={false} />
         <Tooltip {...tip} formatter={(v) => [num(Number(v)), valueLabel]} />
         <Bar dataKey={yKey} radius={[6, 6, 0, 0]} maxBarSize={56}>
           {data.map((_, i) => <Cell key={i} fill={(colors ?? chartColors)[i % (colors ?? chartColors).length]} />)}
@@ -47,8 +49,8 @@ export function HBars({ items, format = 'money' }: { items: { label: string; val
             <span className="min-w-0 truncate font-semibold text-ink">{it.label}{it.sub && <span className="ml-1.5 text-xs font-normal text-text-3">{it.sub}</span>}</span>
             <span className="shrink-0 font-bold tabular-nums text-ink">{format === 'money' ? money(it.value) : num(it.value)}</span>
           </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-lav">
-            <div className="h-full rounded-full" style={{ width: `${(it.value / max) * 100}%`, background: it.highlight ? AMBER : NAVY }} />
+          <div className="h-2.5 overflow-hidden rounded-full bg-soft">
+            <div className="h-full rounded-full" style={{ width: `${(it.value / max) * 100}%`, background: it.highlight ? GOLD : FOREST }} />
           </div>
         </li>
       ))}
@@ -65,8 +67,8 @@ export function Funnel({ steps }: { steps: { label: string; value: number }[] })
         return (
           <li key={s.label}>
             <div className="flex items-center gap-3">
-              <div className="relative h-12 flex-1 overflow-hidden rounded-xl bg-lav">
-                <div className="flex h-full items-center rounded-xl px-4" style={{ width: `${Math.max(18, (s.value / max) * 100)}%`, background: i === steps.length - 1 ? AMBER : i === 0 ? NAVY : MUTED }}>
+              <div className="relative h-12 flex-1 overflow-hidden rounded-xl bg-soft">
+                <div className="flex h-full items-center rounded-xl px-4" style={{ width: `${Math.max(18, (s.value / max) * 100)}%`, background: i === steps.length - 1 ? GOLD : i === 0 ? FOREST : MUTED }}>
                   <span className={i === steps.length - 1 ? 'font-extrabold text-ink' : 'font-extrabold text-white'}>{num(s.value)}</span>
                 </div>
               </div>

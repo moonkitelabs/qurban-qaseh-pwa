@@ -16,13 +16,13 @@ function HeroStatusCard() {
         <p className="text-xs font-bold uppercase tracking-wider text-text-3">Status qurban</p>
         <span className="rounded-full bg-ok-bg px-2.5 py-1 text-xs font-bold text-ok">Disembelih</span>
       </div>
-      <p className="mt-2 font-mono text-sm font-bold text-navy">KK27-0142</p>
+      <p className="mt-2 font-mono text-sm font-bold text-forest">KK27-0142</p>
       <p className="text-sm text-text-2">Qurban Kemboja 2027 · 2 bahagian</p>
       <Placeholder label="Video sembelihan K-012" icon={<Video className="size-6" />} className="mt-4 aspect-video" />
       <ol className="mt-4 space-y-2.5 text-sm">
         {[['Bayaran diterima', 'FPX · Maybank2u', true], ['Diagih ke haiwan', 'Lembu K-012 · 7/7 penuh', true], ['Disembelih', 'Video & foto tersedia', true], ['Diagihkan', 'Menunggu laporan', false]].map(([l, d, done]) => (
           <li key={l as string} className="flex items-start gap-2.5">
-            <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${done ? 'bg-ok text-white' : 'border-2 border-lav-2'}`} aria-hidden>{done && <Check className="size-3" strokeWidth={3} />}</span>
+            <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${done ? 'bg-ok text-white' : 'border-2 border-sand'}`} aria-hidden>{done && <Check className="size-3" strokeWidth={3} />}</span>
             <span><span className="font-bold">{l}</span><span className="block text-xs text-text-3">{d}</span></span>
           </li>
         ))}
@@ -47,10 +47,10 @@ export default function Home() {
     <>
       <Seo title="Korban Kasih · Program qurban luar negara khas untuk ahli ANGKASA" path="/" />
       {/* Hero */}
-      <section className="bg-navy text-white">
+      <section className="bg-forest text-white">
         <div className="container-page grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.15fr_1fr] lg:py-20">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber px-3 py-1 text-xs font-extrabold text-ink"><ShieldCheck className="size-3.5" aria-hidden /> Khas untuk ahli ANGKASA</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-xs font-extrabold text-ink"><ShieldCheck className="size-3.5" aria-hidden /> Khas untuk ahli ANGKASA</span>
             <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] sm:text-5xl lg:text-[56px]">Qurban anda sampai ke yang memerlukan.</h1>
             <p className="mt-5 max-w-xl text-base text-white/85 sm:text-lg">Program qurban luar negara untuk ahli ANGKASA. Sahkan keahlian, bayar penuh dengan FPX atau DuitNow QR, dan terima video, laporan agihan serta sijil digital.</p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -59,7 +59,7 @@ export default function Home() {
             </div>
             <ul className="mt-7 grid gap-2.5 text-sm text-white/90 sm:grid-cols-3">
               {['Disahkan dengan no. keahlian ANGKASA', 'FPX & DuitNow QR', 'Video untuk setiap haiwan'].map((t) => (
-                <li key={t} className="flex items-start gap-2"><span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-amber text-ink" aria-hidden><Check className="size-3" strokeWidth={3} /></span>{t}</li>
+                <li key={t} className="flex items-start gap-2"><span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-gold text-ink" aria-hidden><Check className="size-3" strokeWidth={3} /></span>{t}</li>
               ))}
             </ul>
           </div>
@@ -70,12 +70,12 @@ export default function Home() {
       {/* Eligibility strip */}
       <section className="border-b border-line bg-white">
         <div className="container-page grid gap-6 py-8 md:grid-cols-[auto_1fr_auto] md:items-center">
-          <div className="grid size-12 place-items-center rounded-2xl bg-lav text-navy" aria-hidden><Users className="size-6" /></div>
+          <div className="grid size-12 place-items-center rounded-2xl bg-soft text-forest" aria-hidden><Users className="size-6" /></div>
           <div>
             <h2 className="text-lg font-extrabold">Siapa boleh menyertai?</h2>
             <p className="mt-1 text-sm text-text-2">Ahli ANGKASA yang aktif, dengan nombor keahlian dan nombor kad pengenalan. Nama peserta boleh terdiri daripada ahli keluarga atau arwah.</p>
           </div>
-          <Link to="/soalan-lazim" className="text-sm font-bold text-navy underline-offset-4 hover:underline">Tidak pasti nombor keahlian anda? Hubungi koperasi anda atau ANGKASA.</Link>
+          <Link to="/soalan-lazim" className="text-sm font-bold text-forest underline-offset-4 hover:underline">Tidak pasti nombor keahlian anda? Hubungi koperasi anda atau ANGKASA.</Link>
         </div>
       </section>
 
@@ -83,7 +83,7 @@ export default function Home() {
       <section className="container-page py-14" aria-labelledby="program-title">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-navy-muted">Aidiladha 1448H</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-forest-muted">Aidiladha 1448H</p>
             <h2 id="program-title" className="text-2xl font-extrabold sm:text-3xl">Program dibuka</h2>
           </div>
           <FilterChips label="Tapis jenis haiwan" value={filter} onChange={setFilter} options={[{ id: 'semua', label: 'Semua' }, { id: 'lembu', label: 'Lembu' }, { id: 'kambing', label: 'Kambing' }]} />
@@ -102,8 +102,8 @@ export default function Home() {
           <ol className="grid grid-cols-1 gap-4 md:grid-cols-5">
             {STEPS.map((s, i) => (
               <li key={s.title} className="relative rounded-card border border-line bg-bg p-5">
-                <span className="absolute right-4 top-4 text-3xl font-extrabold text-lav-2" aria-hidden>{i + 1}</span>
-                <span className="grid size-11 place-items-center rounded-xl bg-navy text-amber" aria-hidden><s.icon className="size-5" /></span>
+                <span className="absolute right-4 top-4 text-3xl font-extrabold text-sand" aria-hidden>{i + 1}</span>
+                <span className="grid size-11 place-items-center rounded-xl bg-forest text-gold" aria-hidden><s.icon className="size-5" /></span>
                 <h3 className="mt-4 font-extrabold">{s.title}</h3>
                 <p className="mt-1.5 text-sm text-text-2">{s.text}</p>
               </li>
@@ -123,7 +123,7 @@ export default function Home() {
               return (
                 <div key={l as string} className="flex items-center gap-4 rounded-card border border-line bg-white p-5">
                   <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-warn-bg text-warn" aria-hidden><Icon className="size-6" /></span>
-                  <div><p className="text-3xl font-extrabold text-navy">{n as string}</p><p className="text-sm text-text-2">{l as string}</p></div>
+                  <div><p className="text-3xl font-extrabold text-forest">{n as string}</p><p className="text-sm text-text-2">{l as string}</p></div>
                 </div>
               )
             })}
@@ -139,7 +139,7 @@ export default function Home() {
       </section>
 
       {/* Agent */}
-      <section id="agen" className="scroll-mt-20 bg-navy py-14 text-white">
+      <section id="agen" className="scroll-mt-20 bg-forest py-14 text-white">
         <div className="container-page grid gap-10 lg:grid-cols-2 lg:items-center">
           <div>
             <SectionTitle light eyebrow="Untuk koperasi" title="Jadi agen Korban Kasih" sub="Program agen hanya untuk koperasi yang berdaftar di bawah ANGKASA. Individu, yayasan, NGO, persatuan dan masjid tidak layak memohon." />
@@ -151,12 +151,12 @@ export default function Home() {
               const Icon = I as typeof LinkIcon
               return (
                 <li key={t as string} className="flex gap-3 rounded-card border border-white/15 bg-white/5 p-4">
-                  <Icon className="size-6 shrink-0 text-amber" aria-hidden />
+                  <Icon className="size-6 shrink-0 text-gold" aria-hidden />
                   <div><p className="font-bold">{t as string}</p><p className="mt-0.5 text-sm text-white/80">{d as string}</p></div>
                 </li>
               )
             })}
-            <li className="flex gap-3 rounded-card border border-amber/40 bg-amber/10 p-4 text-sm text-white/90"><ClipboardCheck className="size-6 shrink-0 text-amber" aria-hidden />Agen hanya berkongsi pautan dan kod QR. Agen tidak menempah bagi pihak ahli dan tidak sekali-kali menerima wang.</li>
+            <li className="flex gap-3 rounded-card border border-gold/40 bg-gold/10 p-4 text-sm text-white/90"><ClipboardCheck className="size-6 shrink-0 text-gold" aria-hidden />Agen hanya berkongsi pautan dan kod QR. Agen tidak menempah bagi pihak ahli dan tidak sekali-kali menerima wang.</li>
           </ul>
         </div>
       </section>
@@ -168,13 +168,13 @@ export default function Home() {
           {FAQ.map((f) => (
             <details key={f.q} className="group rounded-card border border-line bg-white">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 font-bold text-ink">
-                {f.q}<span className="text-xl text-navy transition-transform group-open:rotate-45" aria-hidden>+</span>
+                {f.q}<span className="text-xl text-forest transition-transform group-open:rotate-45" aria-hidden>+</span>
               </summary>
               <p className="px-5 pb-5 text-sm leading-relaxed text-text-2">{f.a}</p>
             </details>
           ))}
         </div>
-        <div className="mt-6 text-center"><Link to="/soalan-lazim" className="font-bold text-navy hover:underline">Lihat semua soalan lazim</Link></div>
+        <div className="mt-6 text-center"><Link to="/soalan-lazim" className="font-bold text-forest hover:underline">Lihat semua soalan lazim</Link></div>
       </section>
     </>
   )

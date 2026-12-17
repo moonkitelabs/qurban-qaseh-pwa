@@ -33,7 +33,7 @@ export function RequireRole({ role, children }: { role: Exclude<Role, 'ahli'>; c
     <div className="grid min-h-screen place-items-center bg-bg p-4">
       <div className="w-full max-w-md rounded-card border border-line bg-white p-6 text-center sm:p-8">
         <Logo className="justify-center" />
-        <div className="mx-auto mt-6 grid size-12 place-items-center rounded-2xl bg-lav text-navy"><Lock className="size-6" aria-hidden /></div>
+        <div className="mx-auto mt-6 grid size-12 place-items-center rounded-2xl bg-soft text-forest"><Lock className="size-6" aria-hidden /></div>
         <h1 className="mt-4 text-xl font-extrabold">Portal {info.label}</h1>
         <p className="mt-2 text-sm text-text-2">Bahagian ini hanya untuk pengguna berperanan <strong>{info.label}</strong>. Dalam sistem sebenar, pengguna log masuk dengan e-mel dan kata laluan{role === 'admin' ? ' serta pengesahan dua langkah' : ''}.</p>
         <div className="mt-6 space-y-2">

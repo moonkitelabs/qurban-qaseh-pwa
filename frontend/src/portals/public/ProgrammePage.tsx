@@ -37,13 +37,13 @@ export default function ProgrammePage() {
     <div className="container-page py-8 max-lg:pb-28">
       <Seo title={p.seoTitle} description={p.seoDescription} path={`/p/${p.slug}`} />
       <nav aria-label="Serbuk roti" className="mb-4 flex items-center gap-1 text-sm text-text-3">
-        <Link to="/" className="hover:text-navy hover:underline">Utama</Link><ChevronRight className="size-4" aria-hidden />
-        <Link to="/program" className="hover:text-navy hover:underline">Program</Link><ChevronRight className="size-4" aria-hidden />
+        <Link to="/" className="hover:text-forest hover:underline">Utama</Link><ChevronRight className="size-4" aria-hidden />
+        <Link to="/program" className="hover:text-forest hover:underline">Program</Link><ChevronRight className="size-4" aria-hidden />
         <span className="text-ink" aria-current="page">{p.title}</span>
       </nav>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-text-2"><MapPin className="size-4 text-navy" aria-hidden />{p.country} · Aidiladha {p.season}</p>
+          <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-text-2"><MapPin className="size-4 text-forest" aria-hidden />{p.country} · Aidiladha {p.season}</p>
           <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{p.title}</h1>
           <p className="mt-1 text-text-2">{p.region}</p>
           <Placeholder label={p.coverLabel} icon={<ImageIcon className="size-8" />} className="mt-6 aspect-[16/8]" />
@@ -54,7 +54,7 @@ export default function ProgrammePage() {
               const Icon = I as typeof Clock
               return (
                 <div key={l as string} className="rounded-card border border-line bg-white p-4">
-                  <Icon className="size-5 text-navy" aria-hidden />
+                  <Icon className="size-5 text-forest" aria-hidden />
                   <p className="mt-2 text-xs font-bold uppercase tracking-wide text-text-3">{l as string}</p>
                   <p className="font-extrabold text-ink">{v as string}</p>
                 </div>
@@ -68,7 +68,7 @@ export default function ProgrammePage() {
               const Icon = I as typeof Video
               return (
                 <li key={t as string} className="flex gap-3 rounded-card border border-line bg-white p-4">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-lav text-navy" aria-hidden><Icon className="size-5" /></span>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-soft text-forest" aria-hidden><Icon className="size-5" /></span>
                   <div><p className="font-bold"><span className="text-text-3">{i + 1}. </span>{t as string}</p><p className="mt-0.5 text-sm text-text-2">{d as string}</p></div>
                 </li>
               )
@@ -87,7 +87,7 @@ export default function ProgrammePage() {
         {/* Sticky booking card */}
         <aside id="tempah" className="scroll-mt-20 lg:sticky lg:top-24 lg:self-start" aria-label="Tempahan">
           <div className="rounded-card border border-line bg-white p-5 shadow-sm">
-            <span className="inline-flex items-center gap-1 rounded-full bg-lav px-2.5 py-1 text-xs font-bold text-navy"><BadgeCheck className="size-3.5" aria-hidden /> Khas untuk ahli ANGKASA</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-soft px-2.5 py-1 text-xs font-bold text-forest"><BadgeCheck className="size-3.5" aria-hidden /> Khas untuk ahli ANGKASA</span>
             {closed || full ? (
               <div className="mt-4 rounded-xl bg-bad-bg p-4 text-bad">
                 <p className="font-extrabold">{full ? 'Kuota penuh' : 'Tempahan ditutup'}</p>
@@ -103,7 +103,7 @@ export default function ProgrammePage() {
                     return (
                       <RadioCard key={pk.type} name="pakej" checked={pkg === pk.type} onSelect={() => setPkg(pk.type)} disabled={left <= 0}
                         title={packageLabel[pk.type]} description={left <= 0 ? 'Kuota penuh' : `${left} lagi tersedia`}
-                        right={<span className="font-extrabold text-navy">{money(pk.priceSen)}</span>} />
+                        right={<span className="font-extrabold text-forest">{money(pk.priceSen)}</span>} />
                     )
                   })}
                 </fieldset>
@@ -130,7 +130,7 @@ export default function ProgrammePage() {
       {!closed && !full && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(26,24,64,0.08)] backdrop-blur lg:hidden">
           <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
-            <div className="min-w-0"><p className="text-xs text-text-3">{packageLabel[pkg]}</p><p className="text-lg font-extrabold text-navy">{money(selected.priceSen)}</p></div>
+            <div className="min-w-0"><p className="text-xs text-text-3">{packageLabel[pkg]}</p><p className="text-lg font-extrabold text-forest">{money(selected.priceSen)}</p></div>
             <Button variant="accent" onClick={() => document.getElementById('tempah')?.scrollIntoView({ behavior: 'smooth' })}>{verified ? 'Tempah' : 'Sahkan & tempah'}</Button>
           </div>
         </div>

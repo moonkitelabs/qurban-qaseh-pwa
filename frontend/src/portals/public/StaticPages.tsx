@@ -23,7 +23,7 @@ export function FaqPage() {
       <div className="mt-6 space-y-3">
         {[...FAQ, ...EXTRA_FAQ].map((f) => (
           <details key={f.q} className="group rounded-card border border-line bg-white">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 font-bold">{f.q}<span className="text-xl text-navy transition-transform group-open:rotate-45" aria-hidden>+</span></summary>
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 font-bold">{f.q}<span className="text-xl text-forest transition-transform group-open:rotate-45" aria-hidden>+</span></summary>
             <p className="px-5 pb-5 text-sm leading-relaxed text-text-2">{f.a}</p>
           </details>
         ))}
@@ -69,7 +69,7 @@ export function PolicyPage() {
     <div className="container-page max-w-3xl py-10">
       <Seo title={p.title} path={`/polisi/${doc}`} />
       <nav className="mb-6 flex flex-wrap gap-2" aria-label="Polisi">
-        {Object.entries(POLICIES).map(([k, v]) => <Link key={k} to={`/polisi/${k}`} className={`rounded-full border px-3 py-1.5 text-sm font-bold ${k === doc ? 'border-navy bg-navy text-white' : 'border-line bg-white text-text-2 hover:border-navy'}`}>{v.title}</Link>)}
+        {Object.entries(POLICIES).map(([k, v]) => <Link key={k} to={`/polisi/${k}`} className={`rounded-full border px-3 py-1.5 text-sm font-bold ${k === doc ? 'border-forest bg-forest text-white' : 'border-line bg-white text-text-2 hover:border-forest'}`}>{v.title}</Link>)}
       </nav>
       <h1 className="text-3xl font-extrabold">{p.title}</h1>
       <Alert tone="warn" className="mt-4" title="Templat, perlu semakan peguam">Teks ini ialah templat untuk tujuan demo dan belum disemak oleh penasihat undang-undang atau syariah.</Alert>
@@ -90,10 +90,10 @@ export function AboutPage() {
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         {[[ShieldCheck, 'Ahli disahkan', 'Setiap penempah disahkan dengan rekod keahlian ANGKASA.'], [Video, 'Bukti setiap haiwan', 'Video sembelihan dengan nama dibacakan, foto dan laporan agihan.'], [HandHeart, 'Rakan tempatan', 'Pelaksana di setiap negara membeli haiwan dan mengagih daging secara terus.']].map(([I, t, d]) => {
           const Icon = I as typeof Video
-          return <div key={t as string} className="rounded-card border border-line bg-white p-5"><Icon className="size-6 text-navy" aria-hidden /><p className="mt-3 font-extrabold">{t as string}</p><p className="mt-1 text-sm text-text-2">{d as string}</p></div>
+          return <div key={t as string} className="rounded-card border border-line bg-white p-5"><Icon className="size-6 text-forest" aria-hidden /><p className="mt-3 font-extrabold">{t as string}</p><p className="mt-1 text-sm text-text-2">{d as string}</p></div>
         })}
       </div>
-      <h2 className="mt-10 flex items-center gap-2 text-xl font-extrabold"><Building className="size-5 text-navy" aria-hidden />Penganjur</h2>
+      <h2 className="mt-10 flex items-center gap-2 text-xl font-extrabold"><Building className="size-5 text-forest" aria-hidden />Penganjur</h2>
       <OrganiserBlock className="mt-3" />
       <div className="mt-8 flex flex-wrap gap-3"><ButtonLink to="/program" variant="accent">Lihat program</ButtonLink><WhatsAppButton /></div>
     </div>

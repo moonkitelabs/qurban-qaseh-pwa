@@ -9,16 +9,16 @@ type T = typeof TYPES[number][0]
 const TO = 'siti.aminah@gmail.com'
 const STATUS = `https://${brand.domain}/s/KK27-0142-h7q2mx`
 
-const Btn = ({ children }: { children: React.ReactNode }) => <p className="my-6 text-center"><span className="inline-block rounded-xl bg-amber px-6 py-3 font-bold text-ink">{children}</span></p>
-const Rows = ({ rows }: { rows: [string, string][] }) => <table className="my-4 w-full text-sm"><tbody>{rows.map(([k, v]) => <tr key={k} className="border-b border-[#DCE6EF]"><td className="py-2 pr-3 text-[#566B7E]">{k}</td><td className="py-2 text-right font-semibold">{v}</td></tr>)}</tbody></table>
+const Btn = ({ children }: { children: React.ReactNode }) => <p className="my-6 text-center"><span className="inline-block rounded-xl bg-gold px-6 py-3 font-bold text-ink">{children}</span></p>
+const Rows = ({ rows }: { rows: [string, string][] }) => <table className="my-4 w-full text-sm"><tbody>{rows.map(([k, v]) => <tr key={k} className="border-b border-[#E6E0D2]"><td className="py-2 pr-3 text-[#5B6B60]">{k}</td><td className="py-2 text-right font-semibold">{v}</td></tr>)}</tbody></table>
 
 const CONTENT: Record<T, { subject: string; preheader: string; body: React.ReactNode }> = {
   otp: { subject: 'Kod pengesahan Korban Kasih: 123456', preheader: 'Sah selama 10 minit', body: <>
     <p>Assalamualaikum Siti Aminah,</p>
     <p>Gunakan kod ini untuk mengesahkan keahlian ANGKASA anda di Korban Kasih:</p>
-    <p className="my-6 text-center font-mono text-4xl font-extrabold tracking-[0.3em] text-[#0070B0]">123456</p>
+    <p className="my-6 text-center font-mono text-4xl font-extrabold tracking-[0.3em] text-[#1F5135]">123456</p>
     <p>Kod sah selama <strong>10 minit</strong>. Jangan kongsi kod ini dengan sesiapa, termasuk agen koperasi atau kakitangan kami.</p>
-    <p className="text-sm text-[#566B7E]">Jika anda tidak meminta kod ini, abaikan e-mel ini.</p>
+    <p className="text-sm text-[#5B6B60]">Jika anda tidak meminta kod ini, abaikan e-mel ini.</p>
   </> },
   resit: { subject: 'Resit KK27-0142 · Qurban Kemboja 2027', preheader: 'Bayaran RM 760.00 diterima', body: <>
     <p>Assalamualaikum Siti Aminah,</p>
@@ -26,7 +26,7 @@ const CONTENT: Record<T, { subject: string; preheader: string; body: React.React
     <Rows rows={[['No. rujukan', 'KK27-0142'], ['Program', 'Qurban Kemboja 2027'], ['Pakej', '1/7 bahagian lembu × 2'], ['Nama peserta', 'Siti Aminah binti Omar; Omar bin Ahmad (arwah)'], ['Kaedah', 'FPX · Maybank2u'], ['Jumlah dibayar', 'RM 760.00'], ['Dibayar kepada', brand.organiser.name]]} />
     <p>Ikuti perjalanan qurban anda (video, laporan dan sijil) di halaman status peribadi:</p>
     <Btn>Buka halaman status</Btn>
-    <p className="break-all text-xs text-[#566B7E]">{STATUS}</p>
+    <p className="break-all text-xs text-[#5B6B60]">{STATUS}</p>
   </> },
   diagih: { subject: 'KK27-0142: diagihkan ke Lembu K-012', preheader: 'Bahagian anda telah ditetapkan', body: <>
     <p>Assalamualaikum Siti Aminah,</p>
@@ -38,7 +38,7 @@ const CONTENT: Record<T, { subject: string; preheader: string; body: React.React
   disembelih: { subject: 'Alhamdulillah, Lembu K-012 telah disembelih', preheader: 'Video sembelihan kini tersedia', body: <>
     <p>Assalamualaikum Siti Aminah,</p>
     <p>Alhamdulillah, qurban anda telah disembelih pada <strong>16 Mei 2027</strong> di Kampong Cham. Nama peserta dibacakan semasa lafaz.</p>
-    <div className="my-5 grid aspect-video place-items-center rounded-xl bg-[#E8F2F9] text-sm text-[#435A6E]">▶ Video sembelihan K-012</div>
+    <div className="my-5 grid aspect-video place-items-center rounded-xl bg-[#F1ECDF] text-sm text-[#4A5A50]">▶ Video sembelihan K-012</div>
     <Btn>Tonton video</Btn>
     <p className="text-sm">Laporan agihan dan sijil digital akan menyusul selepas daging diagihkan.</p>
   </> },
@@ -58,23 +58,23 @@ export default function EmailPreview() {
   const k = (TYPES.some(([t]) => t === type) ? type : 'otp') as T
   const c = CONTENT[k]
   return (
-    <div className="min-h-screen bg-[#E9E9F1] py-6">
+    <div className="min-h-screen bg-[#EEE8DA] py-6">
       <Seo title={`Pratonton e-mel: ${c.subject}`} noindex />
       <div className="mx-auto max-w-2xl px-4">
-        <Link to="/demo" className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-navy"><ArrowLeft className="size-4" />Panduan demo</Link>
-        <nav className="mt-2 flex flex-wrap gap-2" aria-label="Jenis e-mel">{TYPES.map(([t, l]) => <Link key={t} to={`/demo/emel/${t}`} aria-current={t === k ? 'page' : undefined} className={cx('rounded-full border px-3 py-1.5 text-sm font-bold', t === k ? 'border-navy bg-navy text-white' : 'border-line bg-white text-navy')}>{l}</Link>)}</nav>
+        <Link to="/demo" className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-forest"><ArrowLeft className="size-4" />Panduan demo</Link>
+        <nav className="mt-2 flex flex-wrap gap-2" aria-label="Jenis e-mel">{TYPES.map(([t, l]) => <Link key={t} to={`/demo/emel/${t}`} aria-current={t === k ? 'page' : undefined} className={cx('rounded-full border px-3 py-1.5 text-sm font-bold', t === k ? 'border-forest bg-forest text-white' : 'border-line bg-white text-forest')}>{l}</Link>)}</nav>
         <div className="mt-4 overflow-hidden rounded-card border border-line bg-white shadow-sm">
           <dl className="grid grid-cols-[70px_1fr] gap-y-1 border-b border-line bg-bg px-5 py-3 text-sm">
             <dt className="text-text-3">Daripada</dt><dd>{brand.name} &lt;no-reply@{brand.domain}&gt;</dd>
             <dt className="text-text-3">Kepada</dt><dd>{TO}</dd>
             <dt className="text-text-3">Subjek</dt><dd className="font-bold">{c.subject}</dd>
           </dl>
-          <div className="bg-[#F5F8FB] p-4 sm:p-8">
-            <div className="mx-auto max-w-[560px] overflow-hidden rounded-xl bg-white text-[15px] leading-relaxed text-[#0D2436] shadow-sm">
-              <div className="flex items-center gap-2 bg-[#0070B0] px-6 py-4 text-white"><span className="grid size-8 place-items-center rounded-lg bg-[#F2A900] font-extrabold text-[#0D2436]">♥</span><span className="font-extrabold">{brand.name}</span><span className="ml-auto text-xs text-white/70">{c.preheader}</span></div>
+          <div className="bg-[#FBF8F1] p-4 sm:p-8">
+            <div className="mx-auto max-w-[560px] overflow-hidden rounded-xl bg-white text-[15px] leading-relaxed text-[#1C2B22] shadow-sm">
+              <div className="flex items-center gap-2 bg-[#1F5135] px-6 py-4 text-white"><span className="grid size-8 place-items-center rounded-lg bg-[#C9962E] font-extrabold text-[#1C2B22]">♥</span><span className="font-extrabold">{brand.name}</span><span className="ml-auto text-xs text-white/70">{c.preheader}</span></div>
               <div className="space-y-3 px-6 py-6">{c.body}</div>
-              <div className="border-t border-[#DCE6EF] bg-[#F5F8FB] px-6 py-4 text-xs text-[#566B7E]">
-                <p className="font-bold text-[#435A6E]">{antiScamText()}</p>
+              <div className="border-t border-[#E6E0D2] bg-[#FBF8F1] px-6 py-4 text-xs text-[#5B6B60]">
+                <p className="font-bold text-[#4A5A50]">{antiScamText()}</p>
                 <p className="mt-2">{brand.organiser.name} · {brand.organiser.registrationNo} · Lesen kutipan {brand.organiser.licenceNo}<br />{brand.organiser.address} · {brand.organiser.email}</p>
                 <p className="mt-2">Anda menerima e-mel ini kerana membuat tempahan di {brand.domain}. Notis privasi: {brand.domain}/polisi/privasi</p>
               </div>

@@ -25,11 +25,11 @@ export default function ImplementersPage() {
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {q.data?.map((i) => (
             <Card key={i.id} className="p-5">
-              <div className="flex items-start gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-lav text-navy"><Truck className="size-5" /></span>
+              <div className="flex items-start gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-soft text-forest"><Truck className="size-5" /></span>
                 <div className="min-w-0 flex-1"><h2 className="font-extrabold">{i.name}</h2><p className="text-xs text-text-3">{i.country} · aktif {relTime(i.lastActiveAt)}</p></div></div>
               <p className="mt-3 text-sm font-semibold">{i.contactName}</p>
               <p className="flex flex-wrap gap-x-3 text-xs text-text-2"><span className="inline-flex items-center gap-1"><Mail className="size-3" />{i.contactEmail}</span><span className="inline-flex items-center gap-1"><Phone className="size-3" />{i.contactPhone}</span></p>
-              <div className="mt-3 flex flex-wrap gap-1.5">{i.programmeTitles.length ? i.programmeTitles.map((t) => <span key={t} className="rounded-full bg-lav px-2 py-0.5 text-xs font-bold text-navy">{t}</span>) : <span className="text-xs text-text-3">Tiada program</span>}</div>
+              <div className="mt-3 flex flex-wrap gap-1.5">{i.programmeTitles.length ? i.programmeTitles.map((t) => <span key={t} className="rounded-full bg-soft px-2 py-0.5 text-xs font-bold text-forest">{t}</span>) : <span className="text-xs text-text-3">Tiada program</span>}</div>
               <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm"><span className="text-text-2">{i.slaughtered}/{i.animals} haiwan disembelih</span><Button size="sm" variant="outline" onClick={() => { setSel(i.programmeIds); setAssign(i) }}>Tugaskan program</Button></div>
             </Card>
           ))}

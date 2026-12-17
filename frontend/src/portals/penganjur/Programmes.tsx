@@ -26,7 +26,7 @@ export function ProgrammesPage() {
                 <p className="mt-1 text-sm text-text-2">{p.region}</p>
                 <p className="mt-3 text-xs text-text-3">Sembelihan {fmtRange(p.slaughterStart, p.slaughterEnd)}</p>
                 <ul className="mt-3 space-y-1 text-sm">{p.packages.map((k) => <li key={k.type} className="flex justify-between"><span>{packageLabel[k.type]}</span><span className="font-bold tabular-nums">{money(k.priceSen)} <span className="font-normal text-text-3">· {k.sold}/{k.quota}</span></span></li>)}</ul>
-                <ProgressBar className="mt-3" value={sold} max={quota || 1} tone="amber" label={`${sold} / ${quota} unit`} />
+                <ProgressBar className="mt-3" value={sold} max={quota || 1} tone="gold" label={`${sold} / ${quota} unit`} />
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
                   <ButtonLink size="sm" variant="outline" to={`/penganjur/program/${p.id}`}>Sunting</ButtonLink>
                   {p.status !== 'draf' && <ButtonLink size="sm" variant="ghost" to={`/p/${p.slug}`} icon={<Eye className="size-4" />}>Lihat</ButtonLink>}
@@ -137,12 +137,12 @@ export function ProgrammeForm() {
             <Placeholder label={f.coverLabel || 'Foto program'} className="mt-3 aspect-[16/10] w-full" />
             <p className="mt-3 font-extrabold">{f.title || 'Tajuk program'}</p>
             <p className="text-sm text-text-2">{f.region || f.country || 'Kawasan'}</p>
-            <p className="mt-2 text-lg font-extrabold text-navy">{(() => { const p = f.packages.filter((k) => k.priceSen > 0).map((k) => k.type === 'seekor_lembu' ? k.priceSen / 7 : k.priceSen); return p.length ? `Dari ${money(Math.min(...f.packages.filter((k) => k.priceSen > 0).map((k) => k.priceSen)))}` : 'Harga belum ditetapkan' })()}</p>
+            <p className="mt-2 text-lg font-extrabold text-forest">{(() => { const p = f.packages.filter((k) => k.priceSen > 0).map((k) => k.type === 'seekor_lembu' ? k.priceSen / 7 : k.priceSen); return p.length ? `Dari ${money(Math.min(...f.packages.filter((k) => k.priceSen > 0).map((k) => k.priceSen)))}` : 'Harga belum ditetapkan' })()}</p>
           </Card>
           <Card className="space-y-3 p-5">
             <Checkbox checked={!!f.publish} onChange={(v) => set('publish', v)} label="Terbitkan sekarang" description="Program akan dipaparkan di laman awam dan boleh ditempah." />
             <Button className="w-full" loading={save.isPending} icon={f.publish ? <Send className="size-4" /> : undefined} onClick={() => validate() && save.mutate(!!f.publish)}>{f.publish ? 'Simpan & terbitkan' : 'Simpan draf'}</Button>
-            {id && status !== 'draf' && <Link to={`/p/${f.slug}`} className="block text-center text-sm font-bold text-navy hover:underline">Lihat halaman awam</Link>}
+            {id && status !== 'draf' && <Link to={`/p/${f.slug}`} className="block text-center text-sm font-bold text-forest hover:underline">Lihat halaman awam</Link>}
           </Card>
         </div>
       </div>

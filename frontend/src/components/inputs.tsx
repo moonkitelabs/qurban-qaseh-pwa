@@ -27,7 +27,7 @@ export function OtpInput({ value, onChange, disabled, error, autoFocus = true }:
           aria-label={`Digit ${i + 1}`} value={value[i]?.trim() ?? ''}
           onChange={(e) => { const ch = e.target.value.replace(/\D/g, '').slice(-1); set(i, ch); if (ch && i < 5) refs.current[i + 1]?.focus() }}
           onKeyDown={(e) => onKey(i, e)}
-          className={cx('size-12 rounded-btn border-2 bg-white text-center text-xl font-extrabold text-ink focus:border-navy focus:outline-none sm:size-14', error ? 'border-bad' : 'border-line')} />
+          className={cx('size-12 rounded-field border-2 bg-white text-center text-xl font-extrabold text-ink focus:border-forest focus:outline-none sm:size-14', error ? 'border-bad' : 'border-line')} />
       ))}
     </div>
   )
@@ -66,9 +66,9 @@ export function IcInput({ value, onChange, error, label = 'No. kad pengenalan' }
 export function FileUploadMock({ label, hint, value, onChange, accept = '.pdf,.jpg,.png', required }: { label: string; hint?: string; value: string | null; onChange: (name: string | null) => void; accept?: string; required?: boolean }) {
   const id = useId()
   return (
-    <div className={cx('rounded-xl border-2 border-dashed p-4', value ? 'border-ok/40 bg-ok-bg' : 'border-lav-2 bg-white')}>
+    <div className={cx('rounded-xl border-2 border-dashed p-4', value ? 'border-ok/40 bg-ok-bg' : 'border-sand bg-white')}>
       <div className="flex items-center gap-3">
-        <span className={cx('grid size-10 shrink-0 place-items-center rounded-xl', value ? 'bg-ok text-white' : 'bg-lav text-navy')} aria-hidden>{value ? <FileCheck className="size-5" /> : <FileUp className="size-5" />}</span>
+        <span className={cx('grid size-10 shrink-0 place-items-center rounded-xl', value ? 'bg-ok text-white' : 'bg-soft text-forest')} aria-hidden>{value ? <FileCheck className="size-5" /> : <FileUp className="size-5" />}</span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-ink">{label}{required && <span className="text-bad"> *</span>}</p>
           <p className="truncate text-xs text-text-3">{value ?? hint ?? 'PDF, JPG atau PNG, maksimum 10 MB'}</p>
@@ -76,7 +76,7 @@ export function FileUploadMock({ label, hint, value, onChange, accept = '.pdf,.j
         {value ? (
           <button type="button" onClick={() => onChange(null)} className="grid size-10 place-items-center rounded-full hover:bg-white" aria-label={`Buang ${label}`}><X className="size-4" /></button>
         ) : (
-          <label htmlFor={id} className="inline-flex min-h-10 cursor-pointer items-center rounded-btn border border-line bg-white px-3 text-sm font-bold text-navy hover:border-navy">
+          <label htmlFor={id} className="inline-flex min-h-10 cursor-pointer items-center rounded-btn border border-line bg-white px-3 text-sm font-bold text-forest hover:border-forest">
             Pilih fail
             <input id={id} type="file" accept={accept} className="sr-only" onChange={(e) => onChange(e.target.files?.[0]?.name ?? null)} />
           </label>

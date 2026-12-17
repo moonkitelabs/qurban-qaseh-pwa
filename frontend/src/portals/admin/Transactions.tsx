@@ -41,7 +41,7 @@ export default function Transactions() {
       <Seo title="Transaksi · Platform Admin" noindex />
       <PageHeader title="Transaksi" subtitle="Semua bayaran, termasuk yang gagal dan tamat tempoh." />
       <div className="mb-5 grid gap-4 sm:grid-cols-3">
-        <StatTile tone="navy" label="Jumlah dibayar (penapis semasa)" value={money(q.data?.totals.paidSen ?? 0)} />
+        <StatTile tone="forest" label="Jumlah dibayar (penapis semasa)" value={money(q.data?.totals.paidSen ?? 0)} />
         <StatTile label="Transaksi berjaya" value={num(q.data?.totals.count ?? 0)} />
         <StatTile label="Rekod dipaparkan" value={num(q.data?.meta.total ?? 0)} />
       </div>

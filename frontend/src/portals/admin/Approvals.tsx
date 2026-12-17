@@ -48,7 +48,7 @@ export function DocViewer({ a, onClose }: { a: Agent; onClose: () => void }) {
   const d = a.documents[idx]
   return (
     <Modal open onClose={onClose} title="Dokumen permohonan" size="lg">
-      <div className="flex flex-wrap gap-2">{a.documents.map((x, i) => <button key={x.type} type="button" onClick={() => setIdx(i)} className={`rounded-full border px-3 py-1.5 text-xs font-bold ${i === idx ? 'border-navy bg-navy text-white' : 'border-line'}`}>{DOC_LABEL[x.type]}</button>)}</div>
+      <div className="flex flex-wrap gap-2">{a.documents.map((x, i) => <button key={x.type} type="button" onClick={() => setIdx(i)} className={`rounded-full border px-3 py-1.5 text-xs font-bold ${i === idx ? 'border-forest bg-forest text-white' : 'border-line'}`}>{DOC_LABEL[x.type]}</button>)}</div>
       {d ? <>
         <Placeholder label={`${d.fileName} (pratonton dokumen contoh)`} icon={<FileText className="size-8" />} className="mt-4 aspect-[3/4] max-h-[60vh] w-full" />
         <p className="mt-2 flex items-center justify-between text-sm"><span className="font-mono">{d.fileName}</span><StatusChip status={d.status} /></p>
@@ -73,7 +73,7 @@ export default function Approvals() {
             return (
               <Card key={a.id} className="flex flex-col p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-lav text-navy"><Building className="size-5" /></span>
+                  <div className="flex gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-soft text-forest"><Building className="size-5" /></span>
                     <div><h2 className="font-extrabold">{a.orgName}</h2><p className="text-xs text-text-3">Koperasi · {a.state} · dimohon {fmtDateTime(a.appliedAt)}</p></div></div>
                   <StatusChip status={a.status} />
                 </div>
@@ -81,7 +81,7 @@ export default function Approvals() {
                   <div><dt className="text-xs text-text-3">No. pendaftaran ANGKASA</dt><dd className="flex items-center gap-1.5 font-mono font-bold">{a.angkasaRegNo}{a.angkasaChecked ? <span className="inline-flex items-center gap-0.5 rounded-full bg-ok-bg px-1.5 text-[10px] font-bold text-ok"><Check className="size-3" />Disemak</span> : <span className="rounded-full bg-warn-bg px-1.5 text-[10px] font-bold text-warn">Belum disemak</span>}</dd></div>
                   <div><dt className="text-xs text-text-3">No. pendaftaran SKM</dt><dd className="font-mono font-bold">{a.skmRegNo}</dd></div>
                   <div><dt className="text-xs text-text-3">Kod dicadangkan</dt><dd className="font-mono font-bold">{a.code}</dd></div>
-                  <div><dt className="text-xs text-text-3">Anggaran ahli</dt><dd className="flex items-center gap-1 font-bold"><Users className="size-4 text-navy" />{num(a.estMembers)}</dd></div>
+                  <div><dt className="text-xs text-text-3">Anggaran ahli</dt><dd className="flex items-center gap-1 font-bold"><Users className="size-4 text-forest" />{num(a.estMembers)}</dd></div>
                   <div className="col-span-2"><dt className="text-xs text-text-3">Orang hubungan</dt><dd className="font-semibold">{a.contact.name} · {a.contact.position}</dd><dd className="flex flex-wrap gap-x-3 text-xs text-text-2"><span className="inline-flex items-center gap-1"><Phone className="size-3" />{a.contact.phone}</span><span className="inline-flex items-center gap-1"><Mail className="size-3" />{a.contact.email}</span></dd></div>
                 </dl>
                 <div className="mt-4 rounded-xl bg-bg p-3">

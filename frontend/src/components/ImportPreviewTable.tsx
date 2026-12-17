@@ -4,7 +4,7 @@ import { num } from '@/lib/format'
 import { cx } from './ui'
 
 const TARGET_LABEL: Record<string, string> = { membershipNo: 'No. keahlian', ic: 'No. IC', fullName: 'Nama', koperasi: 'Koperasi', email: 'E-mel', phone: 'Telefon', status: 'Status' }
-const ACTION: Record<string, [string, string]> = { tambah: ['Tambah', 'bg-ok-bg text-ok'], kemas_kini: ['Kemas kini', 'bg-lav text-navy'], ralat: ['Ralat', 'bg-bad-bg text-bad'], tiada_perubahan: ['Tiada perubahan', 'bg-[#EFEFF4] text-text-2'] }
+const ACTION: Record<string, [string, string]> = { tambah: ['Tambah', 'bg-ok-bg text-ok'], kemas_kini: ['Kemas kini', 'bg-soft text-forest'], ralat: ['Ralat', 'bg-bad-bg text-bad'], tiada_perubahan: ['Tiada perubahan', 'bg-[#EFEFF4] text-text-2'] }
 
 /** Column mapping, first 10 rows and the validation summary of a member list import. */
 export function ImportPreviewTable({ p }: { p: ImportPreview }) {
@@ -14,12 +14,12 @@ export function ImportPreviewTable({ p }: { p: ImportPreview }) {
         <p className="mb-2 text-sm font-bold">Pemetaan lajur</p>
         <div className="flex flex-wrap gap-2">
           {p.columns.map((c) => (
-            <span key={c.source} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs"><span className="font-mono">{c.source}</span><ArrowRight className="size-3 text-text-3" aria-hidden /><span className="font-bold text-navy">{TARGET_LABEL[c.target]}</span></span>
+            <span key={c.source} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs"><span className="font-mono">{c.source}</span><ArrowRight className="size-3 text-text-3" aria-hidden /><span className="font-bold text-forest">{TARGET_LABEL[c.target]}</span></span>
           ))}
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {[['Baris', p.totalRows, ''], ['Ditambah', p.added, 'text-ok'], ['Dikemas kini', p.updated, 'text-navy'], ['Dinyahaktif', p.deactivated, 'text-warn'], ['Ralat', p.errors.length, 'text-bad']].map(([l, v, c]) => (
+        {[['Baris', p.totalRows, ''], ['Ditambah', p.added, 'text-ok'], ['Dikemas kini', p.updated, 'text-forest'], ['Dinyahaktif', p.deactivated, 'text-warn'], ['Ralat', p.errors.length, 'text-bad']].map(([l, v, c]) => (
           <div key={l as string} className="rounded-xl border border-line p-3"><p className="text-xs text-text-3">{l}</p><p className={cx('text-xl font-extrabold', c as string)}>{num(v as number)}</p></div>
         ))}
       </div>

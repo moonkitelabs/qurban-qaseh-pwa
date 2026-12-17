@@ -1,42 +1,58 @@
 @import "tailwindcss";
 
+/* Green and gold theme. Calm, warm surfaces, no gradients. */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --color-navy: #0070B0;
-  --color-navy-dark: #004F7C;
-  --color-navy-muted: #2A84B8;
-  --color-amber: #F2A900;
-  --color-amber-dark: #D99700;
-  --color-ink: #0D2436;
-  --color-bg: #F5F8FB;
-  --color-line: #DCE6EF;
-  --color-lav: #E8F2F9;
-  --color-lav-2: #C8DDEC;
-  --color-text-2: #435A6E;
-  --color-text-3: #566B7E;
-  --color-ok-bg: #E3F2EA;
-  --color-ok: #1E6B45;
-  --color-warn-bg: #FFF1D6;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  /* Primary deep green */
+  --color-forest: #1F5135;
+  --color-forest-dark: #14361F; /* footer, portal sidebar */
+  --color-forest-hover: #123622;
+  --color-forest-muted: #4F7A60; /* secondary chart series, muted icons */
+
+  /* Accent gold (dark text #1C2B22 on it) */
+  --color-gold: #C9962E;
+  --color-gold-dark: #B3842A; /* hover */
+  --color-gold-light: #E9C77B; /* gold on green */
+
+  /* Text and surfaces */
+  --color-ink: #1C2B22;
+  --color-text-2: #4A5A50;
+  --color-text-3: #5B6B60;
+  --color-bg: #FBF8F1;
+  --color-line: #E6E0D2;
+  --color-soft: #F1ECDF;
+  --color-soft-2: #EEE8DA;
+  --color-sand: #DCD3BF; /* image placeholders, stronger borders */
+
+  /* Feedback */
+  --color-ok-bg: #E3EFE6;
+  --color-ok: #1F5135;
+  --color-warn-bg: #F6EBD3;
   --color-warn: #7A5410;
-  --color-bad-bg: #FDECEA;
+  --color-bad-bg: #FBE9E7;
   --color-bad-line: #F2B8B5;
   --color-bad: #8A1C14;
-  --radius-btn: 12px;
-  --radius-card: 16px;
+
+  /* Shapes: pill buttons, 20px cards, softer fields */
+  --radius-btn: 9999px;
+  --radius-field: 14px;
+  --radius-card: 20px;
 }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
   body { @apply bg-bg text-ink font-sans antialiased; }
-  h1, h2, h3, h4 { @apply font-extrabold tracking-tight; letter-spacing: -0.02em; }
-  :focus-visible { outline: 3px solid #F2A900; outline-offset: 2px; border-radius: 6px; }
+  h1, h2, h3, h4 { @apply font-display font-bold; letter-spacing: -0.01em; }
+  :focus-visible { outline: 3px solid #C9962E; outline-offset: 2px; border-radius: 6px; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   input, select, textarea { font: inherit; }
 }
 
 @layer components {
-  .field { @apply block w-full min-h-11 rounded-btn border border-line bg-white px-3.5 py-2.5 text-ink placeholder:text-text-3/70 focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20; }
+  .field { @apply block w-full min-h-12 rounded-field border border-line bg-white px-4 py-2.5 text-ink placeholder:text-text-3/70 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20; }
   .field-label { @apply mb-1.5 block text-sm font-semibold text-ink; }
   .field-hint { @apply mt-1.5 text-xs text-text-3; }
   .field-error { @apply mt-1.5 text-xs font-medium text-bad; }

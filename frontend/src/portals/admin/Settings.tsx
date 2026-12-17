@@ -52,14 +52,14 @@ export default function SettingsPage() {
             <TextField label="Maksimum cubaan gagal" type="number" min={3} max={10} value={s.membership.maxFailedAttempts} onChange={(e) => up('membership', { maxFailedAttempts: Number(e.target.value) })} />
             <TextField label="Tempoh sekatan (minit)" type="number" min={5} value={s.membership.lockoutMinutes} onChange={(e) => up('membership', { lockoutMinutes: Number(e.target.value) })} />
             <Checkbox checked={s.membership.icRequired} onChange={(v) => up('membership', { icRequired: v })} label="No. kad pengenalan juga diperlukan" description="Disyorkan. Nombor keahlian sahaja mudah diteka." />
-            <div><p className="field-label">Mod pengesahan</p><p className="text-sm">Senarai diimport <span className="ml-1 rounded-full bg-lav px-2 py-0.5 text-xs font-bold text-navy">API ANGKASA akan datang</span></p></div>
+            <div><p className="field-label">Mod pengesahan</p><p className="text-sm">Senarai diimport <span className="ml-1 rounded-full bg-soft px-2 py-0.5 text-xs font-bold text-forest">API ANGKASA akan datang</span></p></div>
           </div>
           <div className="border-t border-line p-4"><Button icon={<Save className="size-4" />} loading={busy} onClick={() => save('membership')}>Simpan</Button></div>
         </Card>
       )}
 
       {tab === 'bayaran' && (
-        <Card><CardHeader title="Bayaran" subtitle="Tetapan sensitif: perlu kod pengesahan untuk menyimpan." action={<KeyRound className="size-5 text-navy" />} />
+        <Card><CardHeader title="Bayaran" subtitle="Tetapan sensitif: perlu kod pengesahan untuk menyimpan." action={<KeyRound className="size-5 text-forest" />} />
           <div className="grid gap-5 p-5 md:grid-cols-2">
             <TextField label="Nama penerima bayaran" value={s.payment.recipientName} onChange={(e) => up('payment', { recipientName: e.target.value })} hint="Dipaparkan di halaman bayaran dan resit" />
             <TextField label="Gerbang bayaran" value={s.payment.gateway} onChange={(e) => up('payment', { gateway: e.target.value })} hint="Pemegang tempat: ToyyibPay atau Billplz, belum dipilih" />

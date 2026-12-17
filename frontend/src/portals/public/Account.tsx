@@ -60,7 +60,7 @@ function Bookings() {
               <li key={b.ref}>
                 <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <Link to={`/akaun/tempahan/${b.ref}`} className="min-w-0 flex-1 rounded-lg">
-                    <p className="flex flex-wrap items-center gap-2"><span className="font-mono text-sm font-bold text-navy">{b.ref}</span><StatusChip status={b.overall} /></p>
+                    <p className="flex flex-wrap items-center gap-2"><span className="font-mono text-sm font-bold text-forest">{b.ref}</span><StatusChip status={b.overall} /></p>
                     <p className="mt-1 font-extrabold">{b.programme.title}</p>
                     <p className="text-sm text-text-2">{packageLabel[b.packageType]}{b.packageType !== 'seekor_lembu' && b.quantity > 1 ? ` × ${b.quantity}` : ''} · {money(b.amountSen)} · {fmtDate(b.createdAt)}</p>
                     <p className="mt-1 truncate text-xs text-text-3">{b.participants.map((p) => p.name).join(', ')}</p>
@@ -107,7 +107,7 @@ export default function Account() {
         <>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <span className="grid size-14 place-items-center rounded-2xl bg-navy text-xl font-extrabold text-white" aria-hidden>{me.data?.fullName[0] ?? <UserRound />}</span>
+              <span className="grid size-14 place-items-center rounded-2xl bg-forest text-xl font-extrabold text-white" aria-hidden>{me.data?.fullName[0] ?? <UserRound />}</span>
               <div>
                 <h1 className="text-2xl font-extrabold">Akaun saya</h1>
                 <p className="flex flex-wrap items-center gap-2 text-sm text-text-2">{me.data?.fullName} · <span className="font-mono">{me.data?.membershipNo}</span><BadgeCheck className="size-4 text-ok" aria-label="Disahkan" /></p>

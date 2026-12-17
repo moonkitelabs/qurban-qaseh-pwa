@@ -34,7 +34,7 @@ function Received() {
         <p className="mt-2 text-text-2">{s.orgName ?? 'Permohonan anda'}{s.code && <> · kod dicadangkan <span className="font-mono font-bold text-ink">{s.code}</span></>}</p>
         <ol className="mx-auto mt-6 max-w-sm space-y-3 text-left text-sm">
           <li className="flex gap-3"><Clock className="size-5 shrink-0 text-warn" /><span><strong>Semakan Platform Admin</strong><br /><span className="text-text-2">No. pendaftaran ANGKASA dan dokumen disemak, biasanya dalam 3 hari bekerja.</span></span></li>
-          <li className="flex gap-3"><Mail className="size-5 shrink-0 text-navy" /><span><strong>E-mel kelulusan</strong><br /><span className="text-text-2">Dihantar ke {s.email ?? 'e-mel orang hubungan'} bersama butiran log masuk portal agen.</span></span></li>
+          <li className="flex gap-3"><Mail className="size-5 shrink-0 text-forest" /><span><strong>E-mel kelulusan</strong><br /><span className="text-text-2">Dihantar ke {s.email ?? 'e-mel orang hubungan'} bersama butiran log masuk portal agen.</span></span></li>
           <li className="flex gap-3"><ShieldCheck className="size-5 shrink-0 text-ok" /><span><strong>Pautan aktif</strong><br /><span className="text-text-2">Pautan rujukan dan kod QR berfungsi selepas diluluskan.</span></span></li>
         </ol>
         <Alert className="mt-6 text-left">Demo: tukar ke persona <strong>Platform Admin</strong> dan buka Kelulusan agen untuk meluluskan permohonan ini.</Alert>
@@ -143,7 +143,7 @@ export default function AgentApply() {
           <div className="space-y-4">
             {DOCS.map((d) => <FileUploadMock key={d.type} label={d.label} hint={d.hint} required={d.required} value={f.docs[d.type] ?? null} onChange={(v) => set('docs', { ...f.docs, [d.type]: v ?? undefined })} />)}
             {err.documents && <p className="field-error">{err.documents}</p>}
-            <Checkbox checked={f.terms} onChange={(v) => set('terms', v)} label={<>Saya bersetuju dengan <Link to="/polisi/terma-agen" target="_blank" className="font-bold text-navy underline">terma agen</Link>, termasuk larangan menerima wang daripada ahli.</>} />
+            <Checkbox checked={f.terms} onChange={(v) => set('terms', v)} label={<>Saya bersetuju dengan <Link to="/polisi/terma-agen" target="_blank" className="font-bold text-forest underline">terma agen</Link>, termasuk larangan menerima wang daripada ahli.</>} />
             {err.termsAccepted && <p className="field-error">{err.termsAccepted}</p>}
           </div>
         )}

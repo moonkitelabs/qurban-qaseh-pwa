@@ -12,16 +12,16 @@ export function ProgrammeCard({ p }: { p: PC }) {
       <Link to={`/p/${p.slug}`} className="flex flex-1 flex-col focus-visible:outline-offset-[-3px]">
         <div className="relative">
           <Placeholder label={p.coverLabel} icon={<ImageIcon className="size-6" />} className="aspect-[16/9] rounded-none border-0 border-b" />
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-sm"><MapPin className="size-3.5 text-navy" aria-hidden />{p.country}</span>
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-sm"><MapPin className="size-3.5 text-forest" aria-hidden />{p.country}</span>
           {(p.isClosed || p.isFull) && <StatusChip status={p.isFull ? 'ditutup' : p.status} label={p.isFull ? 'Kuota penuh' : 'Tempahan ditutup'} className="absolute right-3 top-3" />}
         </div>
         <div className="flex flex-1 flex-col p-5">
-          <h3 className="text-lg font-extrabold text-ink group-hover:text-navy">{p.title}</h3>
+          <h3 className="text-lg font-extrabold text-ink group-hover:text-forest">{p.title}</h3>
           <p className="mt-1 line-clamp-2 text-sm text-text-2">{p.region}</p>
           <div className="mt-4 flex items-end justify-between gap-3">
             <div>
               <p className="text-xs text-text-3">Harga dari</p>
-              <p className="text-xl font-extrabold text-navy">{money(p.priceFromSen)}</p>
+              <p className="text-xl font-extrabold text-forest">{money(p.priceFromSen)}</p>
               <p className="text-xs text-text-3">sebahagian lembu (1/7)</p>
             </div>
             <p className="flex items-center gap-1 text-xs font-semibold text-text-2"><CalendarDays className="size-3.5" aria-hidden /> Tutup {fmtDate(p.closesAt)}</p>
@@ -30,7 +30,7 @@ export function ProgrammeCard({ p }: { p: PC }) {
             {p.fillingAnimal ? (
               <>
                 <p className="mb-1.5 text-xs font-semibold text-text-2">Lembu {p.fillingAnimal.tag} · {p.fillingAnimal.sharesFilled}/7 bahagian terisi</p>
-                <ProgressBar value={p.fillingAnimal.sharesFilled} max={7} tone="amber" label={`Lembu ${p.fillingAnimal.tag} terisi`} />
+                <ProgressBar value={p.fillingAnimal.sharesFilled} max={7} tone="gold" label={`Lembu ${p.fillingAnimal.tag} terisi`} />
               </>
             ) : share ? (
               <>
@@ -48,7 +48,7 @@ export function ProgrammeCard({ p }: { p: PC }) {
 export function SectionTitle({ eyebrow, title, sub, center, light }: { eyebrow?: string; title: string; sub?: string; center?: boolean; light?: boolean }) {
   return (
     <div className={cx('mb-8', center && 'mx-auto max-w-2xl text-center')}>
-      {eyebrow && <p className={cx('mb-2 text-xs font-bold uppercase tracking-wider', light ? 'text-amber' : 'text-navy-muted')}>{eyebrow}</p>}
+      {eyebrow && <p className={cx('mb-2 text-xs font-bold uppercase tracking-wider', light ? 'text-gold' : 'text-forest-muted')}>{eyebrow}</p>}
       <h2 className={cx('text-2xl font-extrabold sm:text-3xl', light ? 'text-white' : 'text-ink')}>{title}</h2>
       {sub && <p className={cx('mt-2', light ? 'text-white/85' : 'text-text-2')}>{sub}</p>}
     </div>

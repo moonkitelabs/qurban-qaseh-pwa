@@ -112,7 +112,7 @@ export default function Booking() {
       ]} />
       <div className="mt-3 flex items-baseline justify-between border-t border-line pt-3">
         <span className="font-bold">Jumlah bayaran penuh</span>
-        <span className="text-2xl font-extrabold text-navy">{money(total)}</span>
+        <span className="text-2xl font-extrabold text-forest">{money(total)}</span>
       </div>
       <p className="mt-1 text-xs text-text-3">Penerima: {settings.data?.organiser.name}</p>
     </div>
@@ -136,16 +136,16 @@ export default function Booking() {
                 {p.packages.map((x) => (
                   <RadioCard key={x.type} name="pkg" checked={pkg === x.type} onSelect={() => { setPkg(x.type); setQty(1) }} disabled={left(x.type) <= 0}
                     title={packageLabel[x.type]} description={x.type === 'seekor_lembu' ? '7 nama peserta · tag haiwan khas' : x.type === 'bahagian_lembu' ? 'Satu nama bagi setiap bahagian, 1 hingga 6 bahagian' : 'Satu nama bagi setiap ekor'}
-                    right={<><span className="block font-extrabold text-navy">{money(x.priceSen)}</span><span className="text-xs text-text-3">{left(x.type) > 0 ? `${left(x.type)} lagi` : 'Penuh'}</span></>} />
+                    right={<><span className="block font-extrabold text-forest">{money(x.priceSen)}</span><span className="text-xs text-text-3">{left(x.type) > 0 ? `${left(x.type)} lagi` : 'Penuh'}</span></>} />
                 ))}
               </fieldset>
               {pkg !== 'seekor_lembu' && (
                 <div className="mt-5 flex items-center justify-between rounded-xl bg-bg p-4">
                   <div><p className="font-bold">Kuantiti</p><p className="text-sm text-text-3">{pkg === 'bahagian_lembu' ? 'Bahagian (maksimum 6)' : 'Ekor (maksimum 5)'}</p></div>
                   <div className="flex items-center gap-2">
-                    <button type="button" className="grid size-11 place-items-center rounded-btn border border-line bg-white disabled:opacity-40" onClick={() => setQty(Math.max(1, qty - 1))} disabled={qty <= 1} aria-label="Kurangkan"><Minus className="size-4" /></button>
+                    <button type="button" className="grid size-11 place-items-center rounded-full border border-line bg-white disabled:opacity-40" onClick={() => setQty(Math.max(1, qty - 1))} disabled={qty <= 1} aria-label="Kurangkan"><Minus className="size-4" /></button>
                     <span className="w-8 text-center text-xl font-extrabold" aria-live="polite">{qty}</span>
-                    <button type="button" className="grid size-11 place-items-center rounded-btn border border-line bg-white disabled:opacity-40" onClick={() => setQty(Math.min(maxQty, qty + 1))} disabled={qty >= maxQty} aria-label="Tambah"><Plus className="size-4" /></button>
+                    <button type="button" className="grid size-11 place-items-center rounded-full border border-line bg-white disabled:opacity-40" onClick={() => setQty(Math.min(maxQty, qty + 1))} disabled={qty >= maxQty} aria-label="Tambah"><Plus className="size-4" /></button>
                   </div>
                 </div>
               )}
@@ -163,7 +163,7 @@ export default function Booking() {
                 </div>
                 {!!saved.data?.length && <Button variant="outline" size="sm" icon={<History className="size-4" />} onClick={() => setPickFor(names.findIndex((n) => !n.trim()) >= 0 ? names.findIndex((n) => !n.trim()) : 0)}>Pilih daripada nama lama</Button>}
               </div>
-              <p className="mt-3 flex gap-2 rounded-xl bg-lav p-3 text-sm text-ink"><Lightbulb className="size-4 shrink-0 text-navy" aria-hidden />Nama bin/binti Nama Bapa; tambah (arwah) jika telah meninggal dunia.</p>
+              <p className="mt-3 flex gap-2 rounded-xl bg-soft p-3 text-sm text-ink"><Lightbulb className="size-4 shrink-0 text-forest" aria-hidden />Nama bin/binti Nama Bapa; tambah (arwah) jika telah meninggal dunia.</p>
               <ol className="mt-4 space-y-4">
                 {names.map((n, i) => {
                   const hint = n.trim() ? spellingHint(n) : null
@@ -177,7 +177,7 @@ export default function Booking() {
                       {hint && (
                         <p className="mt-1.5 text-xs text-warn">Maksud anda <button type="button" className="font-bold underline" onClick={() => setNames(names.map((x, j) => (j === i ? hint : x)))}>{hint}</button>?</p>
                       )}
-                      {!!savedNames.length && !n.trim() && <button type="button" className="mt-1 text-xs font-bold text-navy hover:underline" onClick={() => setPickFor(i)}>Pilih daripada nama lama</button>}
+                      {!!savedNames.length && !n.trim() && <button type="button" className="mt-1 text-xs font-bold text-forest hover:underline" onClick={() => setPickFor(i)}>Pilih daripada nama lama</button>}
                     </li>
                   )
                 })}
@@ -195,14 +195,14 @@ export default function Booking() {
                 <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-extrabold">3. Semak & bayar</h2><VerifiedMemberChip /></div>
                 <h3 className="mt-4 text-sm font-bold text-text-3">Penempah (ahli ANGKASA)</h3>
                 <DefinitionList items={[['Nama', m.fullName], ['No. keahlian', <span className="font-mono">{m.membershipNo}</span>], ['Koperasi', m.koperasi ?? '-'],
-                  ['E-mel resit', <span className="inline-flex flex-wrap items-center justify-end gap-2">{m.receiptEmail}<button type="button" className="text-xs font-bold text-navy underline" onClick={() => { setNewEmail(m.receiptEmail); setEmailModal(true) }}>Tukar e-mel</button></span>], ['Telefon', m.phone]]} />
+                  ['E-mel resit', <span className="inline-flex flex-wrap items-center justify-end gap-2">{m.receiptEmail}<button type="button" className="text-xs font-bold text-forest underline" onClick={() => { setNewEmail(m.receiptEmail); setEmailModal(true) }}>Tukar e-mel</button></span>], ['Telefon', m.phone]]} />
                 <h3 className="mt-5 text-sm font-bold text-text-3">Nama peserta</h3>
                 <ol className="mt-2 grid gap-1.5 text-sm sm:grid-cols-2">{names.map((n, i) => <li key={i} className="rounded-lg bg-bg px-3 py-2"><span className="text-text-3">{i + 1}.</span> {n}</li>)}</ol>
-                <button type="button" className="mt-2 text-sm font-bold text-navy hover:underline" onClick={() => setStep(2)}>Ubah nama</button>
+                <button type="button" className="mt-2 text-sm font-bold text-forest hover:underline" onClick={() => setStep(2)}>Ubah nama</button>
 
                 <h3 className="mt-5 text-sm font-bold text-text-3">Kod rujukan agen</h3>
                 {referral ? (
-                  <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-amber/40 bg-warn-bg p-3 text-sm">
+                  <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-gold/40 bg-warn-bg p-3 text-sm">
                     <Lock className="size-4 text-warn" aria-hidden /><span className="font-mono font-bold">{referral.code}</span><span>· {referral.orgName}</span><VerifiedAgentChip />
                     <span className="w-full text-xs text-warn">Direkodkan daripada pautan rujukan. Harga tidak berubah.</span>
                   </div>
@@ -223,8 +223,8 @@ export default function Booking() {
                 <p className="mt-1 text-sm font-semibold text-text-2">Bayaran penuh sahaja. Tiada ansuran.</p>
                 <fieldset className="mt-3 grid gap-3 sm:grid-cols-2">
                   <legend className="sr-only">Kaedah bayaran</legend>
-                  <RadioCard name="method" checked={method === 'FPX'} onSelect={() => setMethod('FPX')} disabled={!settings.data?.fpxEnabled} title={<span className="flex items-center gap-2"><Landmark className="size-4 text-navy" />FPX</span>} description="Perbankan dalam talian" />
-                  <RadioCard name="method" checked={method === 'DuitNow QR'} onSelect={() => setMethod('DuitNow QR')} disabled={!settings.data?.duitnowEnabled} title={<span className="flex items-center gap-2"><Smartphone className="size-4 text-navy" />DuitNow QR</span>} description="Imbas dengan aplikasi bank atau e-dompet" />
+                  <RadioCard name="method" checked={method === 'FPX'} onSelect={() => setMethod('FPX')} disabled={!settings.data?.fpxEnabled} title={<span className="flex items-center gap-2"><Landmark className="size-4 text-forest" />FPX</span>} description="Perbankan dalam talian" />
+                  <RadioCard name="method" checked={method === 'DuitNow QR'} onSelect={() => setMethod('DuitNow QR')} disabled={!settings.data?.duitnowEnabled} title={<span className="flex items-center gap-2"><Smartphone className="size-4 text-forest" />DuitNow QR</span>} description="Imbas dengan aplikasi bank atau e-dompet" />
                 </fieldset>
                 <div className="mt-5 rounded-xl bg-bg p-4">
                   <Checkbox checked={wakalah} onChange={(v) => { setWakalah(v); setSubmitErr(null) }} label={<><strong>Wakalah.</strong> Saya mewakilkan penganjur untuk melaksanakan qurban ini bagi pihak nama-nama di atas.</>} />
@@ -250,7 +250,7 @@ export default function Booking() {
         {savedNames.length ? (
           <ul className="space-y-2">
             {savedNames.map((s) => (
-              <li key={s}><button type="button" className="flex min-h-11 w-full items-center rounded-xl border border-line px-3 text-left text-sm font-semibold hover:border-navy hover:bg-lav"
+              <li key={s}><button type="button" className="flex min-h-11 w-full items-center rounded-xl border border-line px-3 text-left text-sm font-semibold hover:border-forest hover:bg-soft"
                 onClick={() => { const idx = pickFor ?? 0; setNames(names.map((x, j) => (j === idx ? s : x))); const nextEmpty = names.findIndex((x, j) => j > idx && !x.trim()); setPickFor(nextEmpty >= 0 ? nextEmpty : null) }}>{s}</button></li>
             ))}
           </ul>

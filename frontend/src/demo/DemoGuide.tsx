@@ -124,10 +124,10 @@ export default function DemoGuide() {
         ))}
       </ol>
 
-      <h2 className="mt-10 flex items-center gap-2 text-xl font-extrabold"><Mail className="size-5 text-navy" aria-hidden />Pratonton e-mel</h2>
+      <h2 className="mt-10 flex items-center gap-2 text-xl font-extrabold"><Mail className="size-5 text-forest" aria-hidden />Pratonton e-mel</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         {[['otp', 'OTP pengesahan'], ['resit', 'Resit & pautan status'], ['diagih', 'Diagih ke haiwan'], ['disembelih', 'Disembelih (video sedia)'], ['laporan', 'Laporan agihan & sijil']].map(([k, l]) => (
-          <Link key={k} to={`/demo/emel/${k}`} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-bold text-navy hover:border-navy">{l}</Link>
+          <Link key={k} to={`/demo/emel/${k}`} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-bold text-forest hover:border-forest">{l}</Link>
         ))}
       </div>
     </div>

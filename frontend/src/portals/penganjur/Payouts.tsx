@@ -33,7 +33,7 @@ export default function PayoutsPage() {
     { key: 'bank', header: 'Akaun', hideOnMobile: true, render: (p) => <span className="text-xs text-text-2">{p.bankName}<span className="block font-mono">{p.bankAccountMasked}</span></span> },
     { key: 'd', header: tab === 'dibayar' ? 'Dibayar' : 'Dijadualkan', render: (p) => <span className="text-xs">{fmtDate(p.paidAt ?? p.scheduledFor)}{p.bankRef && <span className="block font-mono text-text-3">{p.bankRef}</span>}</span> },
     { key: 's', header: 'Status', render: (p) => <StatusChip status={p.status} /> },
-    { key: 'x', header: '', align: 'right', render: (p) => <span className="flex justify-end gap-1"><Link to={`/penganjur/bayaran/${p.id}`} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-navy hover:bg-lav"><FileText className="size-3.5" />Penyata</Link>{p.status === 'dijadualkan' && <Button size="sm" variant="outline" onClick={() => setRec(p)}>Rekod bayaran</Button>}</span> },
+    { key: 'x', header: '', align: 'right', render: (p) => <span className="flex justify-end gap-1"><Link to={`/penganjur/bayaran/${p.id}`} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-forest hover:bg-soft"><FileText className="size-3.5" />Penyata</Link>{p.status === 'dijadualkan' && <Button size="sm" variant="outline" onClick={() => setRec(p)}>Rekod bayaran</Button>}</span> },
   ]
   return (
     <>
@@ -41,7 +41,7 @@ export default function PayoutsPage() {
       <PageHeader title="Bayaran komisen" subtitle={`Bulanan, dibayar pada 25hb bulan berikutnya. Minimum ${money(settings.data?.minimumPayoutSen ?? 10000)}; baki di bawah minimum dibawa ke bulan depan.`}
         actions={<><Button variant="outline" icon={<RefreshCw className="size-4" />} loading={gen.isPending} onClick={() => gen.mutate(undefined)}>Jana bayaran bulan lepas</Button>{scheduled.length > 0 && <Button icon={<CheckCheck className="size-4" />} onClick={() => setAll(true)}>Tanda semua dibayar</Button>}</>} />
       <div className="mb-5 grid gap-4 sm:grid-cols-3">
-        <StatTile tone="amber" label="Dijadualkan" value={money(scheduled.reduce((s, p) => s + p.amountSen, 0))} hint={`${scheduled.length} bayaran`} />
+        <StatTile tone="gold" label="Dijadualkan" value={money(scheduled.reduce((s, p) => s + p.amountSen, 0))} hint={`${scheduled.length} bayaran`} />
         <StatTile label="Telah dibayar" value={money((q.data ?? []).filter((p) => p.status === 'dibayar').reduce((s, p) => s + p.amountSen, 0))} />
         <StatTile label="Bayaran seterusnya" value={scheduled[0] ? fmtDate(scheduled[0].scheduledFor) : '-'} />
       </div>

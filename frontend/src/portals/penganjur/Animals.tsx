@@ -50,11 +50,11 @@ export function AnimalsPage() {
     { key: 'tag', header: 'Tag', sortKey: 'tag', render: (a) => <span className="whitespace-nowrap font-mono font-bold">{a.tag}</span> },
     { key: 'type', header: 'Jenis', render: (a) => a.type === 'lembu' ? 'Lembu' : 'Kambing' },
     { key: 'prog', header: 'Program', render: (a) => <span>{a.programmeTitle}<span className="block text-xs text-text-3">{a.implementerName}</span></span> },
-    { key: 'fill', header: 'Isian', render: (a) => a.type === 'lembu' ? <span className="inline-flex items-center gap-2"><span className="flex gap-0.5">{Array.from({ length: 7 }, (_, i) => <span key={i} className={`h-3 w-2 rounded-sm ${i < a.sharesFilled ? 'bg-amber' : 'bg-lav'}`} />)}</span><span className="text-xs text-text-2">{a.sharesFilled}/7</span></span> : <span className="text-xs text-text-2">{a.names.length ? '1 nama' : '-'}</span> },
+    { key: 'fill', header: 'Isian', render: (a) => a.type === 'lembu' ? <span className="inline-flex items-center gap-2"><span className="flex gap-0.5">{Array.from({ length: 7 }, (_, i) => <span key={i} className={`h-3 w-2 rounded-sm ${i < a.sharesFilled ? 'bg-gold' : 'bg-soft'}`} />)}</span><span className="text-xs text-text-2">{a.sharesFilled}/7</span></span> : <span className="text-xs text-text-2">{a.names.length ? '1 nama' : '-'}</span> },
     { key: 'day', header: 'Hari sembelihan', hideOnMobile: true, render: (a) => <span className="text-text-2">{fmtDate(a.slaughterDay)}</span> },
     { key: 'media', header: 'Media', align: 'right', hideOnMobile: true, render: (a) => a.mediaCount || '-' },
     { key: 'status', header: 'Status', render: (a) => <StatusSelect a={a} /> },
-    { key: 'lafaz', header: '', align: 'right', render: (a) => <Link onClick={(e) => e.stopPropagation()} to={`/penganjur/haiwan/${a.tag}/lafaz`} className="inline-flex items-center gap-1 text-xs font-bold text-navy hover:underline"><ScrollText className="size-4" />Lafaz</Link> },
+    { key: 'lafaz', header: '', align: 'right', render: (a) => <Link onClick={(e) => e.stopPropagation()} to={`/penganjur/haiwan/${a.tag}/lafaz`} className="inline-flex items-center gap-1 text-xs font-bold text-forest hover:underline"><ScrollText className="size-4" />Lafaz</Link> },
   ]
   return (
     <>

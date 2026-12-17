@@ -20,12 +20,12 @@ export default function Dashboard() {
       <Seo title="Papan pemuka · Penganjur" noindex />
       <PageHeader eyebrow="Penganjur · Aidiladha 1448H" title="Papan pemuka" subtitle="Kutipan, haiwan, agen dan tindakan yang perlu diambil musim ini." />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile tone="navy" label="Jumlah kutipan" value={money(s.collectedSen)} hint={`${s.awaitingPayment} tempahan menunggu bayaran`} icon={<CircleDollarSign className="size-5" />} />
+        <StatTile tone="forest" label="Jumlah kutipan" value={money(s.collectedSen)} hint={`${s.awaitingPayment} tempahan menunggu bayaran`} icon={<CircleDollarSign className="size-5" />} />
         <StatTile label="Bahagian & kambing dijual" value={`${num(s.sharesSold)} · ${num(s.goatsSold)}`} hint="Bahagian lembu · kambing" icon={<Beef className="size-5" />} />
         <StatTile label="Ahli peserta" value={num(s.participatingMembers)} hint="Ahli ANGKASA yang telah membayar" icon={<Users className="size-5" />} />
         <StatTile label="Melalui agen" value={money(s.agentShareSen)} hint={`${pct(s.agentSharePct)} daripada kutipan`} icon={<Store className="size-5" />} />
         <StatTile label="Komisen terkumpul" value={money(s.commissionAccruedSen)} hint="Semua agen, musim ini" icon={<HandCoins className="size-5" />} />
-        <StatTile tone={s.commissionUnpaidSen ? 'amber' : 'default'} label="Komisen belum dibayar" value={money(s.commissionUnpaidSen)} hint={<Link className="font-bold hover:underline" to="/penganjur/bayaran">Urus bayaran →</Link>} icon={<HandCoins className="size-5" />} />
+        <StatTile tone={s.commissionUnpaidSen ? 'gold' : 'default'} label="Komisen belum dibayar" value={money(s.commissionUnpaidSen)} hint={<Link className="font-bold hover:underline" to="/penganjur/bayaran">Urus bayaran →</Link>} icon={<HandCoins className="size-5" />} />
         <StatTile label="Haiwan sedia disembelih" value={num(s.animalsReady)} hint="Status penuh" icon={<Beef className="size-5" />} />
         <StatTile label="Kaedah bayaran" value={s.byMethod.map((m) => `${m.method === 'FPX' ? 'FPX' : 'QR'} ${m.count}`).join(' · ')} hint={s.byMethod.map((m) => money(m.amountSen)).join(' · ')} />
       </div>
@@ -35,17 +35,17 @@ export default function Dashboard() {
           <CardHeader title="Perlu tindakan" subtitle={`${s.actions.length} perkara`} />
           {s.actions.length ? <ul className="divide-y divide-line">{s.actions.map((a, i) => (
             <li key={i}><Link to={a.href} className="flex items-center gap-3 px-5 py-3.5 text-sm hover:bg-bg">
-              <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${a.kind === 'payment_failed' ? 'bg-bad-bg text-bad' : a.kind === 'report_review' ? 'bg-warn-bg text-warn' : 'bg-lav text-navy'}`}>{ACTION_ICON[a.kind]}</span>
+              <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${a.kind === 'payment_failed' ? 'bg-bad-bg text-bad' : a.kind === 'report_review' ? 'bg-warn-bg text-warn' : 'bg-soft text-forest'}`}>{ACTION_ICON[a.kind]}</span>
               <span className="flex-1 font-semibold">{a.label}</span><ArrowRight className="size-4 text-text-3" />
             </Link></li>
           ))}</ul> : <p className="px-5 py-6 text-sm text-text-3">Tiada tindakan tertunggak.</p>}
         </Card>
         <Card className="xl:col-span-2">
-          <CardHeader title="Program musim ini" action={<Link to="/penganjur/program" className="text-sm font-bold text-navy hover:underline">Urus program</Link>} />
+          <CardHeader title="Program musim ini" action={<Link to="/penganjur/program" className="text-sm font-bold text-forest hover:underline">Urus program</Link>} />
           <ul className="divide-y divide-line">{s.programmes.map((p) => (
             <li key={p.id} className="grid gap-2 px-5 py-4 sm:grid-cols-[1fr_200px_140px] sm:items-center">
               <span><Link to={`/penganjur/program/${p.id}`} className="font-bold hover:underline">{p.title}</Link> <StatusChip status={p.status} className="ml-1" /></span>
-              <span><ProgressBar value={p.sold} max={p.quota || 1} tone="amber" label={`${p.sold} / ${p.quota} unit dijual`} /></span>
+              <span><ProgressBar value={p.sold} max={p.quota || 1} tone="gold" label={`${p.sold} / ${p.quota} unit dijual`} /></span>
               <span className="text-right font-bold tabular-nums">{money(p.collectedSen)}</span>
             </li>
           ))}</ul>
@@ -55,7 +55,7 @@ export default function Dashboard() {
           <div className="p-5"><HBars items={s.bySource.map((b) => ({ label: b.code ? `${b.code} · ${b.label}` : b.label, value: b.salesSen, highlight: !b.code }))} /></div>
         </Card>
         <Card>
-          <CardHeader title="Ahli mengikut koperasi" action={<Link to="/penganjur/ahli" className="text-sm font-bold text-navy hover:underline">Senarai</Link>} />
+          <CardHeader title="Ahli mengikut koperasi" action={<Link to="/penganjur/ahli" className="text-sm font-bold text-forest hover:underline">Senarai</Link>} />
           <div className="p-5"><HBars format="count" items={s.byKoperasi.slice(0, 8).map((k) => ({ label: k.koperasi.replace(/^Koperasi /, 'K. ').replace(/ Berhad$/, ''), value: k.members }))} /></div>
         </Card>
       </div>

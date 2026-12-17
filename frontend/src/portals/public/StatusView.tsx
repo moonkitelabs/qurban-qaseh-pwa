@@ -18,9 +18,9 @@ export function StatusView({ v }: { v: BookingStatusView }) {
       <Card className="p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="font-mono text-sm font-bold text-navy">{v.ref}</p>
+            <p className="font-mono text-sm font-bold text-forest">{v.ref}</p>
             <h1 className="mt-1 text-2xl font-extrabold">{v.programme.title}</h1>
-            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-2"><span className="flex items-center gap-1"><MapPin className="size-4 text-navy" aria-hidden />{v.programme.country}</span><span>Aidiladha {v.programme.season}</span><span className="flex items-center gap-1"><Package className="size-4 text-navy" aria-hidden />{packageLabel[v.packageType]}{v.packageType !== 'seekor_lembu' && v.quantity > 1 ? ` × ${v.quantity}` : ''}</span></p>
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-2"><span className="flex items-center gap-1"><MapPin className="size-4 text-forest" aria-hidden />{v.programme.country}</span><span>Aidiladha {v.programme.season}</span><span className="flex items-center gap-1"><Package className="size-4 text-forest" aria-hidden />{packageLabel[v.packageType]}{v.packageType !== 'seekor_lembu' && v.quantity > 1 ? ` × ${v.quantity}` : ''}</span></p>
           </div>
           <StatusChip status={v.overall} className="text-sm" />
         </div>
@@ -44,7 +44,7 @@ export function StatusView({ v }: { v: BookingStatusView }) {
             {v.participants.map((pt, i) => (
               <li key={i} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                 <span><span className="text-text-3">{i + 1}.</span> <span className="font-semibold">{pt.name}</span></span>
-                <span className="shrink-0 rounded-full bg-lav px-2.5 py-0.5 text-xs font-bold text-navy">{pt.animalTag ? `${pt.animalTag}${v.packageType !== 'kambing' ? ` · bhg ${pt.shareNo}` : ''}` : 'Belum diagih'}</span>
+                <span className="shrink-0 rounded-full bg-soft px-2.5 py-0.5 text-xs font-bold text-forest">{pt.animalTag ? `${pt.animalTag}${v.packageType !== 'kambing' ? ` · bhg ${pt.shareNo}` : ''}` : 'Belum diagih'}</span>
               </li>
             ))}
           </ol>
@@ -72,7 +72,7 @@ export function StatusView({ v }: { v: BookingStatusView }) {
               <div className="grid gap-3 sm:grid-cols-4">
                 <div className="sm:col-span-2"><p className="text-xs text-text-3">Lokasi</p><p className="font-bold">{r.location}</p></div>
                 <div><p className="text-xs text-text-3">Tarikh</p><p className="font-bold">{fmtDate(r.date)}</p></div>
-                <div><p className="text-xs text-text-3">Anggaran keluarga</p><p className="flex items-center gap-1 font-bold"><Users className="size-4 text-navy" aria-hidden />{num(r.estFamilies)}</p></div>
+                <div><p className="text-xs text-text-3">Anggaran keluarga</p><p className="flex items-center gap-1 font-bold"><Users className="size-4 text-forest" aria-hidden />{num(r.estFamilies)}</p></div>
               </div>
               <p className="text-sm text-text-2">{num(r.meatPacks)} pek daging diagihkan daripada {r.animalTags.length} haiwan.</p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{r.photos.map((ph) => <Placeholder key={ph} label={ph} icon={<Camera className="size-4" />} className="aspect-[4/3]" />)}</div>
@@ -86,7 +86,7 @@ export function StatusView({ v }: { v: BookingStatusView }) {
         <ul className="divide-y divide-line">
           {v.certificates.map((c) => (
             <li key={c.n} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-              <span className="flex items-center gap-3 text-sm"><Award className="size-5 shrink-0 text-amber" aria-hidden /><span><span className="font-semibold">{c.name}</span><span className="block text-xs text-text-3">{c.animalTag ? `${c.animalTag}${c.shareNo && v.packageType !== 'kambing' ? ` · bahagian ${c.shareNo}` : ''}` : 'Belum diagih'}</span></span></span>
+              <span className="flex items-center gap-3 text-sm"><Award className="size-5 shrink-0 text-gold" aria-hidden /><span><span className="font-semibold">{c.name}</span><span className="block text-xs text-text-3">{c.animalTag ? `${c.animalTag}${c.shareNo && v.packageType !== 'kambing' ? ` · bahagian ${c.shareNo}` : ''}` : 'Belum diagih'}</span></span></span>
               {c.available ? (
                 <Link to={`/sijil/${v.ref}/${c.n}?t=${token}`} target="_blank" className={btnClass('outline', 'sm')}><Download className="size-4" />Muat turun</Link>
               ) : <span className="text-xs font-semibold text-text-3">Tersedia selepas sembelihan</span>}

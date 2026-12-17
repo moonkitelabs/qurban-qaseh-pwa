@@ -67,7 +67,7 @@ export function AgentDetailPage() {
         actions={<><StatusChip status={a.status} className="self-center" />{a.status === 'aktif' ? <Button variant="danger" icon={<Ban className="size-4" />} onClick={() => setSuspend(true)}>Gantung serta-merta</Button> : a.status === 'digantung' && <Button icon={<Play className="size-4" />} loading={react.isPending} onClick={() => react.mutate(undefined)}>Aktifkan semula</Button>}</>} />
       {a.status === 'digantung' && <Alert tone="bad" className="mb-5" title="Agen digantung">Pautan dan kod {a.code} tidak dikreditkan. Tempahan melalui pautan ini direkodkan sebagai carian terus.</Alert>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile tone="navy" label="Jualan dibayar" value={money(p.salesSen)} hint={`${p.paidBookings} tempahan · ${p.members} ahli`} />
+        <StatTile tone="forest" label="Jualan dibayar" value={money(p.salesSen)} hint={`${p.paidBookings} tempahan · ${p.members} ahli`} />
         <StatTile label="Klik → pengesahan" value={`${num(p.clicks)} → ${num(p.verifications)}`} hint={`Penukaran ${pct(p.conversionPct)} klik ke bayaran`} />
         <StatTile label="Komisen tertunggak" value={money(p.commissionOutstandingSen)} hint={`Kadar ${p.rate}%${a.specialRate ? ' (khas)' : ''}`} />
         <StatTile label="Komisen dibayar" value={money(p.commissionPaidSen)} />

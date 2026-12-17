@@ -35,7 +35,7 @@ export default function UsersPage() {
   const reset = useApiMutation((id: string) => api.admin.resetUserAccess(id), { success: (r) => `Pautan set semula dihantar ke ${r.sentTo}` })
   const cols: Column<User>[] = [
     { key: 'n', header: 'Nama', render: (u) => <span className="font-semibold">{u.name}<span className="block text-xs font-normal text-text-3">{u.email}</span></span> },
-    { key: 'r', header: 'Peranan', render: (u) => <span className="rounded-full bg-lav px-2 py-0.5 text-xs font-bold text-navy">{ROLE_LABEL[u.role]}</span> },
+    { key: 'r', header: 'Peranan', render: (u) => <span className="rounded-full bg-soft px-2 py-0.5 text-xs font-bold text-forest">{ROLE_LABEL[u.role]}</span> },
     { key: 'l', header: 'Entiti', render: (u) => <span className="font-mono text-xs">{u.linkedId ?? '-'}</span> },
     { key: 's', header: 'Status', render: (u) => <StatusChip status={u.active ? 'aktif' : 'tidak_aktif'} /> },
     { key: 'll', header: 'Log masuk terakhir', hideOnMobile: true, render: (u) => <span className="text-xs text-text-3">{u.lastLoginAt ? relTime(u.lastLoginAt) : 'Belum'}</span> },
@@ -49,7 +49,7 @@ export default function UsersPage() {
       {tab === 'pengguna' ? <DataTable rowKey={(u) => u.id} columns={cols} rows={q.data} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()} /> : (
         <Card><CardHeader title="Matriks kebenaran" subtitle="Baca sahaja. Dikuatkuasakan oleh API." />
           <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-sm"><thead className="bg-bg text-xs uppercase text-text-3"><tr><th className="px-4 py-2 text-left">Kebenaran</th>{Object.values(ROLE_LABEL).map((r) => <th key={r} className="px-4 py-2 text-center">{r}</th>)}</tr></thead>
-            <tbody className="divide-y divide-line">{MATRIX.map(([l, ...v]) => <tr key={l}><td className="px-4 py-2.5">{l}</td>{v.map((x, i) => <td key={i} className="px-4 py-2.5 text-center">{x ? <Check className="mx-auto size-4 text-ok" aria-label="Ya" /> : <Minus className="mx-auto size-4 text-lav-2" aria-label="Tidak" />}</td>)}</tr>)}</tbody></table></div>
+            <tbody className="divide-y divide-line">{MATRIX.map(([l, ...v]) => <tr key={l}><td className="px-4 py-2.5">{l}</td>{v.map((x, i) => <td key={i} className="px-4 py-2.5 text-center">{x ? <Check className="mx-auto size-4 text-ok" aria-label="Ya" /> : <Minus className="mx-auto size-4 text-sand" aria-label="Tidak" />}</td>)}</tr>)}</tbody></table></div>
         </Card>
       )}
       <Modal open={invite} onClose={() => setInvite(false)} title="Jemput pengguna" footer={<><Button variant="ghost" onClick={() => setInvite(false)}>Batal</Button><Button loading={inv.isPending} disabled={!form.name || !form.email} onClick={() => inv.mutate(undefined)}>Hantar jemputan</Button></>}>

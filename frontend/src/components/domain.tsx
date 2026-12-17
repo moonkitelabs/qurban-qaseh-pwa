@@ -8,14 +8,21 @@ import { useReferral } from '@/app/hooks'
 import { setReferralNotice } from '@/lib/referral'
 import { cx, btnClass } from './ui'
 
+/** Green circle with a gold heart; wordmark in Fraunces. The name comes from `brand.name` only. */
+export function LogoMark({ className = 'size-9', light }: { className?: string; light?: boolean }) {
+  return (
+    <svg viewBox="0 0 64 64" className={cx('shrink-0', className)} aria-hidden>
+      <circle cx="32" cy="32" r="32" fill={light ? '#FFFFFF' : brand.colors.forest} />
+      <path d="M32 47s-14.5-8.7-14.5-18.6c0-5.4 4-9.6 8.8-9.6 2.7 0 4.6 1.2 5.7 3.1 1.1-1.9 3-3.1 5.7-3.1 4.8 0 8.8 4.2 8.8 9.6C46.5 38.3 32 47 32 47z" fill={brand.colors.gold} />
+    </svg>
+  )
+}
+
 export function Logo({ light, className, compact }: { light?: boolean; className?: string; compact?: boolean }) {
   return (
     <span className={cx('inline-flex items-center gap-2.5', className)}>
-      <svg viewBox="0 0 64 64" className="size-9 shrink-0" aria-hidden>
-        <rect width="64" height="64" rx="16" fill={light ? '#FFFFFF' : '#0070B0'} />
-        <path d="M32 48s-14-8.6-14-18.4C18 24.3 21.9 20 26.6 20c2.6 0 4.4 1.2 5.4 3 1-1.8 2.8-3 5.4-3C42.1 20 46 24.3 46 29.6 46 39.4 32 48 32 48z" fill="#F2A900" />
-      </svg>
-      {!compact && <span className={cx('whitespace-nowrap text-lg font-extrabold tracking-tight', light ? 'text-white' : 'text-ink')}>Korban Kasih</span>}
+      <LogoMark light={light} />
+      {!compact && <span className={cx('whitespace-nowrap font-display text-xl font-bold tracking-tight', light ? 'text-white' : 'text-ink')}>{brand.name}</span>}
     </span>
   )
 }
@@ -32,7 +39,7 @@ export function VerifiedMemberChip({ className }: { className?: string }) {
 }
 export function VerifiedAgentChip({ className }: { className?: string }) {
   return (
-    <span className={cx('inline-flex items-center gap-1 rounded-full bg-amber px-2 py-0.5 text-xs font-bold text-ink', className)}>
+    <span className={cx('inline-flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink', className)}>
       <ShieldCheck className="size-3.5" aria-hidden /> Agen disahkan
     </span>
   )
@@ -42,7 +49,7 @@ export function AntiScamNotice({ className, compact }: { className?: string; com
   const s = usePublicSettings()
   const text = s.data?.antiScamText ?? `Korban Kasih tidak menerima bayaran ke akaun peribadi atau akaun agen. Bayar hanya melalui halaman bayaran rasmi atas nama ${brand.organiser.name}.`
   return (
-    <div className={cx('flex gap-3 rounded-xl border border-amber/50 bg-warn-bg p-3.5 text-warn', compact ? 'text-xs' : 'text-sm', className)} role="note">
+    <div className={cx('flex gap-3 rounded-xl border border-gold/50 bg-warn-bg p-3.5 text-warn', compact ? 'text-xs' : 'text-sm', className)} role="note">
       <ShieldAlert className="size-5 shrink-0" aria-hidden />
       <p className="leading-relaxed"><strong className="font-bold">Awas penipuan. </strong>{text}</p>
     </div>
@@ -51,8 +58,8 @@ export function AntiScamNotice({ className, compact }: { className?: string; com
 
 export function EligibilityNotice({ className }: { className?: string }) {
   return (
-    <div className={cx('flex gap-3 rounded-xl border border-lav-2 bg-lav p-3.5 text-sm text-ink', className)}>
-      <Users className="size-5 shrink-0 text-navy" aria-hidden />
+    <div className={cx('flex gap-3 rounded-xl border border-sand bg-soft p-3.5 text-sm text-ink', className)}>
+      <Users className="size-5 shrink-0 text-forest" aria-hidden />
       <p>Tempahan <strong>khas untuk ahli ANGKASA yang aktif</strong>. Sahkan dengan nombor keahlian dan nombor kad pengenalan anda. Nama peserta boleh terdiri daripada ahli keluarga atau arwah.</p>
     </div>
   )
@@ -63,7 +70,7 @@ export function OrganiserBlock({ className, compact }: { className?: string; com
   const o = s.data?.organiser ?? { name: brand.organiser.name, registrationNo: brand.organiser.registrationNo, licenceNo: brand.organiser.licenceNo, address: brand.organiser.address }
   return (
     <div className={cx('flex gap-3 rounded-xl border border-line bg-white p-4 text-sm', className)}>
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-lav text-navy" aria-hidden><Building className="size-5" /></span>
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-soft text-forest" aria-hidden><Building className="size-5" /></span>
       <div>
         <p className="eyebrow">Penganjur</p>
         <p className="font-bold text-ink">{o.name}</p>
@@ -98,7 +105,7 @@ export function ReferralBanner() {
   }
   if (!referral) return null
   return (
-    <div className="border-b border-amber/40 bg-warn-bg text-ink">
+    <div className="border-b border-gold/40 bg-warn-bg text-ink">
       <div className="container-page flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
         <VerifiedAgentChip />
         <p>Anda menyertai melalui pautan rujukan <strong>{referral.orgName}</strong> · kod <strong className="font-mono">{referral.code}</strong></p>
@@ -110,12 +117,12 @@ export function ReferralBanner() {
 export function InfoRow({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
     <li className="flex items-start gap-2.5 text-sm">
-      <span className="mt-0.5 shrink-0 text-amber" aria-hidden>{icon}</span>
+      <span className="mt-0.5 shrink-0 text-gold" aria-hidden>{icon}</span>
       <span>{children}</span>
     </li>
   )
 }
 
 export function BackLink({ to, children }: { to: string; children: ReactNode }) {
-  return <Link to={to} className="mb-4 inline-flex min-h-10 items-center gap-1 text-sm font-bold text-navy hover:underline">← {children}</Link>
+  return <Link to={to} className="mb-4 inline-flex min-h-10 items-center gap-1 text-sm font-bold text-forest hover:underline">← {children}</Link>
 }

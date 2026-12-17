@@ -36,18 +36,18 @@ export default function PromoPage() {
           ))}
         </div>
         <div className="xl:sticky xl:top-6 xl:self-start">
-          <div id="poster" className="overflow-hidden rounded-card border border-line bg-navy text-white shadow-sm">
+          <div id="poster" className="overflow-hidden rounded-card border border-line bg-forest text-white shadow-sm">
             <div className="p-7">
               <Logo light />
-              <p className="mt-6 text-sm font-bold uppercase tracking-wider text-amber">Aidiladha 1448H · khas ahli ANGKASA</p>
+              <p className="mt-6 text-sm font-bold uppercase tracking-wider text-gold">Aidiladha 1448H · khas ahli ANGKASA</p>
               <h2 className="mt-2 text-3xl font-extrabold leading-tight">Qurban luar negara bersama koperasi anda</h2>
               <p className="mt-3 text-sm text-white/80">Kemboja · Bangladesh · Tanzania. Video sembelihan, laporan agihan dan sijil digital.</p>
             </div>
             <div className="flex items-center gap-4 bg-white p-5 text-ink">
               {url && <QrCode value={url} size={110} label="Kod QR poster" />}
-              <div><p className="text-xs text-text-3">Imbas atau taip kod</p><p className="font-mono text-3xl font-extrabold text-navy">{code}</p><p className="mt-1 text-xs text-text-2">{prof.data?.orgName}</p></div>
+              <div><p className="text-xs text-text-3">Imbas atau taip kod</p><p className="font-mono text-3xl font-extrabold text-forest">{code}</p><p className="mt-1 text-xs text-text-2">{prof.data?.orgName}</p></div>
             </div>
-            <p className="bg-amber px-5 py-2 text-center text-xs font-bold text-ink">Bayaran hanya di laman Korban Kasih. Jangan bayar kepada individu.</p>
+            <p className="bg-gold px-5 py-2 text-center text-xs font-bold text-ink">Bayaran hanya di laman Korban Kasih. Jangan bayar kepada individu.</p>
           </div>
           <Button variant="outline" className="mt-3 w-full" icon={<Printer className="size-4" />} onClick={() => window.print()}>Cetak poster A4</Button>
         </div>

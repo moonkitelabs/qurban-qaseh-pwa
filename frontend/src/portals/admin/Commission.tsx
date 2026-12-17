@@ -36,12 +36,12 @@ export default function Commission() {
           </div>
         </Card>
         <Card>
-          <CardHeader title="Contoh pengiraan" action={<Calculator className="size-5 text-navy" />} />
+          <CardHeader title="Contoh pengiraan" action={<Calculator className="size-5 text-forest" />} />
           <div className="space-y-4 p-5">
             <TextField label="Amaun tempahan dibayar (RM)" type="number" value={example} onChange={(e) => setExample(e.target.value)} />
-            <div className="rounded-xl bg-navy p-5 text-white">
+            <div className="rounded-xl bg-forest p-5 text-white">
               <p className="text-sm text-white/80">{money(exSen)} × {rate}%</p>
-              <p className="mt-1 text-3xl font-extrabold text-amber">= {money(computeCommissionSen(exSen, Number(rate)))}</p>
+              <p className="mt-1 text-3xl font-extrabold text-gold">= {money(computeCommissionSen(exSen, Number(rate)))}</p>
               <p className="mt-2 text-xs text-white/75">Kadar khas 6%: {money(computeCommissionSen(exSen, 6))}</p>
             </div>
           </div>

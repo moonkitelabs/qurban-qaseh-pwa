@@ -19,7 +19,7 @@ export default function LoginPage() {
     try { await fn(); queryClient.clear(); nav('/pelaksana', { replace: true }) } catch (e) { setErr(e instanceof Error ? e.message : 'Error') } finally { setBusy(false) }
   }
   return (
-    <div className="flex min-h-screen flex-col bg-navy px-5 py-8 text-white">
+    <div className="flex min-h-screen flex-col bg-forest px-5 py-8 text-white">
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col">
         <div className="flex items-center justify-between"><Logo light /><button type="button" className="min-h-9 rounded-full border border-white/25 px-3 text-xs font-bold uppercase" onClick={() => setLang(lang === 'en' ? 'bm' : 'en')}>{lang === 'en' ? 'BM' : 'EN'}</button></div>
         <h1 className="mt-10 text-3xl font-extrabold">Field app</h1>

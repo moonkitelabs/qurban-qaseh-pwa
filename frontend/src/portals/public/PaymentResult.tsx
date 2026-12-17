@@ -17,7 +17,7 @@ export default function PaymentResult() {
 
   if (q.isLoading) return (
     <div className="container-page grid min-h-[50vh] max-w-md place-items-center py-12 text-center">
-      <div><LoaderCircle className="mx-auto size-10 animate-spin text-navy" aria-hidden /><p className="mt-4 font-bold">Mengesahkan bayaran dengan gerbang…</p><p className="mt-1 text-sm text-text-3">Jangan tutup halaman ini.</p></div>
+      <div><LoaderCircle className="mx-auto size-10 animate-spin text-forest" aria-hidden /><p className="mt-4 font-bold">Mengesahkan bayaran dengan gerbang…</p><p className="mt-1 text-sm text-text-3">Jangan tutup halaman ini.</p></div>
     </div>
   )
   if (q.error || !q.data) return <ErrorState error={q.error} onRetry={() => q.refetch()} />
@@ -39,7 +39,7 @@ export default function PaymentResult() {
           <p className="mt-1 text-text-2">{r.programmeTitle}</p>
           <div className="mt-5 rounded-xl bg-bg p-4">
             <p className="text-xs text-text-3">Rujukan tempahan</p>
-            <p className="font-mono text-2xl font-extrabold text-navy">{r.ref}</p>
+            <p className="font-mono text-2xl font-extrabold text-forest">{r.ref}</p>
             <p className="mt-1 text-sm text-text-2">{money(r.amountSen)} · {r.method}{r.bank ? ` · ${r.bank}` : ''}{r.paidAt ? ` · ${fmtDateTime(r.paidAt)}` : ''}</p>
           </div>
           <div className="mt-5 text-left">
@@ -55,8 +55,8 @@ export default function PaymentResult() {
             <ButtonLink to={r.statusPath} variant="primary">Buka halaman status</ButtonLink>
             <ButtonLink to={`/akaun/tempahan/${r.ref}`} variant="outline" icon={<UserRound className="size-4" />}>Lihat di Akaun saya</ButtonLink>
           </div>
-          <p className="mt-5 flex items-center justify-center gap-2 text-sm text-text-2"><Mail className="size-4 text-navy" aria-hidden />Resit telah dihantar ke <strong>{r.receiptEmail}</strong>.</p>
-          <Link to="/demo/emel/resit" target="_blank" className="mt-1 inline-block text-xs font-bold text-navy hover:underline">Pratonton e-mel resit (demo)</Link>
+          <p className="mt-5 flex items-center justify-center gap-2 text-sm text-text-2"><Mail className="size-4 text-forest" aria-hidden />Resit telah dihantar ke <strong>{r.receiptEmail}</strong>.</p>
+          <Link to="/demo/emel/resit" target="_blank" className="mt-1 inline-block text-xs font-bold text-forest hover:underline">Pratonton e-mel resit (demo)</Link>
         </div>
       </div>
     )
@@ -66,7 +66,7 @@ export default function PaymentResult() {
     <div className="container-page max-w-xl py-10">
       <Seo title="Pautan bayaran tamat tempoh" noindex />
       <div className="rounded-card border border-line bg-white p-6 text-center">
-        <div className="mx-auto grid size-16 place-items-center rounded-full bg-[#EFEFF4] text-text-2"><Clock className="size-9" aria-hidden /></div>
+        <div className="mx-auto grid size-16 place-items-center rounded-full bg-soft-2 text-text-2"><Clock className="size-9" aria-hidden /></div>
         <h1 className="mt-4 text-2xl font-extrabold">Pautan bayaran tamat tempoh</h1>
         <p className="mt-2 text-text-2">Tempahan <strong className="font-mono">{r.ref}</strong> tidak dibayar dalam masa 48 jam. Tiada wang dipotong.</p>
         <ButtonLink to="/program" variant="accent" className="mt-5">Buat tempahan baharu</ButtonLink>

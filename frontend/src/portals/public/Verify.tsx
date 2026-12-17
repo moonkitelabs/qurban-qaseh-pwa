@@ -149,7 +149,7 @@ export default function Verify() {
     <div className="container-page max-w-xl py-10">
       <Seo title="Sahkan keahlian ANGKASA" description="Sahkan keahlian ANGKASA anda dengan nombor keahlian, nombor kad pengenalan dan kod OTP untuk menempah qurban." path="/sahkan-ahli" />
       <div className="mb-6 text-center">
-        <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-navy text-amber"><ShieldCheck className="size-6" aria-hidden /></div>
+        <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-forest text-gold"><ShieldCheck className="size-6" aria-hidden /></div>
         <h1 className="mt-4 text-2xl font-extrabold sm:text-3xl">Sahkan keahlian ANGKASA</h1>
         <p className="mt-1 text-sm text-text-2">Untuk log masuk dan menempah. Hanya ahli ANGKASA yang aktif boleh menyertai.</p>
       </div>
@@ -162,22 +162,22 @@ export default function Verify() {
             {err && <ErrorPanel err={err} />}
             <MembershipNoInput value={no} onChange={(v) => { setNo(v); setErr(null) }} error={fieldErr.no} autoFocus />
             <IcInput value={ic} onChange={(v) => { setIc(v); setErr(null) }} error={fieldErr.ic} />
-            <p className="flex gap-2 rounded-xl bg-bg p-3 text-xs text-text-2"><Lock className="size-4 shrink-0 text-navy" aria-hidden />Maklumat ini digunakan untuk mengesahkan keahlian anda dengan rekod ANGKASA sahaja (PDPA).</p>
+            <p className="flex gap-2 rounded-xl bg-bg p-3 text-xs text-text-2"><Lock className="size-4 shrink-0 text-forest" aria-hidden />Maklumat ini digunakan untuk mengesahkan keahlian anda dengan rekod ANGKASA sahaja (PDPA).</p>
             <Button type="submit" variant="accent" size="lg" className="w-full" loading={busy} disabled={err?.code === 'LOCKED_OUT'}>Hantar kod OTP</Button>
-            <button type="button" onClick={() => setHelp(true)} className="mx-auto flex min-h-10 items-center gap-1.5 text-sm font-bold text-navy hover:underline"><CircleHelp className="size-4" aria-hidden /> Di mana saya boleh dapatkan nombor keahlian?</button>
+            <button type="button" onClick={() => setHelp(true)} className="mx-auto flex min-h-10 items-center gap-1.5 text-sm font-bold text-forest hover:underline"><CircleHelp className="size-4" aria-hidden /> Di mana saya boleh dapatkan nombor keahlian?</button>
           </form>
         )}
 
         {step === 'otp' && sentTo && (
           <form onSubmit={submitOtp} className="space-y-5">
             <h2 className="text-lg font-extrabold">Masukkan kod OTP</h2>
-            <p className="flex gap-2 text-sm text-text-2"><Mail className="mt-0.5 size-4 shrink-0 text-navy" aria-hidden /><span>Kod 6 digit telah dihantar ke <strong className="text-ink">{sentTo.emailMasked}</strong> dan <strong className="text-ink">{sentTo.phoneMasked}</strong>.</span></p>
+            <p className="flex gap-2 text-sm text-text-2"><Mail className="mt-0.5 size-4 shrink-0 text-forest" aria-hidden /><span>Kod 6 digit telah dihantar ke <strong className="text-ink">{sentTo.emailMasked}</strong> dan <strong className="text-ink">{sentTo.phoneMasked}</strong>.</span></p>
             {err && <ErrorPanel err={err} />}
             <OtpInput value={code} onChange={(v) => { setCode(v); setErr(null) }} error={!!err} />
             <p className="text-xs text-text-3">Demo: kod OTP ialah <strong className="font-mono">123456</strong>.</p>
             <Button type="submit" variant="accent" size="lg" className="w-full" loading={busy} disabled={err?.code === 'LOCKED_OUT'}>Sahkan</Button>
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <button type="button" className="min-h-10 font-bold text-navy hover:underline disabled:text-text-3 disabled:no-underline" disabled={left > 0}
+              <button type="button" className="min-h-10 font-bold text-forest hover:underline disabled:text-text-3 disabled:no-underline" disabled={left > 0}
                 onClick={async () => { await api.auth.verifyMember({ membershipNo: no, ic, source: referral?.code ?? null }).catch(handle); setResendAt(Date.now() + 60000); toast.info('Kod baharu dihantar') }}>
                 {left > 0 ? `Hantar semula dalam ${Math.ceil(left / 1000)}s` : 'Hantar semula kod'}<span className="sr-only">{ss}</span>
               </button>

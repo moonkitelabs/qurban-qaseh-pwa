@@ -77,7 +77,7 @@ export function DataTable<T>({ columns, rows, total, page, perPage, onPage, sort
               {rows.map((r) => (
                 <tr key={rowKey(r)} onClick={onRowClick ? () => onRowClick(r) : undefined} tabIndex={onRowClick ? 0 : undefined}
                   onKeyDown={onRowClick ? (e) => { if (e.key === 'Enter') onRowClick(r) } : undefined}
-                  className={cx(onRowClick && 'cursor-pointer hover:bg-lav/60 focus:bg-lav/60 focus:outline-none')}>
+                  className={cx(onRowClick && 'cursor-pointer hover:bg-soft/60 focus:bg-soft/60 focus:outline-none')}>
                   {columns.map((c) => (
                     <td key={c.key} className={cx('px-4 py-3 align-middle', c.align === 'right' && 'text-right tabular-nums', c.align === 'center' && 'text-center', c.hideOnMobile && 'hidden md:table-cell', c.className)}>{c.render(r)}</td>
                   ))}
@@ -92,9 +92,9 @@ export function DataTable<T>({ columns, rows, total, page, perPage, onPage, sort
         <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-sm text-text-3">
           <span>{num((page - 1) * (perPage ?? 0) + 1)}–{num(Math.min(total, page * (perPage ?? total)))} daripada {num(total)}</span>
           <div className="flex items-center gap-1">
-            <button type="button" className="grid size-10 place-items-center rounded-lg hover:bg-lav disabled:opacity-40" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Halaman sebelum"><ChevronLeft className="size-4" /></button>
+            <button type="button" className="grid size-10 place-items-center rounded-lg hover:bg-soft disabled:opacity-40" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Halaman sebelum"><ChevronLeft className="size-4" /></button>
             <span className="px-2 font-semibold text-ink">{page} / {pages}</span>
-            <button type="button" className="grid size-10 place-items-center rounded-lg hover:bg-lav disabled:opacity-40" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="Halaman seterusnya"><ChevronRight className="size-4" /></button>
+            <button type="button" className="grid size-10 place-items-center rounded-lg hover:bg-soft disabled:opacity-40" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="Halaman seterusnya"><ChevronRight className="size-4" /></button>
           </div>
         </div>
       )}

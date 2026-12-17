@@ -18,14 +18,14 @@ export default function PayoutsPage() {
     { key: 'a', header: 'Amaun', align: 'right', render: (p) => <span className="font-bold">{money(p.amountSen)}</span> },
     { key: 'd', header: 'Tarikh', render: (p) => <span className="text-xs">{p.paidAt ? `Dibayar ${fmtDate(p.paidAt)}` : `Dijadualkan ${fmtDate(p.scheduledFor)}`}{p.bankRef && <span className="block font-mono text-text-3">{p.bankRef}</span>}</span> },
     { key: 's', header: 'Status', render: (p) => <StatusChip status={p.status} /> },
-    { key: 'x', header: '', align: 'right', render: (p) => <Link to={`/agen/bayaran/${p.id}`} className="inline-flex items-center gap-1 text-xs font-bold text-navy hover:underline"><FileText className="size-3.5" />Penyata</Link> },
+    { key: 'x', header: '', align: 'right', render: (p) => <Link to={`/agen/bayaran/${p.id}`} className="inline-flex items-center gap-1 text-xs font-bold text-forest hover:underline"><FileText className="size-3.5" />Penyata</Link> },
   ]
   return (
     <>
       <Seo title="Bayaran komisen · Agen" noindex />
       <PageHeader title="Bayaran komisen" subtitle="Komisen dikira apabila tempahan dibayar dan dibayar secara bulanan pada 25hb. Baki di bawah RM 100 dibawa ke bulan berikutnya." />
       <div className="mb-5 grid gap-4 sm:grid-cols-3">
-        <StatTile tone="amber" label="Belum dibayar" value={money(s.data?.unpaidSen ?? 0)} />
+        <StatTile tone="gold" label="Belum dibayar" value={money(s.data?.unpaidSen ?? 0)} />
         <StatTile label="Telah dibayar" value={money(s.data?.commissionPaidSen ?? 0)} />
         <StatTile label="Bayaran seterusnya" value={s.data ? fmtDateLong(s.data.nextPayoutDate) : '-'} />
       </div>

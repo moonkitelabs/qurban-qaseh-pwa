@@ -20,7 +20,7 @@ export default function StatusLookup() {
     <div className="container-page max-w-lg py-10">
       <Seo title="Semak status tempahan" description="Semak status qurban anda dengan rujukan tempahan dan nombor keahlian ANGKASA." path="/semak-status" />
       <div className="mb-6 text-center">
-        <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-navy text-amber"><Search className="size-6" aria-hidden /></div>
+        <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-forest text-gold"><Search className="size-6" aria-hidden /></div>
         <h1 className="mt-4 text-2xl font-extrabold">Semak status tempahan</h1>
         <p className="mt-1 text-sm text-text-2">Masukkan rujukan tempahan dan nombor keahlian. Kami akan hantar kod ke e-mel resit anda.</p>
       </div>
@@ -31,7 +31,7 @@ export default function StatusLookup() {
             <TextField label="Rujukan tempahan" placeholder="KK27-0142" value={ref} onChange={(e) => setRef(e.target.value.toUpperCase())} className="font-mono" required />
             <MembershipNoInput value={no} onChange={setNo} />
             <Button type="submit" variant="accent" size="lg" className="w-full" loading={busy === 'otp'} disabled={!ref || !no}>Hantar kod ke e-mel</Button>
-            <button type="button" className="mx-auto flex min-h-10 items-center gap-1.5 text-sm font-bold text-navy hover:underline disabled:opacity-50" disabled={!ref || !no || !!busy}
+            <button type="button" className="mx-auto flex min-h-10 items-center gap-1.5 text-sm font-bold text-forest hover:underline disabled:opacity-50" disabled={!ref || !no || !!busy}
               onClick={() => run('link', async () => { const r = await api.status.resendStatusLink({ ref, membershipNo: no }); toast.ok(`Pautan status dihantar ke ${r.emailMasked}`) })}>
               <Mail className="size-4" aria-hidden />Hantar semula pautan status ke e-mel saya
             </button>

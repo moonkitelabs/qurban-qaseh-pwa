@@ -51,8 +51,8 @@ function ImportModal({ open, onClose }: { open: boolean; onClose: () => void }) 
           {file ? (
             <FileUploadMock label="Fail senarai ahli" value={file.name} onChange={() => setFile(null)} />
           ) : (
-            <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-lav-2 bg-white p-6 text-center hover:border-navy">
-              <FileSpreadsheet className="size-8 text-navy" aria-hidden />
+            <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-sand bg-white p-6 text-center hover:border-forest">
+              <FileSpreadsheet className="size-8 text-forest" aria-hidden />
               <span className="font-bold">Pilih fail CSV / XLSX</span><span className="text-xs text-text-3">Demo: fail CSV dibaca terus dalam pelayar</span>
               <input type="file" accept=".csv,.xlsx" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; const content = f.name.endsWith('.csv') ? await f.text() : SAMPLE_CSV; setFile({ name: f.name, content }) }} />
             </label>
@@ -88,7 +88,7 @@ export default function Members() {
       <Seo title="Ahli ANGKASA · Platform Admin" noindex />
       <PageHeader title="Senarai ahli ANGKASA" subtitle="Senarai ini menentukan siapa boleh mengesahkan keahlian dan menempah." actions={<Button variant="accent" icon={<Upload className="size-4" />} onClick={() => setOpen(true)}>Import senarai ahli</Button>} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile tone="navy" label="Jumlah rekod" value={num(sum.data?.totalDisplay ?? 0)} hint={`Sampel demo: ${num(sum.data?.total ?? 0)} rekod`} icon={<Users className="size-5" />} />
+        <StatTile tone="forest" label="Jumlah rekod" value={num(sum.data?.totalDisplay ?? 0)} hint={`Sampel demo: ${num(sum.data?.total ?? 0)} rekod`} icon={<Users className="size-5" />} />
         <StatTile label="Aktif" value={num(sum.data?.active ?? 0)} hint="Dalam sampel" />
         <StatTile label="Tidak aktif" value={num(sum.data?.inactive ?? 0)} hint="Dalam sampel" />
         <StatTile label="Import terakhir" value={sum.data?.lastImportAt ? fmtDate(sum.data.lastImportAt) : '-'} hint={imports.data?.[0]?.fileName} />
@@ -106,7 +106,7 @@ export default function Members() {
             <CardHeader title="Mod pengesahan" subtitle="Sumber rekod untuk pengesahan keahlian" />
             <div className="space-y-2 p-4">
               <RadioCard name="mode" checked={settings.data?.membership.verificationMode !== 'api_angkasa'} onSelect={() => setMode.mutate('senarai_diimport')} title="Senarai diimport" description="Fail daripada ANGKASA diimport secara berkala oleh admin" right={<StatusChip status="aktif" />} />
-              <RadioCard name="mode" checked={false} onSelect={() => undefined} disabled title="API ANGKASA" description="Semakan masa nyata terus dengan ANGKASA" right={<span className="rounded-full bg-lav px-2 py-0.5 text-xs font-bold text-navy">Akan datang</span>} />
+              <RadioCard name="mode" checked={false} onSelect={() => undefined} disabled title="API ANGKASA" description="Semakan masa nyata terus dengan ANGKASA" right={<span className="rounded-full bg-soft px-2 py-0.5 text-xs font-bold text-forest">Akan datang</span>} />
             </div>
           </Card>
           <Card>
@@ -115,7 +115,7 @@ export default function Members() {
               <li key={i.id} className="px-5 py-3 text-sm">
                 <p className="truncate font-semibold">{i.fileName}</p>
                 <p className="text-xs text-text-3">{fmtDateTime(i.at)} · {i.by}</p>
-                <p className="mt-1 text-xs"><span className="text-ok">+{num(i.added)}</span> · <span className="text-navy">{num(i.updated)} dikemas kini</span> · <span className="text-warn">{num(i.deactivated)} dinyahaktif</span> · <span className="text-bad">{i.errors} ralat</span></p>
+                <p className="mt-1 text-xs"><span className="text-ok">+{num(i.added)}</span> · <span className="text-forest">{num(i.updated)} dikemas kini</span> · <span className="text-warn">{num(i.deactivated)} dinyahaktif</span> · <span className="text-bad">{i.errors} ralat</span></p>
               </li>
             ))}</ul>
           </Card>

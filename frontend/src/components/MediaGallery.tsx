@@ -25,7 +25,7 @@ export function MediaGallery({ items, emptyLabel = 'Belum dimuat naik', tag }: {
           <li key={m.id} className={cx(m.type === 'video' && i === 0 && 'col-span-2 sm:row-span-2')}>
             <button type="button" onClick={() => setOpen(i)} className="group relative block h-full w-full text-left" aria-label={`Buka ${m.label}`}>
               <Placeholder label={m.label} icon={m.type === 'video' ? <Video className="size-5" /> : <Camera className="size-5" />} className={cx('h-full w-full', m.type === 'video' && i === 0 ? 'aspect-video sm:aspect-auto sm:min-h-full' : 'aspect-video')} />
-              {m.type === 'video' && <span className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-navy/90 text-white shadow-lg transition-transform group-hover:scale-110" aria-hidden><Play className="size-5 translate-x-px" /></span>}
+              {m.type === 'video' && <span className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-forest/90 text-white shadow-lg transition-transform group-hover:scale-110" aria-hidden><Play className="size-5 translate-x-px" /></span>}
             </button>
           </li>
         ))}
