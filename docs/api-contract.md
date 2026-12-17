@@ -4,36 +4,34 @@ This is the contract between the React front end (`frontend/`) and the Laravel A
 
 Sources of truth in this repo:
 
-- `src/api/http/index.ts`: every endpoint the front end calls (method, path, body).
-- `src/api/types.ts`: every request and response shape, in camelCase.
-- `src/api/mock/*.ts`: the reference behaviour. Each mock function has a `/** METHOD /api/path */` comment and implements the same rules the API must enforce (roles, validation, state transitions, error codes).
+- `frontend/src/api/http/*.ts`: every endpoint the front end calls (method, path, body).
+- `frontend/src/api/types.ts`: every request and response shape, in camelCase.
+- `frontend/src/api/mock/*.ts`: the reference behaviour. Each mock function has a `/** METHOD /api/path */` comment and implements the same rules the API must enforce (roles, validation, state transitions, error codes).
 
 ## 1. Conventions
 
 | Topic | Rule |
 | --- | --- |
 | Base URL | `VITE_API_BASE_URL` is the API host, e.g. `https://api.korbankasih.com`. The client calls `{base}/api{path}`, so all paths below are relative to `/api`. |
-| Case | JSON is **snake_case** on the wire. The front end converts to camelCase in one place (`src/api/http/client.ts`). Every field in `types.ts` maps mechanically: `membershipNo` ↔ `membership_no`, `amountSen` ↔ `amount_sen`. |
+| Case | JSON is **snake_case** on the wire. The front end converts to camelCase in one place (`frontend/src/api/http/client.ts`). Every field in `types.ts` maps mechanically: `registrationNo` ↔ `registration_no`, `amountSen` ↔ `amount_sen`. |
 | Success | `{ "data": … }`. Lists add `"meta": { "page", "per_page", "total" }`. |
 | Errors | `{ "error": { "code", "message", "fields"? } }` with a real HTTP status (table in §2). `message` is shown to users as is, so it is written in Bahasa Melayu (English for `/pelaksana/*`). |
 | Money | Integer **sen** everywhere (`amount_sen: 76000` = RM 760.00). Rates are percent numbers (`5`, `6.5`). |
 | Dates | ISO 8601 strings with offset. Date-only fields (`slaughter_start`, `date`) are `YYYY-MM-DD`. |
 | Pagination | `page` (1-based), `per_page` (≤ 100), `sort` (`field` or `-field`), `search`, and filters as query params. Empty-string filters mean "no filter". |
 | CSV | Every exported list accepts `?format=csv` with the same filters, ignores pagination, and streams `text/csv` (UTF-8, header row). Money columns are in RM with 2 decimals. |
-| Auth | `Authorization: Bearer <token>` (Laravel Sanctum). Member tokens come from OTP confirmation and last 30 days. Staff tokens come from `/auth/login`. The token's role and subject decide access, not the URL. |
-| Roles | `ahli` (verified member), `admin` (Platform Admin), `penganjur` (organiser), `agen` (agent co-operative, subject = agent code), `pelaksana` (implementer, subject = implementer id). |
-| Privacy | Agents never receive member names, membership numbers, IC or contacts. Pelaksana receive participant names only. IC is never returned unmasked. |
+| Auth | `Authorization: Bearer <token>` (Laravel Sanctum). Booking needs **no** token: customers book as guests. Customer tokens come from the "Tempahan saya" email OTP and last 30 days. Staff tokens come from `/auth/login`. The token's role and subject decide access, not the URL. |
+| Roles | `pelanggan` (customer, subject = lower-cased email; only for Tempahan saya), `admin` (Platform Admin), `penganjur` (organiser), `agen` (agent organisation, subject = agent code), `pelaksana` (implementer, subject = implementer id). |
+| Customers | A customer is identified by email (unique, stored lower-case). `POST /bookings` upserts the customer: name, phone (stored as `+60…`), marketing consent, saved participant names, first and last booking dates. |
+| Privacy | Agents never receive customer names, emails, phones or participant names. Pelaksana receive participant names only. CSV exports include a customer's email and phone only when that customer gave marketing consent. |
 
 ## 2. Error codes
 
 | Code | HTTP | When |
 | --- | --- | --- |
 | `VALIDATION_ERROR` | 422 | Bad input. `fields` maps snake_case field → message. |
-| `MEMBER_NOT_FOUND` | 404 | Membership number not in the ANGKASA list. |
-| `MEMBER_INACTIVE` | 404 | Member exists but status is `tidak_aktif`. |
-| `IC_MISMATCH` | 422 | IC does not match. `fields.remaining` = attempts left before lockout. |
 | `OTP_INVALID` / `OTP_EXPIRED` | 422 | Wrong or expired OTP (10 minutes). |
-| `LOCKED_OUT` | 429 | 5 failed attempts in the window. `fields.until` = ISO time the lock lifts. |
+| `LOCKED_OUT` | 429 | 5 failed OTP attempts in the window. `fields.until` = ISO time the lock lifts. |
 | `UNAUTHENTICATED` | 401 | Missing or expired token. The front end clears the session. |
 | `FORBIDDEN` | 403 | Wrong role, or not the owner of the resource. |
 | `NOT_FOUND` | 404 | Unknown resource (or not visible to this role). |
@@ -49,28 +47,25 @@ Sources of truth in this repo:
 
 Request and response types are the names in `src/api/types.ts` (converted to snake_case). "→" is the `data` payload. `Paginated<T>` means `data: T[]` plus `meta`.
 
-### 3.1 Auth and member verification (public)
+### 3.1 Staff auth
 
 | Front-end function | Method & path | Request | Response |
 | --- | --- | --- | --- |
-| `auth.verifyMember` | `POST /members/verify` | `VerifyMemberInput` `{ membership_no, ic, source? }` (`source` = agent code when the visitor came from a referral, logged with the attempt) | `VerifyMemberResult` `{ otp_sent_to: { email_masked, phone_masked } }` |
-| `auth.resendOtp` | `POST /members/verify/resend` | `{ membership_no }` | `VerifyMemberResult` |
-| `auth.confirmOtp` | `POST /members/verify/otp` | `ConfirmOtpInput` `{ membership_no, code }` | `ConfirmOtpResult` `{ token, member: MemberProfile, is_new_account }` |
 | `auth.staffLogin` | `POST /auth/login` | `{ email, password }` (admin also `totp` in production) | `StaffLoginResult` `{ token, role, subject_id, name }` |
-| `auth.logout` | `POST /auth/logout` | none | `204` |
+| `auth.logout` | `POST /auth/logout` | none | `204` (staff and customers) |
 
-Rules: membership number format from settings (`AGK-` + 6 digits for now); IC required; every attempt is logged to `verification_attempts` with its result and source; lockout after 5 failures in 15 minutes.
-
-### 3.2 Member (role `ahli`)
+### 3.2 Customers: Tempahan saya (public OTP, then role `pelanggan`)
 
 | Function | Method & path | Request | Response |
 | --- | --- | --- | --- |
-| `members.getMe` | `GET /me` | none | `MemberProfile` |
-| `members.updateMe` | `PATCH /me` | `UpdateMeInput` (receipt email, phone, marketing consent) | `MemberProfile` |
-| `members.listMyBookings` | `GET /me/bookings` | none | `BookingStatusView[]` (all seasons, newest first) |
-| `members.getMyBooking` | `GET /me/bookings/{ref}` | none | `BookingStatusView` |
-| `members.getSavedNames` | `GET /me/saved-names` | none | `string[]` (participant names from earlier paid bookings) |
-| `members.getRebookTemplate` | `GET /me/bookings/{ref}/rebook` | none | `{ programme_slug \| null, package_type, quantity, names[] }` (same country, current season) |
+| `customers.requestCustomerOtp` | `POST /customers/otp` | `CustomerOtpInput` `{ email }` | `{ sent: true }`. Always 200, so it never reveals whether an email has bookings. Rate-limited. |
+| `customers.verifyCustomerOtp` | `POST /customers/otp/verify` | `CustomerOtpVerifyInput` `{ email, code }` | `CustomerOtpVerifyResult` `{ token, email, name \| null }` (role `pelanggan`, 30 days) |
+| `customers.listMyBookings` | `GET /me/bookings` | none | `BookingStatusView[]` (every booking with this email, all seasons, newest first) |
+| `customers.getMyBooking` | `GET /me/bookings/{ref}` | none | `BookingStatusView` |
+| `customers.getSavedNames` | `GET /me/saved-names` | none | `string[]` (participant names from earlier paid bookings; "Pilih daripada nama lama") |
+| `customers.getRebookTemplate` | `GET /me/bookings/{ref}/rebook` | none | `{ programme_slug \| null, package_type, quantity, names[] }` (same country, current season; "Tempah semula dengan nama yang sama") |
+
+The OTP email covers both Tempahan saya and status lookup. There is no customer password and no account page.
 
 ### 3.3 Programmes and referrals (public)
 
@@ -79,30 +74,30 @@ Rules: membership number format from settings (`AGK-` + 6 digits for now); IC re
 | `programmes.listProgrammes` | `GET /programmes` | none | `ProgrammeCard[]` (status `dibuka` only) |
 | `programmes.getProgramme` | `GET /programmes/{slug}` | none | `ProgrammeCard` (with package `sold` and `held`, `filling_animal`, `is_full`, `is_closed`) |
 | `agents.checkReferral` | `GET /referrals/{code}?programme={slug}` | none | `ReferralCheck` `{ valid, code, org_name }`. Records a click. Rate-limited. |
-| `agents.validateReferralCode` | `GET /referrals/{code}?validate_only=1` | none | `ReferralCheck` (no click recorded; used when a member types a code) |
+| `agents.validateReferralCode` | `GET /referrals/{code}?validate_only=1` | none | `ReferralCheck` (no click recorded; used when a customer types a code) |
 | `settings.getPublicSettings` | `GET /settings/public` | none | `PublicSettings` `{ organiser, whatsapp_number, anti_scam_text, … }` |
 
 ### 3.4 Booking and payment
 
 | Function | Method & path | Role | Request | Response |
 | --- | --- | --- | --- | --- |
-| `bookings.createBooking` | `POST /bookings` | ahli | `CreateBookingInput` `{ programme_slug, package_type, quantity, participants[], payment_method, referral_code \| null, wakalah_accepted: true }` | `CreateBookingResult` `{ ref, payment_url, expires_at }` |
-| `payments.getPaymentResult` | `GET /bookings/{ref}/payment-result` | ahli (owner) | none | `PaymentResult` (status, amount, method, status path once paid) |
-| `payments.retryPayment` | `POST /bookings/{ref}/retry-payment` | ahli (owner) | `{ payment_method }` | `CreateBookingResult` |
+| `bookings.createBooking` | `POST /bookings` | **none (guest)** | `CreateBookingInput` `{ programme_slug, package_type, quantity, participants[], payer: { name, email, email_confirmation, phone }, marketing_consent, payment_method, referral_code \| null, wakalah_accepted: true }` | `CreateBookingResult` `{ ref, token, payment_url, expires_at }` |
+| `payments.getPaymentResult` | `GET /bookings/{ref}/payment-result?t={token}` | none (booking token) | none | `PaymentResult` (status, amount, method, receipt email, status path once paid) |
+| `payments.retryPayment` | `POST /bookings/{ref}/retry-payment` | none (booking token) | `{ token, payment_method }` | `CreateBookingResult` |
 | `payments.getGatewayBill` | `GET /gateway/mock/bills/{ref}` | **MockGateway only** (local/staging) | none | `GatewayBooking` |
 | `payments.simulateGateway` | `POST /gateway/mock/bills/{ref}/simulate` | **MockGateway only** | `SimulateGatewayInput` `{ ref, outcome: berjaya \| gagal, method, bank? }` | `{ return_url }`. The mock posts a signed webhook; the browser never confirms payment. |
 
-Rules: quota is held when the booking is created and released on expiry or failure; the referral is locked at creation (link referral wins over a typed code; a suspended agent's code is recorded as `carian_terus`); price never changes with a referral. Payment confirmation comes only from `POST /webhooks/payments/{gateway}` (signed, idempotent) or the reconciliation job. On payment: allocate shares to animals (fill the oldest `mengisi` cow to 7; a whole cow gets a new animal; each goat is its own animal), create the commission if referred, save participant names, send the receipt email.
+Rules: `payer.email` must equal `payer.email_confirmation` (case-insensitive) and is stored lower-case; `payer.phone` must be a Malaysian mobile number and is stored as `+60…`; participant names may end with `(arwah)`. Payment is full only, FPX or DuitNow QR, to the organiser. The gateway return URL is `/bayar/{ref}/keputusan?t={token}`, so a guest can see the result without a session. Quota is held when the booking is created and released on expiry or failure; the referral is locked at creation (link referral wins over a typed code; a suspended agent's code is recorded as `carian_terus`); price never changes with a referral. Payment confirmation comes only from `POST /webhooks/payments/{gateway}` (signed, idempotent) or the reconciliation job. On payment: allocate shares to animals (fill the oldest `mengisi` cow to 7; a whole cow gets a new animal; each goat is its own animal), create the commission if referred, save participant names to the customer, update the customer's last booking date, send the receipt email.
 
 ### 3.5 Status page, lookup and certificates (public, token-protected)
 
 | Function | Method & path | Request | Response |
 | --- | --- | --- | --- |
-| `status.getStatus` | `GET /status/{ref}-{token}` | none | `BookingStatusView` (timeline, participants with animal and share, media with signed URLs, reviewed reports that cover the booking's animals, certificate links) |
-| `status.lookupStatus` | `POST /status/lookup` | `StatusLookupInput` `{ ref, membership_no }` | `{ email_masked }` (OTP sent) |
+| `status.getStatus` | `GET /status/{ref}-{token}` | none | `BookingStatusView` (`booked_by_first_name`, timeline, participants with animal and share, media with signed URLs, reviewed reports that cover the booking's animals, certificate links) |
+| `status.lookupStatus` | `POST /status/lookup` | `StatusLookupInput` `{ ref, email_or_phone }` (the email or phone used for the booking; phone is normalised to `+60…`) | `{ email_masked }` (OTP sent to the booking email) |
 | `status.confirmLookupOtp` | `POST /status/lookup/otp` | `{ ref, code }` | `{ status_path }` |
-| `status.resendStatusLink` | `POST /status/resend-link` | `StatusLookupInput` | `{ email_masked }` |
-| `status.getCertificate` | `GET /certificates/{ref}/{n}?t={token}` | none | `CertificateView` (JSON, rendered and printed by the front end) |
+| `status.resendStatusLink` | `POST /status/resend-link` | `ResendStatusLinkInput` `{ ref, email }` | `{ email_masked }` (only when the email matches the booking) |
+| `status.getCertificate` | `GET /certificates/{ref}/{n}?t={token}` | none | `CertificateView` (JSON with `booked_by_first_name`, rendered and printed by the front end as "Ditempah oleh …") |
 
 **Difference from the backend prompt:** certificates are addressed as `/certificates/{ref}/{n}?t={token}` (front-end route `/sijil/{ref}/{n}?t={token}`) so a certificate cannot be opened by guessing the booking ref. The API may also offer `?format=pdf` for a stored PDF.
 
@@ -110,16 +105,16 @@ Rules: quota is held when the booking is created and released on expiry or failu
 
 | Function | Method & path | Request | Response |
 | --- | --- | --- | --- |
-| `agents.applyAsAgent` | `POST /agent-applications` | `AgentApplicationInput` (multipart in production: documents as files; the prototype sends `{ type, file_name }`) | `{ id, code }` |
+| `agents.applyAsAgent` | `POST /agent-applications` | `AgentApplicationInput` `{ org_type, org_name, registration_no, state, est_members, suggested_code, contact, bank_name, bank_account, bank_account_holder, documents[], terms_accepted }` (multipart in production: documents as files; the prototype sends `{ type, file_name }`) | `{ id, code }` |
 
-Only co-operatives registered under ANGKASA are eligible. `suggested_code` must match `^[A-Z0-9]{4,8}$` and be unique. Status is `menunggu` until approved.
+Agents are registered organisations, never individuals. `org_type` is one of `yayasan`, `koperasi`, `ngo`, `persatuan`, `qariah_masjid`, `lain_lain`. `registration_no` is the SSM, ROS or SKM number, or the mosque appointment letter number. `bank_account_holder` must be the organisation. Document types: `registration_cert` (required), `bank_statement`, `authority_letter` (letter of authority or meeting resolution). Terms include never collecting qurban payments from the public. `suggested_code` must match `^[A-Z0-9]{4,8}$` and be unique. Status is `menunggu` until approved.
 
 ### 3.7 Agent portal (role `agen`; subject = agent code)
 
 | Function | Method & path | Request | Response |
 | --- | --- | --- | --- |
-| `agents.getAgentSummary` | `GET /agen/summary` | none | `AgentSummary` |
-| `agents.listAgentLinks` | `GET /agen/links` | none | `AgentLinkView[]` (all-programmes link + one per open programme) |
+| `agents.getAgentSummary` | `GET /agen/summary` | none | `AgentSummary` (funnel: `clicks` → `bookings_started` → `paid_bookings`) |
+| `agents.listAgentLinks` | `GET /agen/links` | none | `AgentLinkView[]` (all-programmes link + one per open programme; clicks, bookings started, paid) |
 | `agents.listReferredTransactions` | `GET /agen/transactions` | `AgentTransactionFilters` (`status`, `programme_id`, paging) | `Paginated<AgentTransaction>`; CSV via `?format=csv`. **No personal data.** |
 | `agents.listAgentPayouts` | `GET /agen/payouts` | none | `CommissionPayout[]` |
 | `commissions.getPayoutStatement` | `GET /penganjur/payouts/{id}/statement` | none | `PayoutStatement`. Also allowed for the owning agent. |
@@ -132,21 +127,21 @@ Suspended agents can still sign in and see history; their links stop crediting. 
 
 | Function | Method & path | Request | Response |
 | --- | --- | --- | --- |
-| `penganjur.getPenganjurSummary` | `GET /penganjur/summary` | none | `PenganjurSummary` (also admin) |
+| `penganjur.getPenganjurSummary` | `GET /penganjur/summary` | none | `PenganjurSummary` (unique customers, `new_vs_returning`, collections by source; also admin) |
 | `programmes.listAllProgrammes` | `GET /penganjur/programmes` | none | `ProgrammeCard[]` (all statuses and seasons) |
 | `programmes.getProgrammeById` | `GET /penganjur/programmes/{id}` | none | `Programme` |
 | `programmes.saveProgramme` | `POST /penganjur/programmes` (create) / `PUT /penganjur/programmes/{id}` | `ProgrammeInput` | `Programme` |
 | `programmes.setProgrammeStatus` | `POST /penganjur/programmes/{id}/publish` · `/close` · `/status` | `{ status }` | `Programme` |
 | `animals.listAnimals` | `GET /penganjur/animals` | `programme_id`, `status`, `search`, paging | `Paginated<AnimalRow>` |
 | `animals.createAnimal` | `POST /penganjur/animals` | `{ programme_id, type, local_cost \| null }` | `Animal` (tag generated from the programme prefix) |
-| `animals.updateAnimalStatus` | `PATCH /penganjur/animals/{tag}/status` | `{ status }` | `AnimalRow`. Forward only: `mengisi → penuh → disembelih → diagihkan`. Members are emailed. |
+| `animals.updateAnimalStatus` | `PATCH /penganjur/animals/{tag}/status` | `{ status }` | `AnimalRow`. Forward only: `mengisi → penuh → disembelih → diagihkan`. Customers are emailed. |
 | `animals.getLafaz` | `GET /penganjur/animals/{tag}/lafaz` | none | `LafazSheet` (names only) |
-| `bookings.listBookings` | `GET /penganjur/bookings` | `BookingFilters` | `Paginated<BookingRow>`; CSV. Also admin. |
-| `bookings.getBooking` | `GET /penganjur/bookings/{ref}` | none | `BookingDetail` (events, payments, commission) |
+| `bookings.listBookings` | `GET /penganjur/bookings` | `BookingFilters` (`status`, `method`, `source`, `agent_code`, `programme_id`, `customer_id`, `search` over ref, customer name, email and phone) | `Paginated<BookingRow>` (with customer name, email, phone); CSV. Also admin. |
+| `bookings.getBooking` | `GET /penganjur/bookings/{ref}` | none | `BookingDetail` (customer, events, payments, commission) |
 | `bookings.refundBooking` | `POST /penganjur/bookings/{ref}/refund` | `{ reason }` | `BookingDetail`. Only `dibayar` and only before the animal is slaughtered. Releases shares and quota, sets the commission to `ditarik_balik`. |
 | `bookings.resendBookingEmail` | `POST /penganjur/bookings/{ref}/resend-email` | none | `{ sent_to }` |
-| `bookings.listParticipatingMembers` | `GET /penganjur/members` | `search`, `koperasi`, paging | `Paginated<ParticipatingMember>`; CSV (respects marketing consent) |
-| `agents.listAgentPerformance` | `GET /penganjur/agents/performance` | none | `AgentPerformance[]` |
+| `customers.listCustomers` | `GET /penganjur/customers` | `CustomerFilters` (`search` over name, email, phone; `source` = `carian_terus`, `agen` or an agent code; `consent` = `ya`/`tidak`; `season`), paging | `Paginated<CustomerRow>` `{ id, name, email, phone, marketing_consent, bookings, total_paid_sen, last_season, source, first_booking_at, last_booking_at }`; CSV (email and phone only for customers with marketing consent) |
+| `agents.listAgentPerformance` | `GET /penganjur/agents/performance` | none | `AgentPerformance[]` (with `org_type`, clicks, bookings started, paid, customers) |
 | `commissions.listPayouts` | `GET /penganjur/payouts` | none | `PayoutView[]` (also admin) |
 | `commissions.generatePayouts` | `POST /penganjur/payouts/generate` | none | `{ created, rolled_over[] }` (last month's `terkumpul` commissions; below the minimum rolls over) |
 | `commissions.recordPayout` | `POST /penganjur/payouts/{id}/record-payment` | `{ paid_at, bank_ref }` | `PayoutView` |
@@ -155,35 +150,30 @@ Suspended agents can still sign in and see history; their links stop crediting. 
 | `penganjur.inviteImplementer` | `POST /penganjur/implementers` | `{ name, country, contact_name, contact_email, contact_phone, programme_ids[] }` | `Implementer` |
 | `penganjur.assignImplementer` | `PUT /penganjur/implementers/{id}/programmes` | `{ programme_ids[] }` | `Implementer` |
 | `reports.listReports` | `GET /penganjur/reports` | none | `ReportView[]` (also admin) |
-| `reports.reviewReport` | `POST /penganjur/reports/{id}/review` | none | `ReportView`. Only reviewed reports are shown to members. |
+| `reports.reviewReport` | `POST /penganjur/reports/{id}/review` | none | `ReportView`. Only reviewed reports are shown to customers. |
 
 ### 3.9 Platform Admin (role `admin`)
 
 | Function | Method & path | Request | Response |
 | --- | --- | --- | --- |
-| `admin.getAdminSummary` | `GET /admin/summary` | none | `AdminSummary` (incl. verification results and system health) |
-| `admin.getMemberListSummary` | `GET /admin/members/summary` | none | `MemberListSummary` |
-| `admin.searchMembers` | `GET /admin/members` | `search` (membership no, name, or full IC matched by hash), `status`, paging | `Paginated<MemberRecord>` (IC masked); CSV |
-| `admin.previewImport` | `POST /admin/members/imports/preview` | multipart `file` (CSV/XLSX), `full_import` `0\|1` | `ImportPreview` (column mapping, first 10 rows, counts, errors) |
-| `admin.confirmImport` | `POST /admin/members/imports` | same as preview | `MemberListImport`. Upsert by membership number; `full_import=1` deactivates members missing from the file. |
-| `admin.listImports` | `GET /admin/members/imports` | none | `MemberListImport[]` |
-| `admin.listVerifications` | `GET /admin/verifications` | `VerificationFilters` (`result`, `source`, `search`), paging | `Paginated<VerificationAttempt>` + `counts` by result + `lockouts`; CSV |
-| `agents.listApplications` | `GET /admin/agent-applications` | none | `Agent[]` (status `menunggu`) |
-| `agents.approveAgent` | `POST /admin/agent-applications/{id}/approve` | `ApproveAgentInput` `{ code, special_rate \| null, angkasa_checked: true }` | `Agent` (links active immediately, approval email sent) |
+| `admin.getAdminSummary` | `GET /admin/summary` | none | `AdminSummary` (incl. `unique_customers`, `returning_customers`, collections by source and month, system health) |
+| `customers.listCustomersAdmin` | `GET /admin/customers` | same as `/penganjur/customers` | `Paginated<CustomerRow>` (read-only copy) |
+| `agents.listApplications` | `GET /admin/agent-applications` | none | `Agent[]` (status `menunggu`; with `org_type` and `registration_no`) |
+| `agents.approveAgent` | `POST /admin/agent-applications/{id}/approve` | `ApproveAgentInput` `{ code, special_rate \| null }` | `Agent` (links active immediately, approval email sent) |
 | `agents.rejectAgent` | `POST /admin/agent-applications/{id}/reject` | `{ reason }` | `Agent` |
-| `agents.listAgents` | `GET /admin/agents` | none | `AgentPerformance[]` |
+| `agents.listAgents` | `GET /admin/agents` | none | `AgentPerformance[]` (with `org_type`; the front end filters by "Jenis organisasi") |
 | `agents.getAgentDetail` | `GET /admin/agents/{code}` | none | `AgentDetail` (agent, performance, links, transactions, payouts) |
 | `agents.suspendAgent` | `POST /admin/agents/{code}/suspend` | `{ reason }` | `Agent` (takes effect at once) |
 | `agents.reactivateAgent` | `POST /admin/agents/{code}/reactivate` | none | `Agent` |
 | `agents.setAgentRate` | `PATCH /admin/agents/{code}/rate` | `{ special_rate \| null }` | `Agent` (future commissions only) |
 | `commissions.getCommissionSettings` | `GET /admin/commission-settings` | none | `{ default_rate, payout_schedule: "bulanan", minimum_payout_sen, special_rates[] }` (also penganjur) |
 | `commissions.updateCommissionSettings` | `PUT /admin/commission-settings` | `{ default_rate?, minimum_payout_sen? }` | settings |
-| `payments.listTransactions` | `GET /admin/transactions` | `TransactionFilters` (`programme_id`, `method`, `source`, `agent_code`, `status`, `from`, `to`, `membership_no`) | `Paginated<TransactionRow>` + `totals: { paid_sen, count }`; CSV |
+| `payments.listTransactions` | `GET /admin/transactions` | `TransactionFilters` (`programme_id`, `method`, `source`, `agent_code`, `status`, `from`, `to`, `search` over ref, customer name, email and gateway ref) | `Paginated<TransactionRow>` (with customer name and email) + `totals: { paid_sen, count }`; CSV |
 | `admin.listUsers` | `GET /admin/users` | none | `User[]` |
 | `admin.inviteUser` | `POST /admin/users` | `{ name, email, role, linked_id \| null }` | `User` |
 | `admin.setUserActive` | `POST /admin/users/{id}/activate` · `/deactivate` | none | `User` |
 | `admin.resetUserAccess` | `POST /admin/users/{id}/reset` | none | `{ sent_to }` |
-| `settings.getSettings` | `GET /admin/settings` | none | `Settings` (groups: `membership`, `payment`, `commission`, `organiser`, `contact`, `platform`) |
+| `settings.getSettings` | `GET /admin/settings` | none | `Settings` (groups: `payment`, `commission`, `organiser`, `contact`, `platform`) |
 | `settings.updateSettings` | `PUT /admin/settings/{group}` | `{ values, confirm_code? }` | `Settings`. The `payment` group needs `confirm_code` (emailed to the admin; demo `123456`), else `CONFIRMATION_REQUIRED`. |
 | `admin.listAuditLogs` | `GET /admin/audit-logs` | `search`, `role`, paging | `Paginated<AuditLog>` |
 
@@ -210,18 +200,16 @@ The field app queues media and reports in IndexedDB while offline and sends them
 
 | Resource | Path |
 | --- | --- |
-| `verifications` | `GET /admin/verifications?format=csv` |
 | `transactions` | `GET /admin/transactions?format=csv` |
-| `members` | `GET /admin/members?format=csv` |
 | `bookings` | `GET /penganjur/bookings?format=csv` |
-| `participating-members` | `GET /penganjur/members?format=csv` |
+| `customers` | `GET /penganjur/customers?format=csv` (contact columns only with marketing consent) |
 | `agent-transactions` | `GET /agen/transactions?format=csv` |
 
 ### 3.12 Demo (staging only; disabled in production)
 
 | Function | Method & path | Request | Response |
 | --- | --- | --- | --- |
-| `demo.demoLogin` | `POST /demo/login` | `{ persona }` (`ahli`, `admin`, `penganjur`, `agen-kgs01`, `agen-kjm03`, `pelaksana-kh`; `pelawat` just clears the session) | `StaffLoginResult` |
+| `demo.demoLogin` | `POST /demo/login` | `{ persona }` (`pelanggan-siti`, `admin`, `penganjur`, `agen-kgs01`, `agen-maf03`, `pelaksana-kh`; `pelanggan-tetamu` just clears the session) | `StaffLoginResult` |
 | `demo.resetDemo` | `POST /demo/reset` | none | `204` (re-seed) |
 
 ### 3.13 Webhooks (gateway → API, not called by the front end)

@@ -42,4 +42,6 @@ export const waLink = (text?: string, number: string = brand.whatsappNumber) =>
 
 export const waShare = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`
 
-export const siteUrl = (path: string) => `https://${brand.domain}${path}`
+/** Public site origin: VITE_SITE_URL when set (e.g. a Vercel preview), else https://{brand.domain}. */
+const SITE_ORIGIN = ((import.meta.env.VITE_SITE_URL as string | undefined) || `https://${brand.domain}`).replace(/\/$/, '')
+export const siteUrl = (path: string) => `${SITE_ORIGIN}${path}`
