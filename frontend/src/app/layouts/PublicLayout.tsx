@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
-import { Menu, X, Mail, Phone } from 'lucide-react'
+import { Menu, X, Mail, Phone, Ticket } from 'lucide-react'
 import { usePublicSettings } from '@/app/query'
+import { useCustomer } from '@/app/hooks'
 import { ReferralCapture } from '@/app/ReferralCapture'
 import { Logo, ReferralBanner, WhatsAppButton } from '@/components/domain'
 import { ButtonLink, cx } from '@/components/ui'
@@ -17,6 +18,7 @@ const NAV = [
 
 function Header() {
   const [mobile, setMobile] = useState(false)
+  const { signedIn } = useCustomer()
   const loc = useLocation()
   useEffect(() => setMobile(false), [loc.pathname, loc.hash])
   return (
@@ -29,6 +31,9 @@ function Header() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <NavLink to="/tempahan-saya" className={({ isActive }) => cx('hidden min-h-11 items-center gap-1.5 whitespace-nowrap rounded-btn px-3 text-sm font-bold hover:bg-soft sm:inline-flex', isActive ? 'bg-soft text-forest' : 'text-forest')}>
+            <Ticket className="size-4" aria-hidden />Tempahan saya{signedIn && <span className="size-2 rounded-full bg-ok" aria-label="(log masuk)" />}
+          </NavLink>
           <ButtonLink to="/program" variant="accent" className="whitespace-nowrap max-sm:hidden">Sertai program</ButtonLink>
           <button type="button" className="grid size-11 place-items-center rounded-btn hover:bg-soft lg:hidden" onClick={() => setMobile(!mobile)} aria-expanded={mobile} aria-label="Menu">
             {mobile ? <X className="size-6" /> : <Menu className="size-6" />}
@@ -39,6 +44,7 @@ function Header() {
         <nav className="border-t border-line bg-white lg:hidden" aria-label="Navigasi mudah alih">
           <div className="container-page flex flex-col py-2">
             {NAV.map((n) => <Link key={n.to} to={n.to} className="flex min-h-12 items-center rounded-btn px-2 font-semibold text-ink hover:bg-soft">{n.label}</Link>)}
+            <Link to="/tempahan-saya" className="flex min-h-12 items-center gap-2 rounded-btn px-2 font-bold text-forest hover:bg-soft"><Ticket className="size-4" aria-hidden />Tempahan saya</Link>
             <ButtonLink to="/program" variant="accent" className="my-2">Sertai program</ButtonLink>
           </div>
         </nav>
@@ -67,7 +73,7 @@ function Footer() {
         <div>
           <p className="text-sm font-extrabold">Pautan</p>
           <ul className="mt-3 space-y-1 text-sm text-white/85">
-            {[['/program', 'Program qurban'], ['/semak-status', 'Semak status tempahan'], ['/agen/daftar', 'Mohon jadi agen'], ['/soalan-lazim', 'Soalan lazim'], ['/tentang-kami', 'Tentang kami']].map(([to, l]) => (
+            {[['/program', 'Program qurban'], ['/semak-status', 'Semak status tempahan'], ['/tempahan-saya', 'Tempahan saya'], ['/agen/daftar', 'Mohon jadi agen'], ['/soalan-lazim', 'Soalan lazim'], ['/tentang-kami', 'Tentang kami']].map(([to, l]) => (
               <li key={to}><Link to={to} className="inline-flex min-h-9 items-center hover:text-gold-light hover:underline">{l}</Link></li>
             ))}
           </ul>

@@ -15,6 +15,7 @@ const Gateway = lazy(() => import('@/portals/public/Gateway'))
 const PaymentResult = lazy(() => import('@/portals/public/PaymentResult'))
 const StatusPage = lazy(() => import('@/portals/public/StatusPage'))
 const StatusLookup = lazy(() => import('@/portals/public/StatusLookup'))
+const MyBookings = lazy(() => import('@/portals/public/MyBookings'))
 const Certificate = lazy(() => import('@/portals/public/Certificate'))
 const AgentApply = lazy(() => import('@/portals/public/AgentApply'))
 const Faq = lazy(() => import('@/portals/public/StaticPages').then((m) => ({ default: m.FaqPage })))
@@ -42,6 +43,7 @@ export function AppRouter() {
           <Route path="bayar/:ref/keputusan" element={<S><PaymentResult /></S>} />
           <Route path="s/:refToken" element={<S><StatusPage /></S>} />
           <Route path="semak-status" element={<S><StatusLookup /></S>} />
+          <Route path="tempahan-saya" element={<S><MyBookings /></S>} />
           <Route path="agen/daftar" element={<S><AgentApply /></S>} />
           <Route path="agen/daftar/diterima" element={<S><AgentApply /></S>} />
           <Route path="soalan-lazim" element={<S><Faq /></S>} />

@@ -91,7 +91,7 @@ export default function Booking() {
     if (!rebookRef || !customer.signedIn) return
     api.customers.getRebookTemplate(rebookRef).then((t) => {
       setPkg(t.packageType)
-      setQty(t.packageType === 'seekor_lembu' ? 1 : Math.min(t.names.length, t.packageType === 'kambing' ? 5 : 6))
+      setQty(t.packageType === 'seekor_lembu' ? 1 : Math.min(t.quantity, t.packageType === 'kambing' ? 5 : 6))
       setNames(t.names)
       toast.info('Nama daripada tempahan lepas telah diisi')
     }).catch(() => undefined)

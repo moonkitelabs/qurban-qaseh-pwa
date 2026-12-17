@@ -9,6 +9,7 @@ import type * as T from '../types'
 import type { PublicSettings } from '../mock/settings'
 import type { ExportResource } from '../mock/exports'
 import type { PersonaId } from '../mock/demo'
+import { customers } from './customers'
 
 type Api = typeof mockApi
 const enc = encodeURIComponent
@@ -20,21 +21,6 @@ const auth: Api['auth'] = {
     return r
   },
   logout: async () => { try { await http.post('/auth/logout') } finally { clearSession() } },
-}
-
-const customers: Api['customers'] = {
-  requestCustomerOtp: (i) => http.post('/customers/otp', i),
-  verifyCustomerOtp: async (i) => {
-    const r = await http.post<T.CustomerOtpVerifyResult>('/customers/otp/verify', i)
-    setSession({ token: r.token, role: 'pelanggan', subjectId: r.email, name: r.name ?? r.email, expiresAt: new Date(Date.now() + 30 * 86400000).toISOString() })
-    return r
-  },
-  listMyBookings: () => http.get('/me/bookings'),
-  getMyBooking: (ref) => http.get(`/me/bookings/${enc(ref)}`),
-  getSavedNames: () => http.get('/me/saved-names'),
-  getRebookTemplate: (ref) => http.get(`/me/bookings/${enc(ref)}/rebook`),
-  listCustomers: (f) => http.list('/penganjur/customers', f),
-  listCustomersAdmin: (f) => http.list('/admin/customers', f),
 }
 
 const programmes: Api['programmes'] = {
