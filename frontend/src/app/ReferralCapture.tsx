@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { api } from '@/api'
-import { getReferral, setReferral, setReferralNotice } from '@/lib/referral'
+import { clearReferral, getReferral, setReferral, setReferralNotice } from '@/lib/referral'
 
 /**
  * `?ref=CODE` on any public URL: validate with the API (records a click), store a valid code
- * for 30 days (the last valid link wins), or show a notice for an invalid / inactive code.
+ * for 30 days, or show a notice for an invalid / inactive code. The latest link always replaces
+ * any earlier referral: an invalid or suspended code clears it, so the booking is recorded as direct.
  * The param is then removed from the address bar.
  */
 export function ReferralCapture() {
@@ -21,7 +22,7 @@ export function ReferralCapture() {
     api.agents.checkReferral(code, slug).then((r) => {
       if (cancelled) return
       if (r.valid && r.orgName) setReferral(r.code, r.orgName)
-      else setReferralNotice(r.code)
+      else { clearReferral(); setReferralNotice(r.code) }
       const qs = params.toString()
       nav({ pathname: loc.pathname, search: qs ? `?${qs}` : '' }, { replace: true })
     }).catch(() => undefined)

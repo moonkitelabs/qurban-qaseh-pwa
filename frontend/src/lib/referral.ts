@@ -4,7 +4,7 @@ const TTL = 30 * 24 * 3600 * 1000
 
 export interface StoredReferral { code: string; orgName: string; at: number }
 
-/** The last valid link clicked wins; kept for 30 days on this device. */
+/** The latest agent link opened wins (an invalid one clears it); kept for 30 days on this device. */
 export function getReferral(): StoredReferral | null {
   try {
     const raw = localStorage.getItem(KEY)

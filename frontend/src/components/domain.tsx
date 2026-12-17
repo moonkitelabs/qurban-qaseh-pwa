@@ -81,7 +81,7 @@ export function ReferralBanner() {
     return (
       <div className="border-b border-bad-line bg-bad-bg text-bad">
         <div className="container-page flex items-center justify-between gap-3 py-2 text-sm">
-          <p><strong>Kod rujukan tidak sah atau tidak aktif</strong> ({notice}). {referral ? <>Rujukan sah terdahulu ({referral.code}, {referral.orgName}) dikekalkan.</> : <>Tempahan anda akan direkodkan sebagai carian terus.</>} Harga tidak berubah.</p>
+          <p><strong>Kod rujukan tidak sah atau tidak aktif</strong> ({notice}). Tempahan anda akan direkodkan sebagai carian terus. Harga tidak berubah.</p>
           <button type="button" onClick={() => setReferralNotice(null)} className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-white/50" aria-label="Tutup notis"><X className="size-4" /></button>
         </div>
       </div>
