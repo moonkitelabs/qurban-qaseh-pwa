@@ -4,7 +4,8 @@ import { Ban, Building, FileText, Play } from 'lucide-react'
 import { api, type AgentPerformance } from '@/api'
 import { useApi, useApiMutation } from '@/app/query'
 import { Seo } from '@/components/Seo'
-import { DataTable, type Column } from '@/components/DataTable'
+import { DataTable, type Column, FilterSelect } from '@/components/DataTable'
+import { ORG_TYPE_OPTIONS } from '@/lib/orgFilter'
 import { StatusChip } from '@/components/StatusChip'
 import { BackLink } from '@/components/domain'
 import { Alert, Button, Card, CardHeader, DefinitionList, ErrorState, Modal, PageHeader, SkeletonPage, StatTile, TextArea } from '@/components/ui'
@@ -26,10 +27,12 @@ export function AgentsPage() {
   const q = useApi(['agents'], api.agents.listAgents)
   const nav = useNavigate()
   const [suspend, setSuspend] = useState<AgentPerformance | null>(null)
+  const [orgType, setOrgType] = useState('')
   const react = useApiMutation((code: string) => api.agents.reactivateAgent(code), { success: (a) => `${a.code} diaktifkan semula` })
   const cols: Column<AgentPerformance>[] = [
     { key: 'code', header: 'Kod', render: (a) => <span className="font-mono font-bold">{a.code}</span> },
     { key: 'org', header: 'Organisasi', render: (a) => <span className="font-semibold">{a.orgName}</span> },
+    { key: 'type', header: 'Jenis organisasi', hideOnMobile: true, render: (a) => <span className="whitespace-nowrap rounded-full bg-soft px-2.5 py-0.5 text-xs font-bold text-forest">{orgTypeLabel[a.orgType]}</span> },
     { key: 'st', header: 'Status', render: (a) => <StatusChip status={a.status} /> },
     { key: 'cus', header: 'Pelanggan dirujuk', align: 'right', render: (a) => num(a.customers) },
     { key: 'sales', header: 'Jualan dibayar', align: 'right', render: (a) => money(a.salesSen) },
@@ -44,7 +47,8 @@ export function AgentsPage() {
     <>
       <Seo title="Agen · Platform Admin" noindex />
       <PageHeader title="Agen" subtitle="Organisasi berdaftar yang diluluskan sebagai agen. Klik baris untuk butiran." />
-      <DataTable rowKey={(a) => a.code} columns={cols} rows={q.data} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()} onRowClick={(a) => nav(`/admin/agen/${a.code}`)} />
+      <DataTable rowKey={(a) => a.code} columns={cols} rows={q.data?.filter((a) => !orgType || a.orgType === orgType)} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()} onRowClick={(a) => nav(`/admin/agen/${a.code}`)}
+        toolbar={<FilterSelect label="Jenis organisasi" value={orgType} onChange={setOrgType} options={ORG_TYPE_OPTIONS} />} />
       {suspend && <SuspendModal code={suspend.code} name={suspend.orgName} onClose={() => setSuspend(null)} />}
     </>
   )
@@ -63,7 +67,7 @@ export function AgentDetailPage() {
     <>
       <Seo title={`${a.code} · Agen`} noindex />
       <BackLink to="/admin/agen">Semua agen</BackLink>
-      <PageHeader eyebrow={<span className="font-mono">{a.code}</span>} title={a.orgName} subtitle={`${a.state} · diluluskan ${a.approvedAt ? fmtDate(a.approvedAt) : '-'} oleh ${a.approvedBy ?? '-'}`}
+      <PageHeader eyebrow={<span className="font-mono">{a.code}</span>} title={a.orgName} subtitle={`${orgTypeLabel[a.orgType]} · ${a.registrationNo} · ${a.state} · diluluskan ${a.approvedAt ? fmtDate(a.approvedAt) : '-'} oleh ${a.approvedBy ?? '-'}`}
         actions={<><StatusChip status={a.status} className="self-center" />{a.status === 'aktif' ? <Button variant="danger" icon={<Ban className="size-4" />} onClick={() => setSuspend(true)}>Gantung serta-merta</Button> : a.status === 'digantung' && <Button icon={<Play className="size-4" />} loading={react.isPending} onClick={() => react.mutate(undefined)}>Aktifkan semula</Button>}</>} />
       {a.status === 'digantung' && <Alert tone="bad" className="mb-5" title="Agen digantung">Pautan dan kod {a.code} tidak dikreditkan. Tempahan melalui pautan ini direkodkan sebagai carian terus.</Alert>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
