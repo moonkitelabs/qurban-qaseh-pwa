@@ -65,13 +65,13 @@ function BookingCard({ b, defaultOpen }: { b: BookingStatusView; defaultOpen: bo
   return (
     <li className="overflow-hidden rounded-card border border-line bg-white">
       <button type="button" className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 p-4 text-left hover:bg-bg sm:p-5" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 basis-full sm:basis-auto sm:flex-1">
           <span className="block font-mono text-sm font-bold text-forest">{b.ref}</span>
           <span className="block font-display text-lg font-bold">{b.programme.title}</span>
           <span className="block text-sm text-text-2">{packageLabel[b.packageType]} × {b.quantity} · {b.participants.length} nama · {fmtDate(b.createdAt)}</span>
         </span>
-        <span className="flex items-center gap-3">
-          <span className="text-right"><StatusChip status={b.overall} /><span className="mt-1 block font-bold tabular-nums">{money(b.amountSen)}</span></span>
+        <span className="flex w-full items-center gap-3 sm:w-auto">
+          <span className="flex flex-1 items-center justify-between gap-3 sm:block sm:text-right"><StatusChip status={b.overall} /><span className="block font-bold tabular-nums sm:mt-1">{money(b.amountSen)}</span></span>
           <ChevronDown className={cx('size-5 text-text-3 transition-transform', open && 'rotate-180')} aria-hidden />
         </span>
       </button>
