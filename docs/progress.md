@@ -29,7 +29,7 @@ The repo was converted from the ANGKASA membership edition into the standalone P
 
 ## Open
 
-- `backend/`: the Laravel API still has to implement the updated contract (customer OTP, guest bookings with payer, status lookup by email or phone, customer lists, organisation agents). `qurban-qaseh-public-backend-convert.md` at the repo root is the brief for that work.
+- `backend/`: the Laravel API still has to implement the updated contract (customer OTP, guest bookings with payer, status lookup by email or phone, customer lists, organisation agents). `docs/prompts/qurban-qaseh-public-backend-convert.md` is the brief for that work.
 - Organiser placeholders in `frontend/src/brand.ts` (name, registration and licence numbers, address, WhatsApp) await the client.
 - Payment gateway (ToyyibPay or Billplz) not chosen; the prototype uses a simulated gateway.
 - Policy pages are templates awaiting legal and shariah review.
