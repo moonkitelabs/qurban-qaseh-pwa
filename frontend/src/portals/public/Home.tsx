@@ -33,8 +33,8 @@ function HeroStatusCard() {
 
 const STEPS = [
   { icon: ListChecks, title: 'Pilih program', text: 'Kemboja, Bangladesh, Tanzania dan lain-lain. Bahagian lembu, seekor lembu atau kambing.' },
-  { icon: Users, title: 'Isi nama peserta', text: 'Satu nama bagi setiap bahagian. Boleh untuk keluarga dan arwah.' },
-  { icon: Wallet, title: 'Bayar penuh', text: 'FPX atau DuitNow QR di halaman bayaran rasmi atas nama penganjur.' },
+  { icon: Users, title: 'Isi nama peserta', text: 'Satu nama bagi setiap bahagian. Boleh untuk diri sendiri, keluarga dan arwah. Tiada akaun diperlukan.' },
+  { icon: Wallet, title: 'Bayar (FPX / DuitNow QR)', text: 'FPX atau DuitNow QR di halaman bayaran rasmi atas nama penganjur.' },
   { icon: Camera, title: 'Terima bukti', text: 'Video sembelihan, foto, laporan agihan dan sijil digital untuk setiap nama.' },
 ]
 
@@ -44,7 +44,7 @@ export default function Home() {
   const list = progs.data?.filter((p) => filter === 'semua' || p.packages.some((pk) => (filter === 'kambing' ? pk.type === 'kambing' : pk.type !== 'kambing') && pk.quota - pk.sold - pk.held > 0))
   return (
     <>
-      <Seo title={`${brand.name} · ${brand.tagline}`} path="/" />
+      <Seo title="Qurban luar negara 2027 · Kemboja, Bangladesh, Tanzania" description={`${brand.tagline}. Qurban di Kemboja, Bangladesh dan Tanzania untuk Aidiladha 1448H. Tiada akaun diperlukan, bayar penuh dengan FPX atau DuitNow QR, dan terima video, laporan agihan serta sijil digital.`} path="/" />
       {/* Hero */}
       <section className="bg-forest text-white">
         <div className="container-page grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.15fr_1fr] lg:py-20">
@@ -85,8 +85,8 @@ export default function Home() {
       {/* How it works */}
       <section id="cara" className="scroll-mt-20 bg-white py-14">
         <div className="container-page">
-          <SectionTitle eyebrow="Cara ia berfungsi" title="Lima langkah, dari pengesahan hingga bukti" center />
-          <ol className="grid grid-cols-1 gap-4 md:grid-cols-5">
+          <SectionTitle eyebrow="Cara ia berfungsi" title="Empat langkah, dari pilihan hingga bukti" center />
+          <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
               <li key={s.title} className="relative rounded-card border border-line bg-bg p-5">
                 <span className="absolute right-4 top-4 text-3xl font-extrabold text-sand" aria-hidden>{i + 1}</span>
