@@ -39,7 +39,7 @@ export default function Certificate() {
             {c.animalTag?.includes('G-') ? 'Seekor kambing' : 'Bahagian'} <strong className="text-ink">{c.animalTag}{c.shareNo && !c.animalTag?.includes('G-') ? ` · bahagian ${c.shareNo} daripada 7` : ''}</strong> dalam program <strong className="text-ink">{c.programmeTitle}</strong>, {c.country}
             {c.slaughterDate && <>, disembelih pada <strong className="text-ink">{fmtDateLong(c.slaughterDate)}</strong></>}.
           </p>
-          <p className="mt-1 text-xs text-text-3">Ditempah oleh ahli ANGKASA {c.membershipNoMasked}</p>
+          <p className="mt-1 text-xs text-text-3">Ditempah oleh {c.bookedByFirstName}</p>
           <div className="mt-auto flex items-end justify-between gap-6">
             <div className="w-1/3 text-left text-xs"><div className="mb-1 h-10 border-b border-ink" /><p className="font-bold">Wakil penganjur</p><p className="text-text-3">{c.organiserName}</p></div>
             <div className="flex flex-col items-center"><QrCode value={siteUrl(c.statusPath)} size={84} /><p className="mt-1 text-[10px] text-text-3">Imbas untuk status & video</p></div>

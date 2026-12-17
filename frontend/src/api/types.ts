@@ -21,9 +21,6 @@ export interface ListQuery {
 
 export type ApiErrorCode =
   | 'VALIDATION_ERROR'
-  | 'MEMBER_NOT_FOUND'
-  | 'MEMBER_INACTIVE'
-  | 'IC_MISMATCH'
   | 'OTP_INVALID'
   | 'OTP_EXPIRED'
   | 'LOCKED_OUT'
@@ -59,8 +56,7 @@ export class ApiError extends Error {
 
 // ---------- Enums ----------
 
-export type Role = 'ahli' | 'admin' | 'penganjur' | 'agen' | 'pelaksana'
-export type MemberStatus = 'aktif' | 'tidak_aktif'
+export type Role = 'pelanggan' | 'admin' | 'penganjur' | 'agen' | 'pelaksana'
 export type ProgrammeStatus = 'draf' | 'dibuka' | 'ditutup' | 'selesai'
 export type PackageType = 'bahagian_lembu' | 'seekor_lembu' | 'kambing'
 export type AnimalType = 'lembu' | 'kambing'
@@ -74,45 +70,25 @@ export type CommissionStatus = 'terkumpul' | 'dalam_bayaran' | 'dibayar' | 'dita
 export type PayoutStatus = 'dijadualkan' | 'dibayar'
 export type MediaType = 'video' | 'photo'
 export type UploadState = 'dimuat_naik' | 'menunggu_internet' | 'memuat_naik'
-export type VerificationResult = 'berjaya' | 'tidak_dijumpai' | 'tidak_aktif' | 'ic_tidak_padan' | 'otp_gagal'
 export type DocStatus = 'dimuat_naik' | 'disemak' | 'ditolak'
-export type AgentDocType = 'skm_cert' | 'angkasa_proof' | 'bank_statement' | 'board_resolution'
+export type OrgType = 'yayasan' | 'koperasi' | 'ngo' | 'persatuan' | 'qariah_masjid' | 'lain_lain'
+export type AgentDocType = 'registration_cert' | 'bank_statement' | 'authority_letter'
 
 // ---------- Entities ----------
 
-export interface AngkasaMember {
-  membershipNo: string
-  /** Full IC is only held by the data source; responses carry `icMasked`. */
-  icNo: string
-  fullName: string
-  koperasi: string | null
+/** A member of the public. Created automatically from the first booking, keyed by email (no sign-up). */
+export interface Customer {
+  id: string
+  /** unique, lower-cased */
   email: string
-  phone: string
-  status: MemberStatus
-  updatedAt: string
-}
-
-export interface MemberRecord extends Omit<AngkasaMember, 'icNo'> {
-  icMasked: string
-  verifiedOnPlatform: boolean
-}
-
-export interface MemberAccount {
-  membershipNo: string
-  verifiedAt: string
-  lastLoginAt: string
-  receiptEmail: string
+  name: string
+  /** +60 format */
   phone: string
   marketingConsent: boolean
+  /** participant names from paid bookings, for "Pilih daripada nama lama" */
   savedNames: string[]
-}
-
-export interface MemberProfile extends MemberAccount {
-  fullName: string
-  koperasi: string | null
-  icMasked: string
-  recordEmail: string
-  recordPhone: string
+  firstBookingAt: string
+  lastBookingAt: string
 }
 
 export interface Organiser {
@@ -189,10 +165,11 @@ export interface Agent {
   id: string
   code: string
   orgName: string
-  angkasaRegNo: string
-  angkasaChecked: boolean
-  skmRegNo: string
+  orgType: OrgType
+  /** SSM, ROS, SKM or mosque appointment letter number */
+  registrationNo: string
   state: string
+  /** estimated members or community size */
   estMembers: number
   contact: AgentContact
   bankName: string
@@ -224,7 +201,7 @@ export interface Participant {
 export interface Booking {
   ref: string
   token: string
-  membershipNo: string
+  customerId: string
   programmeId: string
   packageType: PackageType
   quantity: number
@@ -327,33 +304,11 @@ export interface StatusEvent {
   note?: string
 }
 
-export interface VerificationAttempt {
-  id: string
-  membershipNo: string
-  at: string
-  result: VerificationResult
-  /** 'carian_terus' or an agent code */
-  source: string
-  lockout: boolean
-}
-
-export interface MemberListImport {
-  id: string
-  fileName: string
-  at: string
-  rows: number
-  added: number
-  updated: number
-  deactivated: number
-  errors: number
-  by: string
-}
-
 export interface User {
   id: string
   name: string
   email: string
-  role: Exclude<Role, 'ahli'>
+  role: Exclude<Role, 'pelanggan'>
   linkedId: string | null
   active: boolean
   lastLoginAt: string | null
@@ -369,14 +324,6 @@ export interface AuditLog {
 }
 
 export interface Settings {
-  membership: {
-    numberRegex: string
-    icRequired: boolean
-    otpChannel: 'email' | 'sms'
-    verificationMode: 'senarai_diimport' | 'api_angkasa'
-    maxFailedAttempts: number
-    lockoutMinutes: number
-  }
   commission: {
     defaultRate: number
     payoutSchedule: 'bulanan'
@@ -405,33 +352,23 @@ export interface Settings {
 
 // ---------- Request / response shapes ----------
 
-export interface VerifyMemberInput {
-  membershipNo: string
-  ic: string
-  /** agent code if the visitor arrived through a referral */
-  source?: string | null
+export interface CustomerOtpInput {
+  email: string
 }
-export interface VerifyMemberResult {
-  otpSentTo: { emailMasked: string; phoneMasked: string }
-}
-export interface ConfirmOtpInput {
-  membershipNo: string
+export interface CustomerOtpVerifyInput {
+  email: string
   code: string
 }
-export interface ConfirmOtpResult {
+export interface CustomerOtpVerifyResult {
   token: string
-  member: MemberProfile
-  isNewAccount: boolean
-}
-export interface UpdateMeInput {
-  receiptEmail?: string
-  phone?: string
-  marketingConsent?: boolean
+  email: string
+  /** null when no booking has been made with this email yet */
+  name: string | null
 }
 
 export interface StaffLoginResult {
   token: string
-  role: Exclude<Role, 'ahli'>
+  role: Exclude<Role, 'pelanggan'>
   subjectId: string | null
   name: string
 }
@@ -449,17 +386,30 @@ export interface ReferralCheck {
   orgName: string | null
 }
 
+export interface PayerInput {
+  name: string
+  email: string
+  /** must equal `email` */
+  emailConfirmation: string
+  phone: string
+}
+
+/** POST /api/bookings — no auth (guest checkout). */
 export interface CreateBookingInput {
   programmeSlug: string
   packageType: PackageType
   quantity: number
   participants: string[]
+  payer: PayerInput
+  marketingConsent: boolean
   paymentMethod: PaymentMethod
   referralCode: string | null
   wakalahAccepted: boolean
 }
 export interface CreateBookingResult {
   ref: string
+  /** the booking's private token; the gateway return URL carries it */
+  token: string
   paymentUrl: string
   expiresAt: string
 }
@@ -509,8 +459,8 @@ export interface BookingStatusView {
   packageType: PackageType
   quantity: number
   amountSen: number
-  membershipNoMasked: string
-  bookedByName: string
+  /** payer's first name only */
+  bookedByFirstName: string
   participants: Participant[]
   status: BookingStatus
   overall: 'menunggu_bayaran' | 'dibayar' | 'diagih' | 'disembelih' | 'diagihkan' | 'gagal' | 'tamat_tempoh' | 'dipulangkan' | 'dibatalkan'
@@ -533,7 +483,8 @@ export interface CertificateView {
   programmeTitle: string
   country: string
   slaughterDate: string | null
-  membershipNoMasked: string
+  /** payer's first name only */
+  bookedByFirstName: string
   statusPath: string
   implementerName: string
   organiserName: string
@@ -541,13 +492,18 @@ export interface CertificateView {
 
 export interface StatusLookupInput {
   ref: string
-  membershipNo: string
+  /** the email or phone used for the booking */
+  emailOrPhone: string
+}
+export interface ResendStatusLinkInput {
+  ref: string
+  email: string
 }
 
 export interface AgentApplicationInput {
+  orgType: OrgType
   orgName: string
-  angkasaRegNo: string
-  skmRegNo: string
+  registrationNo: string
   state: string
   estMembers: number
   suggestedCode: string
@@ -570,7 +526,7 @@ export interface AgentSummary {
   commissionPaidSen: number
   unpaidSen: number
   nextPayoutDate: string
-  funnel: { clicks: number; verifications: number; paidBookings: number }
+  funnel: { clicks: number; bookingsStarted: number; paidBookings: number }
   byProgramme: { programme: string; salesSen: number; bookings: number }[]
 }
 
@@ -580,7 +536,7 @@ export interface AgentLinkView extends ReferralLink {
   /** Same link as an in-app path (used by the demo to open it locally). */
   path: string
   programmeTitle: string | null
-  verifications: number
+  bookingsStarted: number
   paidBookings: number
   salesSen: number
 }
@@ -609,14 +565,14 @@ export interface PenganjurSummary {
   collectedSen: number
   sharesSold: number
   goatsSold: number
-  participatingMembers: number
+  uniqueCustomers: number
   agentShareSen: number
   agentSharePct: number
   commissionAccruedSen: number
   commissionUnpaidSen: number
   animalsReady: number
   bySource: { label: string; code: string | null; salesSen: number }[]
-  byKoperasi: { koperasi: string; members: number }[]
+  newVsReturning: { newCustomers: number; returningCustomers: number }
   actions: { kind: 'animal_ready' | 'payment_failed' | 'report_review'; label: string; href: string }[]
   programmes: { id: string; title: string; status: ProgrammeStatus; sold: number; quota: number; collectedSen: number }[]
   byMethod: { method: PaymentMethod; count: number; amountSen: number }[]
@@ -624,13 +580,14 @@ export interface PenganjurSummary {
 }
 
 export interface BookingRow extends Booking {
-  memberName: string
+  customerName: string
+  customerEmail: string
+  customerPhone: string
   programmeTitle: string
   commissionSen: number | null
 }
 
 export interface BookingDetail extends BookingRow {
-  memberKoperasi: string | null
   events: StatusEvent[]
   payments: Payment[]
   commission: Commission | null
@@ -642,32 +599,46 @@ export interface BookingFilters extends ListQuery {
   source?: BookingSource | ''
   agentCode?: string
   programmeId?: string
-  membershipNo?: string
+  customerId?: string
   from?: string
   to?: string
 }
 
-export interface ParticipatingMember {
-  membershipNo: string
-  fullName: string
-  koperasi: string | null
+/** Penganjur (full) and Admin (read-only) customer list row. */
+export interface CustomerRow {
+  id: string
+  name: string
+  email: string
+  phone: string
+  marketingConsent: boolean
   bookings: number
   totalPaidSen: number
-  marketingConsent: boolean
-  email: string
+  lastSeason: string | null
+  /** 'carian_terus' or the agent code of the customer's first paid booking */
+  source: string
+  firstBookingAt: string
+  lastBookingAt: string
+}
+
+export interface CustomerFilters extends ListQuery {
+  /** 'carian_terus', 'agen' (any agent) or a specific agent code */
+  source?: string
+  consent?: 'ya' | 'tidak' | ''
+  season?: string
 }
 
 export interface AgentPerformance {
   code: string
   orgName: string
+  orgType: OrgType
   status: AgentStatus
   rate: number
   clicks: number
-  verifications: number
+  bookingsStarted: number
   paidBookings: number
   salesSen: number
   conversionPct: number
-  members: number
+  customers: number
   commissionOutstandingSen: number
   commissionPaidSen: number
 }
@@ -738,76 +709,25 @@ export interface AdminSummary {
   collectedSen: number
   bookings: number
   paidBookings: number
-  verifiedMembers: number
-  memberListTotalDisplay: number
-  memberListSample: number
-  verifiedPct: number
-  verificationSuccessPct: number
+  uniqueCustomers: number
+  returningCustomers: number
   agentSharePct: number
   pendingApplications: number
   commissionOutstandingSen: number
   byMonth: { month: string; salesSen: number }[]
   bySource: { label: string; salesSen: number }[]
-  verificationResults: { result: VerificationResult; count: number }[]
   recent: AuditLog[]
   health: { name: string; status: string; detail: string }[]
-}
-
-export interface MemberListSummary {
-  total: number
-  totalDisplay: number
-  active: number
-  inactive: number
-  lastImportAt: string | null
-  verificationMode: Settings['membership']['verificationMode']
-}
-
-export interface ImportPreviewRow {
-  row: number
-  membershipNo: string
-  ic: string
-  fullName: string
-  koperasi: string
-  email: string
-  phone: string
-  status: string
-  action: 'tambah' | 'kemas_kini' | 'ralat' | 'tiada_perubahan'
-  error?: string
-}
-
-export interface ImportPreview {
-  fileName: string
-  columns: { source: string; target: keyof Omit<ImportPreviewRow, 'row' | 'action' | 'error'> }[]
-  rows: ImportPreviewRow[]
-  totalRows: number
-  added: number
-  updated: number
-  deactivated: number
-  errors: { row: number; message: string }[]
-  fullImport: boolean
-}
-
-export interface ImportFileInput {
-  fileName: string
-  /** CSV text (mock reads it); the real API takes multipart. */
-  content: string
-  fullImport: boolean
-}
-
-export interface VerificationFilters extends ListQuery {
-  result?: VerificationResult | ''
-  source?: string
 }
 
 export interface ApproveAgentInput {
   code: string
   specialRate: number | null
-  angkasaChecked: boolean
 }
 
 export interface TransactionRow extends Payment {
-  memberName: string
-  membershipNo: string
+  customerName: string
+  customerEmail: string
   programmeTitle: string
   programmeId: string
   source: BookingSource
@@ -821,7 +741,6 @@ export interface TransactionFilters extends ListQuery {
   source?: BookingSource | ''
   agentCode?: string
   status?: PaymentStatus | ''
-  membershipNo?: string
   from?: string
   to?: string
 }
@@ -850,7 +769,7 @@ export interface FieldAnimal {
 }
 
 export interface FieldAnimalDetail extends FieldAnimal {
-  /** Participant names only, for lafaz. Never membership numbers or contacts. */
+  /** Participant names only, for lafaz. Never customer contact details. */
   names: string[]
   media: MediaItem[]
 }
@@ -882,7 +801,7 @@ export interface SubmitReportInput {
 }
 
 export interface EmailPreviewData {
-  memberName: string
+  customerName: string
   email: string
   booking: BookingStatusView | null
 }

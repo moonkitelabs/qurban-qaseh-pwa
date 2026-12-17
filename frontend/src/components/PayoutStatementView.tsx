@@ -1,3 +1,4 @@
+import { brand } from '@/brand'
 import { useParams } from 'react-router'
 import { Printer } from 'lucide-react'
 import { api } from '@/api'
@@ -35,7 +36,7 @@ export function PayoutStatementPage({ back }: { back: string }) {
           <tbody className="divide-y divide-line">{lines.map((l) => <tr key={l.ref}><td className="py-2 font-mono">{l.ref}</td><td className="py-2">{fmtDate(l.date)}</td><td className="py-2">{l.programmeTitle}</td><td className="py-2 text-right tabular-nums">{money(l.baseSen)}</td><td className="py-2 text-right">{l.rate}%</td><td className="py-2 text-right tabular-nums">{money(l.amountSen)}</td></tr>)}</tbody>
           <tfoot className="border-t-2 border-ink font-bold"><tr><td className="py-3" colSpan={3}>{lines.length} tempahan</td><td className="py-3 text-right tabular-nums">{money(base)}</td><td /><td className="py-3 text-right text-lg tabular-nums">{money(p.amountSen)}</td></tr></tfoot>
         </table>
-        <p className="mt-6 text-xs text-text-3">Penyata ini dijana oleh sistem Korban Kasih. Tiada data peribadi ahli dipaparkan. Pertanyaan: {o.email} · {o.phone}</p>
+        <p className="mt-6 text-xs text-text-3">Penyata ini dijana oleh sistem {brand.name}. Tiada data peribadi pelanggan dipaparkan. Pertanyaan: {o.email} · {o.phone}</p>
       </article>
     </>
   )

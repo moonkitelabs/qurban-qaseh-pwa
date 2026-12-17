@@ -13,11 +13,11 @@ const Btn = ({ children }: { children: React.ReactNode }) => <p className="my-6 
 const Rows = ({ rows }: { rows: [string, string][] }) => <table className="my-4 w-full text-sm"><tbody>{rows.map(([k, v]) => <tr key={k} className="border-b border-[#E6E0D2]"><td className="py-2 pr-3 text-[#5B6B60]">{k}</td><td className="py-2 text-right font-semibold">{v}</td></tr>)}</tbody></table>
 
 const CONTENT: Record<T, { subject: string; preheader: string; body: React.ReactNode }> = {
-  otp: { subject: 'Kod pengesahan Korban Kasih: 123456', preheader: 'Sah selama 10 minit', body: <>
+  otp: { subject: `Kod pengesahan ${brand.name}: 123456`, preheader: 'Sah selama 10 minit', body: <>
     <p>Assalamualaikum Siti Aminah,</p>
-    <p>Gunakan kod ini untuk mengesahkan keahlian ANGKASA anda di Korban Kasih:</p>
+    <p>Gunakan kod ini untuk membuka <strong>Tempahan saya</strong> atau menyemak status qurban anda di {brand.name}:</p>
     <p className="my-6 text-center font-mono text-4xl font-extrabold tracking-[0.3em] text-[#1F5135]">123456</p>
-    <p>Kod sah selama <strong>10 minit</strong>. Jangan kongsi kod ini dengan sesiapa, termasuk agen koperasi atau kakitangan kami.</p>
+    <p>Kod sah selama <strong>10 minit</strong>. Jangan kongsi kod ini dengan sesiapa, termasuk agen atau kakitangan kami.</p>
     <p className="text-sm text-[#5B6B60]">Jika anda tidak meminta kod ini, abaikan e-mel ini.</p>
   </> },
   resit: { subject: 'Resit KK27-0142 · Qurban Kemboja 2027', preheader: 'Bayaran RM 760.00 diterima', body: <>

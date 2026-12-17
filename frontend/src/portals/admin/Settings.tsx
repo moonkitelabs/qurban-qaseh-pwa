@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { KeyRound, Save } from 'lucide-react'
+import { KeyRound } from 'lucide-react'
 import { api, ApiError, type Settings } from '@/api'
 import { queryClient, useApi } from '@/app/query'
 import { Seo } from '@/components/Seo'
 import { OtpInput } from '@/components/inputs'
-import { Alert, Button, Card, CardHeader, Checkbox, ErrorState, Modal, PageHeader, SelectField, SkeletonPage, Tabs, TextArea, TextField, Toggle, cx, toast } from '@/components/ui'
+import { Alert, Button, Card, CardHeader, ErrorState, Modal, PageHeader, SkeletonPage, Tabs, TextArea, TextField, Toggle, cx, toast } from '@/components/ui'
 
-type Tab = 'keahlian' | 'bayaran' | 'platform'
+type Tab = 'bayaran' | 'platform'
 
 function Chip({ ok, label }: { ok: boolean; label: string }) {
   return <span className={cx('rounded-full px-2.5 py-1 text-xs font-bold', ok ? 'bg-ok-bg text-ok' : 'bg-warn-bg text-warn')}>{label} {ok ? '✓' : 'perlu tindakan'}</span>
@@ -14,7 +14,7 @@ function Chip({ ok, label }: { ok: boolean; label: string }) {
 
 export default function SettingsPage() {
   const q = useApi(['settings'], api.settings.getSettings)
-  const [tab, setTab] = useState<Tab>('keahlian')
+  const [tab, setTab] = useState<Tab>('bayaran')
   const [s, setS] = useState<Settings | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [code, setCode] = useState('')
@@ -41,22 +41,8 @@ export default function SettingsPage() {
     <>
       <Seo title="Tetapan · Platform Admin" noindex />
       <PageHeader title="Tetapan" subtitle="Semua perubahan direkodkan dalam log audit." />
-      <Tabs className="mb-5" value={tab} onChange={setTab} tabs={[{ id: 'keahlian', label: 'Keahlian' }, { id: 'bayaran', label: 'Bayaran' }, { id: 'platform', label: 'Platform' }]} />
+      <Tabs className="mb-5" value={tab} onChange={setTab} tabs={[{ id: 'bayaran', label: 'Bayaran' }, { id: 'platform', label: 'Platform' }]} />
       {err && !confirmOpen && <Alert tone="bad" className="mb-4">{err}</Alert>}
-
-      {tab === 'keahlian' && (
-        <Card><CardHeader title="Pengesahan keahlian" />
-          <div className="grid gap-5 p-5 md:grid-cols-2">
-            <TextField label="Format nombor keahlian (regex)" className="font-mono" value={s.membership.numberRegex} onChange={(e) => up('membership', { numberRegex: e.target.value })} hint="Format sementara sehingga ANGKASA mengesahkan format sebenar" />
-            <SelectField label="Saluran OTP" value={s.membership.otpChannel} onChange={(e) => up('membership', { otpChannel: e.target.value as 'email' })}><option value="email">E-mel</option><option value="sms" disabled>SMS (akan datang)</option></SelectField>
-            <TextField label="Maksimum cubaan gagal" type="number" min={3} max={10} value={s.membership.maxFailedAttempts} onChange={(e) => up('membership', { maxFailedAttempts: Number(e.target.value) })} />
-            <TextField label="Tempoh sekatan (minit)" type="number" min={5} value={s.membership.lockoutMinutes} onChange={(e) => up('membership', { lockoutMinutes: Number(e.target.value) })} />
-            <Checkbox checked={s.membership.icRequired} onChange={(v) => up('membership', { icRequired: v })} label="No. kad pengenalan juga diperlukan" description="Disyorkan. Nombor keahlian sahaja mudah diteka." />
-            <div><p className="field-label">Mod pengesahan</p><p className="text-sm">Senarai diimport <span className="ml-1 rounded-full bg-soft px-2 py-0.5 text-xs font-bold text-forest">API ANGKASA akan datang</span></p></div>
-          </div>
-          <div className="border-t border-line p-4"><Button icon={<Save className="size-4" />} loading={busy} onClick={() => save('membership')}>Simpan</Button></div>
-        </Card>
-      )}
 
       {tab === 'bayaran' && (
         <Card><CardHeader title="Bayaran" subtitle="Tetapan sensitif: perlu kod pengesahan untuk menyimpan." action={<KeyRound className="size-5 text-forest" />} />

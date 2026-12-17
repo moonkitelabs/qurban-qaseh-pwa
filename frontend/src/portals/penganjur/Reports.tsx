@@ -8,11 +8,11 @@ import { fmtDate, fmtDateTime, num } from '@/lib/format'
 
 export default function ReportsPage() {
   const q = useApi(['reports'], api.reports.listReports)
-  const review = useApiMutation((id: string) => api.reports.reviewReport(id), { success: 'Laporan ditanda disemak. Kini dipaparkan kepada ahli berkaitan.' })
+  const review = useApiMutation((id: string) => api.reports.reviewReport(id), { success: 'Laporan ditanda disemak. Kini dipaparkan kepada pelanggan berkaitan.' })
   return (
     <>
       <Seo title="Laporan agihan · Penganjur" noindex />
-      <PageHeader title="Laporan agihan" subtitle="Laporan daripada pelaksana dipaparkan kepada ahli hanya selepas disemak." />
+      <PageHeader title="Laporan agihan" subtitle="Laporan daripada pelaksana dipaparkan kepada pelanggan hanya selepas disemak." />
       {q.isLoading ? <Card><SkeletonRows /></Card> : q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : !q.data?.length ? <Card><EmptyState icon={<FileCheck2 className="size-6" />} title="Belum ada laporan" /></Card> : (
         <div className="space-y-5">
           {[...q.data].sort((a, b) => Number(a.reviewed) - Number(b.reviewed) || b.submittedAt.localeCompare(a.submittedAt)).map((r) => (

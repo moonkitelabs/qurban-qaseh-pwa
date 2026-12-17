@@ -16,12 +16,12 @@ export function agentPerformance(d: DB, a: Agent): AgentPerformance {
   const season = currentSeasonProgrammeIds(d)
   const paid = d.bookings.filter((b) => b.agentCode === a.code && b.status === 'dibayar' && season.has(b.programmeId))
   const clicks = d.links.filter((l) => l.agentCode === a.code).reduce((s, l) => s + l.clicks, 0)
-  const verifications = d.attempts.filter((v) => v.source === a.code).length
+  const bookingsStarted = d.bookings.filter((b) => b.agentCode === a.code && season.has(b.programmeId)).length
   const t = summariseCommissions(d.commissions, a.code)
   return {
-    code: a.code, orgName: a.orgName, status: a.status, rate: rateFor(a, d.settings), clicks, verifications,
+    code: a.code, orgName: a.orgName, orgType: a.orgType, status: a.status, rate: rateFor(a, d.settings), clicks, bookingsStarted,
     paidBookings: paid.length, salesSen: paid.reduce((s, b) => s + b.amountSen, 0),
-    conversionPct: clicks ? (paid.length / clicks) * 100 : 0, members: new Set(paid.map((b) => b.membershipNo)).size,
+    conversionPct: clicks ? (paid.length / clicks) * 100 : 0, customers: new Set(paid.map((b) => b.customerId)).size,
     commissionOutstandingSen: t.outstandingSen, commissionPaidSen: t.paidSen,
   }
 }
@@ -39,11 +39,12 @@ function linkViews(d: DB, code: string): AgentLinkView[] {
     .filter((l) => l.agentCode === code && (l.programmeSlug === null || open.has(l.programmeSlug)))
     .map((l) => {
       const p = l.programmeSlug ? d.programmes.find((x) => x.slug === l.programmeSlug) : null
-      const paid = d.bookings.filter((b) => b.agentCode === code && b.status === 'dibayar' && season.has(b.programmeId) && (!p || b.programmeId === p.id))
+      const started = d.bookings.filter((b) => b.agentCode === code && season.has(b.programmeId) && (!p || b.programmeId === p.id))
+      const paid = started.filter((b) => b.status === 'dibayar')
       const path = `${p ? `/p/${p.slug}` : '/'}?ref=${code}`
       return {
         ...l, path, url: siteUrl(path), programmeTitle: p?.title ?? null,
-        verifications: Math.round(d.attempts.filter((v) => v.source === code).length * (p ? 0.5 / Math.max(1, open.size) : 0.5)),
+        bookingsStarted: started.length,
         paidBookings: paid.length, salesSen: paid.reduce((s, b) => s + b.amountSen, 0),
       }
     })
@@ -57,7 +58,7 @@ function transactions(d: DB, code: string): AgentTransaction[] {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map((b) => {
       const c = d.commissions.find((x) => x.bookingRef === b.ref)
-      // Only non-personal fields. No member, participant or contact data ever leaves for agents.
+      // Only non-personal fields. No customer, participant or contact data ever leaves for agents.
       return {
         date: b.paidAt ?? b.createdAt, ref: b.ref, programmeTitle: d.programmes.find((p) => p.id === b.programmeId)?.title ?? '',
         packageType: b.packageType, quantity: b.quantity, amountSen: b.amountSen, status: b.status,
@@ -96,15 +97,16 @@ export async function applyAsAgent(input: AgentApplicationInput): Promise<{ id: 
   const code = input.suggestedCode.trim().toUpperCase()
   const fields: Record<string, string> = {}
   if (!AGENT_CODE_RE.test(code)) fields.suggestedCode = '4–8 huruf dan nombor'
-  if (!input.angkasaRegNo.trim()) fields.angkasaRegNo = 'Wajib diisi'
+  if (!input.orgType) fields.orgType = 'Pilih jenis organisasi'
+  if (!input.registrationNo.trim()) fields.registrationNo = 'Wajib diisi'
   if (!input.termsAccepted) fields.termsAccepted = 'Sila bersetuju dengan terma agen'
-  if (!input.documents.some((x) => x.type === 'angkasa_proof')) fields.documents = 'Bukti pendaftaran ANGKASA wajib dimuat naik'
+  if (!input.documents.some((x) => x.type === 'registration_cert')) fields.documents = 'Sijil pendaftaran organisasi wajib dimuat naik'
   if (Object.keys(fields).length) fail('VALIDATION_ERROR', 'Sila semak maklumat permohonan.', 422, fields)
   return tx((d) => {
     if (d.agents.some((a) => a.code === code)) fail('VALIDATION_ERROR', 'Kod ini telah digunakan. Cadangkan kod lain.', 422, { suggestedCode: 'Kod telah digunakan' })
     const id = nextId(d, 'agt')
     d.agents.push({
-      id, code, orgName: input.orgName.trim(), angkasaRegNo: input.angkasaRegNo.trim(), angkasaChecked: false, skmRegNo: input.skmRegNo.trim(), state: input.state,
+      id, code, orgName: input.orgName.trim(), orgType: input.orgType, registrationNo: input.registrationNo.trim(), state: input.state,
       estMembers: input.estMembers, contact: input.contact, bankName: input.bankName, bankAccountMasked: maskAccount(input.bankAccount),
       documents: input.documents.map((x) => ({ ...x, status: 'dimuat_naik' as const })), status: 'menunggu', specialRate: null,
       appliedAt: new Date().toISOString(), approvedAt: null, approvedBy: null, rejectionReason: null,
@@ -133,7 +135,7 @@ export async function getAgentSummary(): Promise<AgentSummary> {
   }).filter((x) => x.bookings > 0)
   return {
     agent: a, rate: perf.rate, salesSen: perf.salesSen, paidBookings: perf.paidBookings, commissionEarnedSen: t.earnedSen, commissionPaidSen: t.paidSen,
-    unpaidSen: t.outstandingSen, nextPayoutDate: nextPayoutDate(), funnel: { clicks: perf.clicks, verifications: perf.verifications, paidBookings: perf.paidBookings }, byProgramme,
+    unpaidSen: t.outstandingSen, nextPayoutDate: nextPayoutDate(), funnel: { clicks: perf.clicks, bookingsStarted: perf.bookingsStarted, paidBookings: perf.paidBookings }, byProgramme,
   }
 }
 
@@ -198,14 +200,12 @@ export async function approveAgent(id: string, input: ApproveAgentInput): Promis
   requireRole('admin')
   const code = input.code.trim().toUpperCase()
   if (!AGENT_CODE_RE.test(code)) fail('VALIDATION_ERROR', 'Kod agen mesti 4–8 huruf/nombor.', 422, { code: 'Format kod tidak sah' })
-  if (!input.angkasaChecked) fail('VALIDATION_ERROR', 'Sahkan no. pendaftaran ANGKASA dahulu.', 422, { angkasaChecked: 'Wajib' })
   return tx((d) => {
     const a = d.agents.find((x) => x.id === id)
     if (!a || a.status !== 'menunggu') return fail('NOT_FOUND', 'Permohonan tidak dijumpai.', 404)
     if (d.agents.some((x) => x.code === code && x.id !== id)) return fail('VALIDATION_ERROR', 'Kod telah digunakan.', 422, { code: 'Kod telah digunakan' })
     a.code = code
     a.status = 'aktif'
-    a.angkasaChecked = true
     a.specialRate = input.specialRate
     a.approvedAt = new Date().toISOString()
     a.approvedBy = actor()

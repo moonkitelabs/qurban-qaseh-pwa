@@ -11,13 +11,13 @@ const EXTRA_FAQ = [
   { q: 'Bilakah haiwan disembelih?', a: 'Pada hari-hari tasyrik Aidiladha 1448H (dijangka 16 hingga 19 Mei 2027, tertakluk kepada pengumuman rasmi). Tarikh sebenar setiap program dipaparkan di halaman program.' },
   { q: 'Bagaimana jika bayaran saya gagal?', a: 'Tiada wang dipotong jika bayaran gagal. Anda boleh cuba semula atau menukar kaedah bayaran dari halaman keputusan bayaran. Pautan bayaran sah selama 48 jam.' },
   { q: 'Bolehkah saya membatalkan tempahan?', a: 'Pembatalan dan bayaran balik tertakluk kepada polisi bayaran balik. Selepas haiwan disembelih, bayaran balik tidak boleh dibuat.' },
-  { q: 'Adakah data peribadi saya selamat?', a: 'Nombor kad pengenalan disimpan secara tersulit dan dipaparkan bertopeng. Agen koperasi tidak sekali-kali melihat nama, nombor keahlian atau maklumat hubungan anda. Pelaksana hanya menerima nama peserta untuk lafaz.' },
+  { q: 'Adakah data peribadi saya selamat?', a: 'Kami hanya mengumpul nama, e-mel dan nombor telefon pembayar serta nama peserta. Agen tidak sekali-kali melihat nama, e-mel atau nombor telefon anda. Pelaksana hanya menerima nama peserta untuk lafaz.' },
 ]
 
 export function FaqPage() {
   return (
     <div className="container-page max-w-3xl py-10">
-      <Seo title="Soalan lazim" description="Jawapan kepada soalan lazim tentang program qurban luar negara Korban Kasih untuk ahli ANGKASA." path="/soalan-lazim" />
+      <Seo title="Soalan lazim" description={`Jawapan kepada soalan lazim tentang program qurban luar negara ${brand.name}: hukum, siapa boleh sertai, bayaran, bukti dan qurban untuk arwah.`} path="/soalan-lazim" />
       <h1 className="text-3xl font-extrabold">Soalan lazim</h1>
       <p className="mt-2 text-text-2">Tidak menemui jawapan anda? Hubungi kami melalui WhatsApp.</p>
       <div className="mt-6 space-y-3">
@@ -35,14 +35,14 @@ export function FaqPage() {
 
 const POLICIES: Record<string, { title: string; sections: [string, string][] }> = {
   privasi: { title: 'Notis privasi (PDPA)', sections: [
-    ['Data yang dikumpul', 'Nombor keahlian ANGKASA, nombor kad pengenalan (untuk pengesahan sahaja), nama, e-mel, nombor telefon, nama peserta qurban dan rekod transaksi.'],
-    ['Tujuan', 'Mengesahkan keahlian ANGKASA, memproses tempahan dan bayaran, melaksanakan qurban, menghantar resit, status, video dan sijil, serta mematuhi keperluan undang-undang.'],
-    ['Pendedahan', 'Data dikongsi dengan ANGKASA (pengesahan keahlian), gerbang bayaran berlesen, dan rakan pelaksana (nama peserta sahaja). Agen koperasi tidak menerima data peribadi ahli.'],
-    ['Keselamatan', 'Nombor kad pengenalan disimpan secara tersulit dan dipaparkan bertopeng. Akses kakitangan dikawal mengikut peranan dan direkodkan dalam log audit.'],
-    ['Hak anda', 'Anda boleh meminta akses, pembetulan atau menarik balik persetujuan pemasaran dengan menghubungi kami.'],
+    ['Data yang dikumpul', 'Nama, e-mel dan nombor telefon pembayar, nama peserta qurban, persetujuan pemasaran dan rekod transaksi. Tiada nombor kad pengenalan dikumpul.'],
+    ['Tujuan', 'Memproses tempahan dan bayaran, melaksanakan qurban, menghantar resit, status, video dan sijil, serta mematuhi keperluan undang-undang.'],
+    ['Pendedahan', 'Data dikongsi dengan gerbang bayaran berlesen dan rakan pelaksana (nama peserta sahaja). Agen tidak menerima data peribadi pelanggan.'],
+    ['Keselamatan', 'Akses ke Tempahan saya dan semakan status dilindungi dengan kod sekali guna (OTP) ke e-mel anda. Akses kakitangan dikawal mengikut peranan dan direkodkan dalam log audit.'],
+    ['Hak anda', 'Anda boleh meminta akses, pembetulan atau menarik balik persetujuan pemasaran dengan menghubungi kami. E-mel pemasaran hanya dihantar jika anda bersetuju semasa menempah.'],
   ] },
   terma: { title: 'Terma penggunaan', sections: [
-    ['Kelayakan', 'Tempahan hanya untuk ahli ANGKASA yang aktif. Penempah bertanggungjawab memastikan maklumat yang diberikan adalah benar.'],
+    ['Kelayakan', 'Tempahan terbuka kepada semua tanpa akaun. Penempah bertanggungjawab memastikan maklumat yang diberikan adalah benar.'],
     ['Wakalah', 'Dengan membuat bayaran, penempah mewakilkan penganjur untuk melaksanakan ibadah qurban bagi pihak nama-nama peserta yang diberikan.'],
     ['Bayaran', 'Bayaran penuh sahaja melalui FPX atau DuitNow QR di halaman bayaran rasmi atas nama penganjur. Tiada ansuran.'],
     ['Pelaksanaan', 'Qurban dilaksanakan oleh rakan pelaksana di negara program pada hari-hari tasyrik. Penganjur berhak memindahkan bahagian ke haiwan lain yang setara jika perlu.'],
@@ -53,11 +53,11 @@ const POLICIES: Record<string, { title: string; sections: [string, string][] }> 
     ['Bayaran berganda', 'Jika anda tertempah dua kali, hubungi kami dengan kedua-dua rujukan tempahan.'],
   ] },
   'terma-agen': { title: 'Terma agen', sections: [
-    ['Kelayakan', 'Hanya koperasi yang berdaftar di bawah ANGKASA boleh menjadi agen. Individu, yayasan, NGO, persatuan dan masjid tidak layak.'],
-    ['Peranan', 'Agen hanya berkongsi pautan rujukan dan kod QR. Agen tidak menempah bagi pihak ahli.'],
-    ['Larangan kutipan wang', 'Agen tidak sekali-kali boleh mengutip bayaran qurban daripada ahli. Pelanggaran akan menyebabkan penggantungan serta-merta.'],
-    ['Komisen', 'Komisen dikira sebagai peratusan daripada tempahan yang dibayar melalui pautan atau kod agen, dan dibayar setiap bulan ke akaun bank atas nama koperasi. Komisen ditarik balik jika tempahan dipulangkan.'],
-    ['Privasi', 'Agen tidak akan menerima nama, nombor keahlian atau maklumat hubungan ahli yang menempah.'],
+    ['Kelayakan', 'Agen mesti organisasi berdaftar: yayasan, koperasi, NGO, persatuan, qariah masjid atau organisasi lain yang sah, dengan akaun bank atas nama organisasi. Individu tidak layak.'],
+    ['Peranan', 'Agen hanya berkongsi pautan rujukan dan kod QR. Agen tidak menempah bagi pihak orang lain.'],
+    ['Larangan kutipan wang', 'Agen tidak sekali-kali boleh mengutip bayaran qurban daripada orang ramai. Pelanggaran akan menyebabkan penggantungan serta-merta.'],
+    ['Komisen', 'Komisen dikira sebagai peratusan daripada tempahan yang dibayar melalui pautan atau kod agen, dan dibayar setiap bulan ke akaun bank atas nama organisasi. Kadar lalai 5%; kadar khas boleh ditetapkan oleh Platform Admin. Komisen ditarik balik jika tempahan dipulangkan.'],
+    ['Privasi', 'Agen tidak akan menerima nama, e-mel, nombor telefon atau nama peserta pelanggan yang menempah.'],
   ] },
 }
 
@@ -85,10 +85,10 @@ export function AboutPage() {
   return (
     <div className="container-page max-w-4xl py-10">
       <Seo title="Tentang kami" path="/tentang-kami" />
-      <h1 className="text-3xl font-extrabold">Tentang Korban Kasih</h1>
-      <p className="mt-3 text-lg leading-relaxed text-text-2">Korban Kasih ialah platform qurban luar negara khas untuk ahli ANGKASA. Kami menghubungkan ahli koperasi di seluruh Malaysia dengan komuniti yang memerlukan di Kemboja, Bangladesh, Tanzania dan negara lain, dengan bukti yang jelas untuk setiap haiwan.</p>
+      <h1 className="text-3xl font-extrabold">Tentang {brand.name}</h1>
+      <p className="mt-3 text-lg leading-relaxed text-text-2">{brand.name} ialah platform qurban luar negara untuk semua. Kami menghubungkan rakyat Malaysia dengan komuniti yang memerlukan di Kemboja, Bangladesh, Tanzania dan negara lain, dengan bukti yang jelas untuk setiap haiwan.</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        {[[ShieldCheck, 'Ahli disahkan', 'Setiap penempah disahkan dengan rekod keahlian ANGKASA.'], [Video, 'Bukti setiap haiwan', 'Video sembelihan dengan nama dibacakan, foto dan laporan agihan.'], [HandHeart, 'Rakan tempatan', 'Pelaksana di setiap negara membeli haiwan dan mengagih daging secara terus.']].map(([I, t, d]) => {
+        {[[ShieldCheck, 'Bayaran terus kepada penganjur', 'Bayaran penuh melalui FPX dan DuitNow QR atas nama penganjur sahaja.'], [Video, 'Bukti setiap haiwan', 'Video sembelihan dengan nama dibacakan, foto dan laporan agihan.'], [HandHeart, 'Rakan tempatan', 'Pelaksana di setiap negara membeli haiwan dan mengagih daging secara terus.']].map(([I, t, d]) => {
           const Icon = I as typeof Video
           return <div key={t as string} className="rounded-card border border-line bg-white p-5"><Icon className="size-6 text-forest" aria-hidden /><p className="mt-3 font-extrabold">{t as string}</p><p className="mt-1 text-sm text-text-2">{d as string}</p></div>
         })}

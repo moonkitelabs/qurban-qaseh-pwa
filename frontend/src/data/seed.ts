@@ -5,22 +5,21 @@
  */
 import { brand, antiScamText } from '@/brand'
 import type {
-  Agent, AngkasaMember, Animal, AuditLog, Booking, BookingStatus, Commission, CommissionPayout, DistributionReport,
-  Implementer, MediaItem, MemberAccount, MemberListImport, PackageType, Payment, PaymentMethod, Programme, ReferralLink,
-  Settings, StatusEvent, User, VerificationAttempt, VerificationResult,
+  Agent, Animal, AuditLog, Booking, BookingStatus, Commission, CommissionPayout, Customer, DistributionReport,
+  Implementer, MediaItem, OrgType, PackageType, Payment, PaymentMethod, Programme, ReferralLink,
+  Settings, StatusEvent, User,
 } from '@/api/types'
 import { allocate } from '@/lib/allocation'
 import { computeCommissionSen } from '@/lib/commission'
 import { bookingRef, payoutId, randomToken } from '@/lib/ids'
 import { chance, int, mulberry32, pick, weighted, type Rand } from '@/lib/rng'
 
-export const SEED_VERSION = 3
+export const SEED_VERSION = 4
 
 export interface DB {
   version: number
   seededAt: string
-  members: AngkasaMember[]
-  accounts: MemberAccount[]
+  customers: Customer[]
   programmes: Programme[]
   animals: Animal[]
   agents: Agent[]
@@ -33,14 +32,12 @@ export interface DB {
   media: MediaItem[]
   reports: DistributionReport[]
   events: StatusEvent[]
-  attempts: VerificationAttempt[]
-  imports: MemberListImport[]
   users: User[]
   audit: AuditLog[]
   settings: Settings
   seq: { booking: number; payout: number; id: number }
   /** Pending OTP challenges (mock only; real API hashes them server-side). */
-  otps: { purpose: 'verify_member' | 'status_lookup'; subject: string; expiresAt: string; ref?: string; source?: string | null }[]
+  otps: { purpose: 'customer_login' | 'status_lookup'; subject: string; expiresAt: string; ref?: string }[]
 }
 
 // ---------- Name pools ----------
@@ -50,21 +47,6 @@ const FEMALE1 = ['Siti', 'Nur', 'Nurul', 'Aisyah', 'Fatimah', 'Rohana', 'Zarina'
 const FEMALE2 = ['Aminah', 'Zubaidah', 'Hajar', 'Mariam', 'Khadijah', 'Safiyyah', 'Rahmah', 'Adibah', 'Hidayah', 'Izzati', 'Atikah', 'Huda']
 const FATHER = ['Abdullah', 'Omar', 'Ibrahim', 'Ismail', 'Hassan', 'Hussin', 'Ahmad', 'Rahim', 'Yusof', 'Salleh', 'Mahmud', 'Daud', 'Kassim', 'Othman', 'Jaafar', 'Ali', 'Abu Bakar', 'Hamid', 'Harun', 'Zakaria', 'Mat Isa', 'Sulaiman', 'Ramli', 'Abdul Aziz', 'Yaakob', 'Mansor', 'Hashim', 'Idris']
 
-export const KOPERASI = [
-  'Koperasi Guru Selangor Berhad',
-  'Koperasi Kakitangan Kerajaan Selangor Berhad',
-  'Koperasi Kakitangan Kerajaan Johor Berhad',
-  'Koperasi Jururawat Malaysia Berhad',
-  'Koperasi Peneroka Pahang Berhad',
-  'Koperasi Pesara Kerajaan Malaysia Berhad',
-  'Koperasi Polis Diraja Malaysia Berhad',
-  'Koperasi Peneroka Felda Berhad',
-  'Koperasi Guru Kelantan Berhad',
-  'Koperasi Kakitangan Hospital Kuala Lumpur Berhad',
-  'Koperasi Tentera Berhad',
-  'Koperasi Pegawai Kastam Malaysia Berhad',
-]
-
 export const FPX_BANKS = ['Maybank2u', 'CIMB Clicks', 'Bank Islam', 'RHB Now', 'Public Bank', 'Bank Rakyat', 'Hong Leong Connect', 'AmOnline', 'Bank Muamalat', 'AffinOnline', 'BSN', 'Agrobank']
 
 function personName(r: Rand) {
@@ -73,21 +55,13 @@ function personName(r: Rand) {
   return { full: `${given} ${male ? 'bin' : 'binti'} ${pick(r, FATHER)}`, male }
 }
 
-function icFor(r: Rand, male: boolean) {
-  const yy = int(r, 60, 99), mm = int(r, 1, 12), dd = int(r, 1, 28)
-  const state = pick(r, ['01', '03', '05', '06', '08', '10', '11', '14', '02', '04'])
-  let tail = int(r, 1000, 9998)
-  if ((tail % 2 === 1) !== male) tail += 1
-  const p = (n: number) => String(n).padStart(2, '0')
-  return `${p(yy)}${p(mm)}${p(dd)}-${state}-${tail}`
-}
-
 function emailFor(r: Rand, full: string) {
   const parts = full.toLowerCase().replace(/\b(bin|binti)\b/g, '').replace(/[^a-z\s]/g, '').trim().split(/\s+/)
   const local = `${parts[0]}.${parts[parts.length - 1]}${int(r, 10, 99)}`
   return `${local}@${pick(r, ['gmail.com', 'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com'])}`
 }
-const phoneFor = (r: Rand) => `01${pick(r, ['2', '3', '7', '9', '1', '6'])}-${int(r, 1000000, 9999999)}`
+/** Malaysian mobile in +60 format, e.g. +6012-3456789 */
+const phoneFor = (r: Rand) => `+601${pick(r, ['2', '3', '7', '9', '1', '6'])}-${int(r, 1000000, 9999999)}`
 
 const iso = (d: Date) => d.toISOString()
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86400000)
@@ -97,7 +71,6 @@ const addHours = (d: Date, n: number) => new Date(d.getTime() + n * 3600000)
 
 export function defaultSettings(): Settings {
   return {
-    membership: { numberRegex: '^AGK-\\d{6}$', icRequired: true, otpChannel: 'email', verificationMode: 'senarai_diimport', maxFailedAttempts: 5, lockoutMinutes: 15 },
     commission: { defaultRate: 5, payoutSchedule: 'bulanan', minimumPayoutSen: 10000 },
     payment: { linkValidityHours: 48, fpxEnabled: true, duitnowEnabled: true, gateway: '[GERBANG BAYARAN · belum dipilih]', gatewayMode: 'sandbox', recipientName: brand.organiser.name },
     contact: { whatsappNumber: brand.whatsappNumber, antiScamText: antiScamText() },
@@ -139,8 +112,8 @@ export function createSeed(now = new Date()): DB {
     localCostPerCow: null,
     localCurrency: null,
     status: 'dibuka',
-    seoTitle: `${p.title} · Khas ahli ANGKASA | Korban Kasih`,
-    seoDescription: `Sertai ${p.title} bersama Korban Kasih. Khas untuk ahli ANGKASA. Bayar penuh dengan FPX atau DuitNow QR dan terima video sembelihan, laporan agihan serta sijil digital.`,
+    seoTitle: `${p.title} · Qurban luar negara | ${brand.name}`,
+    seoDescription: `Sertai ${p.title} bersama ${brand.name}. Terbuka kepada semua. Bayar penuh dengan FPX atau DuitNow QR dan terima video sembelihan, laporan agihan serta sijil digital.`,
     createdAt: opens,
     ...p,
     packages: [
@@ -164,60 +137,44 @@ export function createSeed(now = new Date()): DB {
   ]
   const prgById = Object.fromEntries(programmes.map((p) => [p.id, p]))
 
-  // --- ANGKASA member list ---
-  const members: AngkasaMember[] = []
-  const listUpdated = iso(addDays(now, -9))
-  members.push(
-    { membershipNo: 'AGK-100245', icNo: '850312-10-5524', fullName: 'Siti Aminah binti Omar', koperasi: 'Koperasi Guru Selangor Berhad', email: 'siti.aminah@gmail.com', phone: '012-3456789', status: 'aktif', updatedAt: listUpdated },
-    { membershipNo: 'AGK-100388', icNo: '900101-14-5521', fullName: 'Ahmad Fauzi bin Rahim', koperasi: 'Koperasi Pesara Kerajaan Malaysia Berhad', email: 'ahmad.fauzi90@yahoo.com', phone: '019-8812345', status: 'aktif', updatedAt: listUpdated },
-    { membershipNo: 'AGK-100977', icNo: '780220-08-6612', fullName: 'Rosli bin Hassan', koperasi: 'Koperasi Peneroka Felda Berhad', email: 'rosli.hassan78@gmail.com', phone: '013-4471209', status: 'tidak_aktif', updatedAt: listUpdated },
-  )
-  const reserved = new Set(['AGK-100245', 'AGK-100388', 'AGK-100977', 'AGK-100500', 'AGK-999999'])
-  while (members.length < 503) {
-    const no = `AGK-${int(r, 100001, 198999)}`
-    if (reserved.has(no)) continue
-    reserved.add(no)
-    const { full, male } = personName(r)
-    members.push({
-      membershipNo: no, icNo: icFor(r, male), fullName: full,
-      koperasi: chance(r, 0.7) ? weighted(r, KOPERASI.map((k, i) => [k, i < 6 ? 3 : 1] as [string, number])) : null,
-      email: emailFor(r, full), phone: phoneFor(r), status: chance(r, 0.04) ? 'tidak_aktif' : 'aktif', updatedAt: listUpdated,
-    })
+  // --- Customers (members of the public; created from their first booking) ---
+  const SITI_ID = 'cus-siti'
+  const siti = { id: SITI_ID, name: 'Siti Aminah binti Omar', email: 'siti.aminah@gmail.com', phone: '+6012-3456789' }
+  const people: { id: string; name: string; email: string; phone: string; consent: boolean }[] = [{ ...siti, consent: true }]
+  const usedEmails = new Set([siti.email])
+  while (people.length < 180) {
+    const { full } = personName(r)
+    const email = emailFor(r, full)
+    if (usedEmails.has(email)) continue
+    usedEmails.add(email)
+    people.push({ id: `cus-${people.length.toString(36).padStart(3, '0')}`, name: full, email, phone: phoneFor(r), consent: chance(r, 0.58) })
   }
-  const memberByNo = Object.fromEntries(members.map((m) => [m.membershipNo, m]))
+  const personById = Object.fromEntries(people.map((c) => [c.id, c]))
 
-  // --- Member accounts (~150 verified) ---
-  const accounts: MemberAccount[] = []
-  const attempts: VerificationAttempt[] = []
-  const pool = members.filter((m) => m.status === 'aktif' && !['AGK-100245', 'AGK-100388'].includes(m.membershipNo))
-  const siti: MemberAccount = { membershipNo: 'AGK-100245', verifiedAt: '2026-04-18T21:14:00+08:00', lastLoginAt: iso(addDays(now, -24)), receiptEmail: 'siti.aminah@gmail.com', phone: '012-3456789', marketingConsent: true, savedNames: [] }
-  accounts.push(siti)
-  const shuffled = [...pool].sort(() => r() - 0.5)
-  for (const m of shuffled.slice(0, 149)) {
-    const v = addHours(now, -int(r, 2, 62 * 24))
-    accounts.push({ membershipNo: m.membershipNo, verifiedAt: iso(v), lastLoginAt: iso(v), receiptEmail: m.email, phone: m.phone, marketingConsent: chance(r, 0.62), savedNames: [] })
-  }
-
-  // --- Agents ---
+  // --- Agents: registered organisations (never individuals) ---
+  const regNoFor = (t: OrgType) => t === 'koperasi' ? `SKM: ${pick(r, ['B', 'W', 'J', 'C'])}-${int(r, 1, 9)}-${int(r, 1000, 9999)}`
+    : t === 'qariah_masjid' ? `MAIS/LANTIKAN/${int(r, 2015, 2024)}/${int(r, 100, 999)}`
+    : t === 'yayasan' ? `SSM ${int(r, 201000000000, 201999999999)}`
+    : `ROS PPM-${String(int(r, 1, 99)).padStart(3, '0')}-${int(r, 10, 14)}-${int(r, 10000000, 31122020)}`
   const doc = (type: Agent['documents'][number]['type'], fileName: string, status: Agent['documents'][number]['status'] = 'disemak') => ({ type, fileName, status })
   const docsFor = (code: string, status: Agent['documents'][number]['status'] = 'disemak') => [
-    doc('skm_cert', `Sijil_SKM_${code}.pdf`, status), doc('angkasa_proof', `Surat_Pendaftaran_ANGKASA_${code}.pdf`, status),
-    doc('bank_statement', `Penyata_Bank_${code}_Sep2026.pdf`, status), doc('board_resolution', `Resolusi_Lembaga_${code}.pdf`, status),
+    doc('registration_cert', `Sijil_Pendaftaran_${code}.pdf`, status),
+    doc('bank_statement', `Penyata_Bank_${code}_Sep2026.pdf`, status), doc('authority_letter', `Surat_Kuasa_${code}.pdf`, status),
   ]
-  const agent = (a: Partial<Agent> & Pick<Agent, 'code' | 'orgName' | 'state' | 'estMembers' | 'contact'>): Agent => ({
-    id: `agt-${a.code.toLowerCase()}`, angkasaRegNo: `ANGKASA/KOP/${int(r, 10000, 39999)}`, angkasaChecked: true,
-    skmRegNo: `SKM-${pick(r, ['B', 'W', 'J', 'C'])}-${int(r, 1000, 9999)}`, bankName: pick(r, ['Bank Islam', 'Bank Rakyat', 'Maybank Islamic', 'CIMB Islamic']),
+  const agent = (a: Partial<Agent> & Pick<Agent, 'code' | 'orgName' | 'orgType' | 'state' | 'estMembers' | 'contact'>): Agent => ({
+    id: `agt-${a.code.toLowerCase()}`, registrationNo: regNoFor(a.orgType),
+    bankName: pick(r, ['Bank Islam', 'Bank Rakyat', 'Maybank Islamic', 'CIMB Islamic', 'Bank Muamalat']),
     bankAccountMasked: `·····${int(r, 1000, 9999)}`, documents: docsFor(a.code), status: 'aktif', specialRate: null,
     appliedAt: '2026-09-02T10:00:00+08:00', approvedAt: '2026-09-12T15:30:00+08:00', approvedBy: 'Farah Nadia binti Ismail', rejectionReason: null, ...a,
   })
   const agents: Agent[] = [
-    agent({ code: 'KGS01', orgName: 'Koperasi Guru Selangor Berhad', state: 'Selangor', estMembers: 18500, contact: { name: 'Rosmah binti Ali', position: 'Pengurus Besar', phone: '03-5511 2233', email: 'urusetia@kgs.coop.my' } }),
-    agent({ code: 'KKS02', orgName: 'Koperasi Kakitangan Kerajaan Selangor Berhad', state: 'Selangor', estMembers: 12200, contact: { name: 'Mohd Azlan bin Daud', position: 'Setiausaha', phone: '03-5519 8800', email: 'admin@kks.coop.my' }, approvedAt: '2026-09-14T11:00:00+08:00' }),
-    agent({ code: 'KJM03', orgName: 'Koperasi Jururawat Malaysia Berhad', state: 'Wilayah Persekutuan', estMembers: 24800, specialRate: 6, contact: { name: 'Haslinda binti Mahmud', position: 'Pengurus Pemasaran', phone: '03-2691 4455', email: 'pemasaran@kjm.coop.my' }, approvedAt: '2026-09-15T09:20:00+08:00' }),
-    agent({ code: 'KPK04', orgName: 'Koperasi Pesara Kerajaan Malaysia Berhad', state: 'Perak', estMembers: 9600, contact: { name: 'Hj. Kamarul bin Yusof', position: 'Pengerusi', phone: '05-241 7788', email: 'info@kpk.coop.my' }, approvedAt: '2026-09-20T14:00:00+08:00' }),
-    agent({ code: 'KPF05', orgName: 'Koperasi Peneroka Felda Berhad', state: 'Pahang', estMembers: 15400, status: 'digantung', contact: { name: 'Zulkifli bin Othman', position: 'Pengurus', phone: '09-512 3344', email: 'urusan@kpf.coop.my' }, approvedAt: '2026-09-22T10:00:00+08:00' }),
-    agent({ code: 'KKKJ', orgName: 'Koperasi Kakitangan Kerajaan Johor Berhad', state: 'Johor', estMembers: 11300, status: 'menunggu', angkasaChecked: false, approvedAt: null, approvedBy: null, appliedAt: iso(addDays(now, -3)), documents: docsFor('KKKJ', 'dimuat_naik'), contact: { name: 'Noraini binti Salleh', position: 'Setiausaha Kehormat', phone: '07-223 5566', email: 'setiausaha@kkkj.coop.my' } }),
-    agent({ code: 'KPDRM', orgName: 'Koperasi Polis Diraja Malaysia Berhad', state: 'Wilayah Persekutuan', estMembers: 31000, status: 'menunggu', angkasaChecked: false, approvedAt: null, approvedBy: null, appliedAt: iso(addDays(now, -1)), documents: [...docsFor('KPDRM', 'dimuat_naik').slice(0, 3)], contact: { name: 'ASP Hairul bin Hamid', position: 'Pegawai Eksekutif', phone: '03-2266 9900', email: 'eksekutif@kpdrm.coop.my' } }),
+    agent({ code: 'KGS01', orgName: 'Koperasi Guru Selangor Berhad', orgType: 'koperasi', state: 'Selangor', estMembers: 18500, contact: { name: 'Rosmah binti Ali', position: 'Pengurus Besar', phone: '03-5511 2233', email: 'urusetia@kgs.coop.my' } }),
+    agent({ code: 'YIK02', orgName: 'Yayasan Ikhlas Kebajikan', orgType: 'yayasan', state: 'Wilayah Persekutuan', estMembers: 6200, contact: { name: 'Mohd Azlan bin Daud', position: 'Pengarah Eksekutif', phone: '03-4021 8800', email: 'admin@yayasanikhlas.org.my' }, approvedAt: '2026-09-14T11:00:00+08:00' }),
+    agent({ code: 'MAF03', orgName: 'Qariah Masjid Al-Falah Shah Alam', orgType: 'qariah_masjid', state: 'Selangor', estMembers: 4800, specialRate: 6, contact: { name: 'Ustaz Haslan bin Mahmud', position: 'Setiausaha Qariah', phone: '03-5513 4455', email: 'urusetia@masjidalfalah-sa.my' }, approvedAt: '2026-09-15T09:20:00+08:00' }),
+    agent({ code: 'PPM04', orgName: 'Persatuan Pesara Malaysia', orgType: 'persatuan', state: 'Perak', estMembers: 9600, contact: { name: 'Hj. Kamarul bin Yusof', position: 'Pengerusi', phone: '05-241 7788', email: 'info@pesara.org.my' }, approvedAt: '2026-09-20T14:00:00+08:00' }),
+    agent({ code: 'NGO05', orgName: 'Pertubuhan Insan Prihatin', orgType: 'ngo', state: 'Pahang', estMembers: 2400, status: 'digantung', contact: { name: 'Zulkifli bin Othman', position: 'Presiden', phone: '09-512 3344', email: 'urusan@insanprihatin.org' }, approvedAt: '2026-09-22T10:00:00+08:00' }),
+    agent({ code: 'PBPJ', orgName: 'Persatuan Bekas Polis Negeri Johor', orgType: 'persatuan', state: 'Johor', estMembers: 3100, status: 'menunggu', approvedAt: null, approvedBy: null, appliedAt: iso(addDays(now, -3)), documents: docsFor('PBPJ', 'dimuat_naik'), contact: { name: 'Noraini binti Salleh', position: 'Setiausaha Kehormat', phone: '07-223 5566', email: 'setiausaha@bekaspolisjohor.org' } }),
+    agent({ code: 'MARB', orgName: 'Qariah Masjid Ar-Rahman Bangi', orgType: 'qariah_masjid', state: 'Selangor', estMembers: 3600, status: 'menunggu', approvedAt: null, approvedBy: null, appliedAt: iso(addDays(now, -1)), documents: docsFor('MARB', 'dimuat_naik').slice(0, 2), contact: { name: 'Ustaz Hairul bin Hamid', position: 'Pengerusi Qariah', phone: '03-8925 9900', email: 'qariah@masjidarrahman-bangi.my' } }),
   ]
   const agentByCode = Object.fromEntries(agents.map((a) => [a.code, a]))
 
@@ -229,68 +186,67 @@ export function createSeed(now = new Date()): DB {
   }
 
   // --- Bookings (season 1448H) ---
-  type Draft = Omit<Booking, 'ref'> & { _payer: AngkasaMember }
+  type Draft = Omit<Booking, 'ref'>
   const drafts: Draft[] = []
   const settings = defaultSettings()
-  const memberPool = accounts.filter((a) => a.membershipNo !== 'AGK-100245')
   const otherName = (r2: Rand) => {
     const n = personName(r2).full
     return chance(r2, 0.12) ? `${n} (arwah)` : n
   }
-  const makeDraft = (o: { createdAt: Date; programmeId: string; member: AngkasaMember; account: MemberAccount; pkg: PackageType; qty: number; status: BookingStatus; agentCode: string | null; method: PaymentMethod; names?: string[] }): Draft => {
+  const makeDraft = (o: { createdAt: Date; programmeId: string; customerId: string; pkg: PackageType; qty: number; status: BookingStatus; agentCode: string | null; method: PaymentMethod; names?: string[] }): Draft => {
     const prg = prgById[o.programmeId]
     const pk = prg.packages.find((x) => x.type === o.pkg)!
+    const c = personById[o.customerId]
     const nNames = o.pkg === 'seekor_lembu' ? 7 : o.qty
-    const names = o.names ?? Array.from({ length: nNames }, (_, i) => (i === 0 && chance(r, 0.6) ? o.member.fullName : otherName(r)))
+    const names = o.names ?? Array.from({ length: nNames }, (_, i) => (i === 0 && chance(r, 0.6) ? c.name : otherName(r)))
     const paid = o.status === 'dibayar' || o.status === 'dipulangkan'
     return {
-      token: randomToken(6, r), membershipNo: o.member.membershipNo, programmeId: o.programmeId, packageType: o.pkg, quantity: o.qty,
+      token: randomToken(6, r), customerId: c.id, programmeId: o.programmeId, packageType: o.pkg, quantity: o.qty,
       participants: names.map((name) => ({ name, animalTag: null, shareNo: null })), amountSen: pk.priceSen * o.qty,
-      payer: { name: o.member.fullName, phone: o.account.phone, email: o.account.receiptEmail },
+      payer: { name: c.name, phone: c.phone, email: c.email },
       source: o.agentCode ? 'rujukan_agen' : 'carian_terus', agentCode: o.agentCode, paymentMethod: o.method,
       fpxBank: o.method === 'FPX' ? weighted(r, FPX_BANKS.map((b, i) => [b, i < 4 ? 4 : 1] as [string, number])) : null,
       status: o.status, createdAt: iso(o.createdAt), expiresAt: iso(addHours(o.createdAt, 48)),
-      paidAt: paid ? iso(new Date(o.createdAt.getTime() + int(r, 2, 9) * 60000)) : null, refundedAt: null, _payer: o.member,
+      paidAt: paid ? iso(new Date(o.createdAt.getTime() + int(r, 2, 9) * 60000)) : null, refundedAt: null,
     }
   }
 
-  for (let i = 0; i < 200; i++) {
+  // Most customers book once; the first 170 bookings each get their own customer, the rest are repeat customers.
+  const others = people.filter((c) => c.id !== SITI_ID)
+  for (let i = 0; i < 199; i++) {
     const age = r() * 62
     const createdAt = addHours(now, -age * 24 - 0.5)
     const programmeId = weighted(r, [['prg-kh27', 40], ['prg-bd27', 35], ['prg-tz27', 25]] as [string, number][])
-    const account = pick(r, memberPool)
-    const member = memberByNo[account.membershipNo]
+    const customerId = i < 170 ? others[i].id : pick(r, others.slice(0, 170)).id
     let agentCode: string | null = null
     if (chance(r, 0.45)) {
-      agentCode = weighted(r, [['KGS01', 34], ['KKS02', 20], ['KJM03', 26], ['KPK04', 14], ['KPF05', 6]] as [string, number][])
-      // a co-operative's own members tend to come through its link
-      const own = agents.find((a) => a.orgName === member.koperasi && a.status !== 'menunggu')
-      if (own && chance(r, 0.6)) agentCode = own.code
-      if (agentCode === 'KPF05' && age < 10) agentCode = 'KGS01' // suspended 10 days ago
+      agentCode = weighted(r, [['KGS01', 30], ['YIK02', 20], ['MAF03', 26], ['PPM04', 18], ['NGO05', 6]] as [string, number][])
+      if (agentCode === 'NGO05' && age < 10) agentCode = 'KGS01' // suspended 10 days ago
     }
     const pkg = weighted(r, [['bahagian_lembu', 86], ['seekor_lembu', 4], ['kambing', 10]] as [PackageType, number][])
-    const qty = pkg === 'bahagian_lembu' ? weighted(r, [[1, 64], [2, 22], [3, 8], [4, 3], [5, 2], [6, 1]] as [number, number][]) : pkg === 'kambing' ? 1 : 1
+    const qty = pkg === 'bahagian_lembu' ? weighted(r, [[1, 64], [2, 22], [3, 8], [4, 3], [5, 2], [6, 1]] as [number, number][]) : 1
     let status: BookingStatus = weighted(r, [['dibayar', 85], ['gagal', 5], ['tamat_tempoh', 6], ['dibatalkan', 1]] as [BookingStatus, number][])
     if (age < 1.7 && chance(r, 0.45)) status = 'menunggu_bayaran'
     if (status === 'tamat_tempoh' && age < 2) status = 'dibayar'
     const method: PaymentMethod = chance(r, 0.6) ? 'FPX' : 'DuitNow QR'
-    drafts.push(makeDraft({ createdAt, programmeId, member, account, pkg, qty, status, agentCode, method }))
+    drafts.push(makeDraft({ createdAt, programmeId, customerId, pkg, qty, status, agentCode, method }))
   }
   // Siti Aminah's current-season booking (Bangladesh, 1 share, direct)
-  drafts.push(makeDraft({ createdAt: addDays(now, -24), programmeId: 'prg-bd27', member: memberByNo['AGK-100245'], account: siti, pkg: 'bahagian_lembu', qty: 1, status: 'dibayar', agentCode: null, method: 'FPX', names: ['Omar bin Abdullah (arwah)'] }))
+  drafts.push(makeDraft({ createdAt: addDays(now, -24), programmeId: 'prg-bd27', customerId: SITI_ID, pkg: 'bahagian_lembu', qty: 1, status: 'dibayar', agentCode: null, method: 'FPX', names: ['Omar bin Abdullah (arwah)'] }))
 
   drafts.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
   // one refunded booking (referred, paid) — its commission is reversed
-  const refundIdx = drafts.findIndex((d, i) => i > drafts.length * 0.6 && d.status === 'dibayar' && d.agentCode === 'KJM03' && d.packageType === 'bahagian_lembu')
+  const refundIdx = drafts.findIndex((d, i) => i > drafts.length * 0.6 && d.status === 'dibayar' && d.agentCode === 'MAF03' && d.packageType === 'bahagian_lembu')
   if (refundIdx >= 0) drafts[refundIdx].status = 'dipulangkan'
 
   // --- Past season (1447H) bookings in Kemboja 2026 ---
   const pastDrafts: Draft[] = []
   const pastBase = new Date('2026-03-01T09:00:00+08:00')
-  pastDrafts.push(makeDraft({ createdAt: new Date('2026-04-18T21:20:00+08:00'), programmeId: 'prg-kh26', member: memberByNo['AGK-100245'], account: siti, pkg: 'bahagian_lembu', qty: 2, status: 'dibayar', agentCode: null, method: 'FPX', names: ['Siti Aminah binti Omar', 'Omar bin Abdullah (arwah)'] }))
+  pastDrafts.push(makeDraft({ createdAt: new Date('2026-04-18T21:20:00+08:00'), programmeId: 'prg-kh26', customerId: SITI_ID, pkg: 'bahagian_lembu', qty: 2, status: 'dibayar', agentCode: null, method: 'FPX', names: ['Siti Aminah binti Omar', 'Omar bin Abdullah (arwah)'] }))
+  // Past-season customers: 8 of them come back this season (returning), plus 2 who only booked last season.
   for (let i = 0; i < 12; i++) {
-    const account = pick(r, memberPool)
-    pastDrafts.push(makeDraft({ createdAt: addDays(pastBase, int(r, 0, 70)), programmeId: 'prg-kh26', member: memberByNo[account.membershipNo], account, pkg: i < 2 ? 'seekor_lembu' : 'bahagian_lembu', qty: i < 2 ? 1 : int(r, 1, 3), status: 'dibayar', agentCode: null, method: chance(r, 0.6) ? 'FPX' : 'DuitNow QR' }))
+    const customerId = i < 10 ? others[i * 7].id : others[170 + i - 10].id
+    pastDrafts.push(makeDraft({ createdAt: addDays(pastBase, int(r, 0, 70)), programmeId: 'prg-kh26', customerId, pkg: i < 2 ? 'seekor_lembu' : 'bahagian_lembu', qty: i < 2 ? 1 : int(r, 1, 3), status: 'dibayar', agentCode: null, method: chance(r, 0.6) ? 'FPX' : 'DuitNow QR' }))
   }
   pastDrafts.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
 
@@ -305,9 +261,7 @@ export function createSeed(now = new Date()): DB {
   const allDrafts = [...pastDrafts.map((d) => ({ d, past: true })), ...drafts.map((d) => ({ d, past: false }))]
   for (const { d, past } of allDrafts) {
     const ref = past ? bookingRef(++pastSeq, '26') : bookingRef(++seq + 40, '27')
-    const { _payer, ...rest } = d
-    void _payer
-    const b: Booking = { ...rest, ref }
+    const b: Booking = { ...d, ref }
     const prg = prgById[b.programmeId]
     const pk = prg.packages.find((x) => x.type === b.packageType)!
     events.push({ id: nid('ev'), subjectType: 'booking', subjectId: ref, status: 'menunggu_bayaran', at: b.createdAt, by: 'Sistem' })
@@ -321,7 +275,7 @@ export function createSeed(now = new Date()): DB {
     } else if (b.status === 'dipulangkan') {
       b.refundedAt = iso(addDays(new Date(b.paidAt!), 2))
       events.push({ id: nid('ev'), subjectType: 'booking', subjectId: ref, status: 'dibayar', at: b.paidAt!, by: 'Gerbang bayaran' })
-      events.push({ id: nid('ev'), subjectType: 'booking', subjectId: ref, status: 'dipulangkan', at: b.refundedAt, by: 'Hafiz bin Rahman', note: 'Permintaan ahli: tempahan berganda' })
+      events.push({ id: nid('ev'), subjectType: 'booking', subjectId: ref, status: 'dipulangkan', at: b.refundedAt, by: 'Hafiz bin Rahman', note: 'Permintaan pelanggan: tempahan berganda' })
     } else if (b.status === 'menunggu_bayaran') {
       pk.held += b.quantity
     } else {
@@ -336,11 +290,16 @@ export function createSeed(now = new Date()): DB {
     bookings.push(b)
   }
 
-  // Saved names for rebooking
-  for (const b of bookings) {
-    const acc = accounts.find((a) => a.membershipNo === b.membershipNo)
-    if (acc && (b.status === 'dibayar')) for (const p of b.participants) if (!acc.savedNames.includes(p.name)) acc.savedNames.push(p.name)
-  }
+  // Customers: one per email, from their bookings (first/last booking dates, saved names from paid bookings)
+  const customers: Customer[] = people
+    .map((p): Customer | null => {
+      const mine = bookings.filter((b) => b.customerId === p.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      if (!mine.length) return null
+      const savedNames: string[] = []
+      for (const b of mine) if (b.status === 'dibayar') for (const pt of b.participants) if (!savedNames.includes(pt.name)) savedNames.push(pt.name)
+      return { id: p.id, email: p.email, name: p.name, phone: p.phone, marketingConsent: p.consent, savedNames, firstBookingAt: mine[0].createdAt, lastBookingAt: mine[mine.length - 1].createdAt }
+    })
+    .filter((c): c is Customer => !!c)
 
   // --- Past season animals: slaughtered and distributed ---
   const media: MediaItem[] = []
@@ -369,29 +328,11 @@ export function createSeed(now = new Date()): DB {
     { id: 'rpt-3', clientUuid: 'seed-rpt-3', programmeId: 'prg-kh26', location: 'Kampung Svay Khleang, Kampong Cham', date: '2026-05-29', estFamilies: 150, meatPacks: 300, animalTags: kh26Tags.slice(0, 2), photos: ['Agihan susulan di surau', 'Pek daging untuk warga emas', 'Suasana agihan dari jauh'], submittedBy: 'imp-kh', submittedAt: iso(addDays(now, -2)), queuedOffline: false, reviewed: false, reviewedAt: null },
   ]
 
-  // --- Referral link clicks and verification attempts ---
-  const resultsW: [VerificationResult, number][] = [['berjaya', 78], ['tidak_dijumpai', 9], ['tidak_aktif', 4], ['ic_tidak_padan', 6], ['otp_gagal', 3]]
-  const agentSourceW: [string, number][] = [['carian_terus', 55], ['KGS01', 15], ['KKS02', 9], ['KJM03', 12], ['KPK04', 7], ['KPF05', 2]]
-  for (const acc of accounts) {
-    if (acc.membershipNo === 'AGK-100245') { attempts.push({ id: nid('ver'), membershipNo: acc.membershipNo, at: acc.verifiedAt, result: 'berjaya', source: 'carian_terus', lockout: false }); continue }
-    const b = bookings.find((x) => x.membershipNo === acc.membershipNo)
-    attempts.push({ id: nid('ver'), membershipNo: acc.membershipNo, at: acc.verifiedAt, result: 'berjaya', source: b?.agentCode ?? (chance(r, 0.3) ? weighted(r, agentSourceW) : 'carian_terus'), lockout: false })
-  }
-  while (attempts.length < 300) {
-    const result = weighted(r, resultsW.filter(([k]) => k !== 'berjaya'))
-    const no = result === 'tidak_dijumpai' ? `AGK-${int(r, 200000, 299999)}` : result === 'tidak_aktif' ? pick(r, members.filter((m) => m.status === 'tidak_aktif')).membershipNo : pick(r, accounts).membershipNo
-    attempts.push({ id: nid('ver'), membershipNo: no, at: iso(addHours(now, -int(r, 1, 62 * 24))), result, source: weighted(r, agentSourceW), lockout: false })
-  }
-  // one historical lockout
-  const lockNo = pick(r, members.filter((m) => m.status === 'aktif')).membershipNo
-  const lockAt = addDays(now, -11)
-  for (let i = 0; i < 5; i++) attempts.push({ id: nid('ver'), membershipNo: lockNo, at: iso(new Date(lockAt.getTime() + i * 50000)), result: 'ic_tidak_padan', source: 'carian_terus', lockout: i === 4 })
-  attempts.sort((a, b) => b.at.localeCompare(a.at))
-
+  // --- Referral link clicks: a few times the bookings each link started ---
   for (const l of links) {
-    const ver = attempts.filter((a) => a.source === l.agentCode).length
+    const started = bookings.filter((b) => b.agentCode === l.agentCode && b.programmeId !== 'prg-kh26').length
     const share = l.programmeSlug === null ? 0.5 : 0.5 / 3
-    l.clicks = Math.round(ver * share * (3.2 + r() * 2.5)) + int(r, 3, 20)
+    l.clicks = Math.round(started * share * (3.2 + r() * 2.5)) + int(r, 3, 20)
   }
 
   // --- Commission payouts ---
@@ -430,31 +371,22 @@ export function createSeed(now = new Date()): DB {
     ...implementers.map((im) => ({ id: `usr-${im.id}`, name: im.contactName, email: im.loginEmail, role: 'pelaksana' as const, linkedId: im.id, active: true, lastLoginAt: im.lastActiveAt })),
   ]
 
-  // --- Imports & audit ---
-  const imports: MemberListImport[] = [
-    { id: 'imp-1', fileName: 'senarai_ahli_angkasa_sep2026.xlsx', at: '2026-09-28T10:12:00+08:00', rows: 47880, added: 47880, updated: 0, deactivated: 0, errors: 14, by: 'Farah Nadia binti Ismail' },
-    { id: 'imp-2', fileName: 'senarai_ahli_angkasa_kemaskini.csv', at: listUpdated, rows: 48224, added: 402, updated: 1180, deactivated: 72, errors: 14, by: 'Farah Nadia binti Ismail' },
-  ]
+  // --- Audit ---
   const audit: AuditLog[] = [
     { at: '2026-09-12T15:30:00+08:00', user: 'Farah Nadia binti Ismail', role: 'Platform Admin', action: 'Luluskan agen KGS01', detail: 'Koperasi Guru Selangor Berhad · kadar lalai 5%' },
-    { at: '2026-09-15T09:20:00+08:00', user: 'Farah Nadia binti Ismail', role: 'Platform Admin', action: 'Luluskan agen KJM03', detail: 'Koperasi Jururawat Malaysia Berhad · kadar khas 6%' },
-    { at: '2026-09-28T10:12:00+08:00', user: 'Farah Nadia binti Ismail', role: 'Platform Admin', action: 'Import senarai ahli ANGKASA: 47,880 rekod', detail: 'senarai_ahli_angkasa_sep2026.xlsx · 14 ralat' },
+    { at: '2026-09-15T09:20:00+08:00', user: 'Farah Nadia binti Ismail', role: 'Platform Admin', action: 'Luluskan agen MAF03', detail: 'Qariah Masjid Al-Falah Shah Alam · kadar khas 6%' },
     { at: opens, user: 'Hafiz bin Rahman', role: 'Penganjur', action: 'Terbitkan program Qurban Kemboja 2027', detail: 'Status: draf → dibuka' },
     { at: opens, user: 'Hafiz bin Rahman', role: 'Penganjur', action: 'Terbitkan program Qurban Bangladesh 2027', detail: 'Status: draf → dibuka' },
     { at: opens, user: 'Hafiz bin Rahman', role: 'Penganjur', action: 'Terbitkan program Qurban Tanzania 2027', detail: 'Status: draf → dibuka' },
-    { at: iso(addDays(now, -10)), user: 'Farah Nadia binti Ismail', role: 'Platform Admin', action: 'Gantung agen KPF05', detail: 'Aduan ahli: pautan dikongsi bersama arahan bayaran ke akaun koperasi' },
-    { at: listUpdated, user: 'Farah Nadia binti Ismail', role: 'Platform Admin', action: 'Import senarai ahli ANGKASA: 48,224 rekod', detail: '402 ditambah · 1,180 dikemas kini · 72 dinyahaktif · 14 ralat' },
+    { at: iso(addDays(now, -10)), user: 'Farah Nadia binti Ismail', role: 'Platform Admin', action: 'Gantung agen NGO05', detail: 'Aduan pelanggan: pautan dikongsi bersama arahan bayaran ke akaun pertubuhan' },
     ...payouts.filter((p) => p.status === 'dibayar').map((p) => ({ at: p.paidAt!, user: 'Nurul Izzati binti Hamid', role: 'Penganjur', action: `Rekod bayaran komisen ${p.id}`, detail: `${p.agentCode} · rujukan bank ${p.bankRef}` })),
     { at: iso(addDays(now, -2)), user: 'Ahmad Sokry', role: 'Pelaksana', action: 'Hantar laporan agihan', detail: 'Kampung Svay Khleang, Kampong Cham' },
-    ...(refundIdx >= 0 ? [{ at: bookings.find((b) => b.status === 'dipulangkan')!.refundedAt!, user: 'Hafiz bin Rahman', role: 'Penganjur', action: `Pulangan bayaran ${bookings.find((b) => b.status === 'dipulangkan')!.ref}`, detail: 'Komisen KJM03 ditarik balik' }] : []),
+    ...(refundIdx >= 0 ? [{ at: bookings.find((b) => b.status === 'dipulangkan')!.refundedAt!, user: 'Hafiz bin Rahman', role: 'Penganjur', action: `Pulangan bayaran ${bookings.find((b) => b.status === 'dipulangkan')!.ref}`, detail: 'Komisen MAF03 ditarik balik' }] : []),
   ].map((a) => ({ ...a, id: nid('aud') })).sort((a, b) => b.at.localeCompare(a.at))
 
   return {
-    version: SEED_VERSION, seededAt: nowIso, members, accounts, programmes, animals, agents, links, bookings, payments, commissions, payouts,
-    implementers, media, reports, events, attempts, imports, users, audit, settings,
+    version: SEED_VERSION, seededAt: nowIso, customers, programmes, animals, agents, links, bookings, payments, commissions, payouts,
+    implementers, media, reports, events, users, audit, settings,
     seq: { booking: seq + 40, payout: pSeq, id: idSeq }, otps: [],
   }
 }
-
-/** The admin dashboard presents the sample as the full ANGKASA list. */
-export const MEMBER_LIST_DISPLAY_TOTAL = 48210

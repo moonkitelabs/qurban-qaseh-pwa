@@ -1,5 +1,5 @@
 import * as auth from './auth'
-import * as members from './members'
+import * as customers from './customers'
 import * as programmes from './programmes'
 import * as bookings from './bookings'
 import * as payments from './payments'
@@ -21,7 +21,7 @@ const pickFns = <T extends object>(m: T) =>
 /** The mock implementation: reads and writes the in-browser demo store. */
 export const mockApi = {
   auth: pickFns(auth),
-  members: pickFns(members),
+  customers: pickFns(customers),
   programmes: pickFns(programmes),
   bookings: pickFns(bookings),
   payments: pickFns(payments),

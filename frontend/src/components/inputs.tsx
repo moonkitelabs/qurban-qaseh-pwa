@@ -1,7 +1,6 @@
-import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, type ClipboardEvent, type KeyboardEvent } from 'react'
 import { FileCheck, FileUp, X } from 'lucide-react'
-import { formatIc, normaliseMemberNo } from '@/lib/validators'
-import { Field, cx } from './ui'
+import { cx } from './ui'
 
 export function OtpInput({ value, onChange, disabled, error, autoFocus = true }: { value: string; onChange: (v: string) => void; disabled?: boolean; error?: boolean; autoFocus?: boolean }) {
   const refs = useRef<(HTMLInputElement | null)[]>([])
@@ -30,35 +29,6 @@ export function OtpInput({ value, onChange, disabled, error, autoFocus = true }:
           className={cx('size-12 rounded-field border-2 bg-white text-center text-xl font-extrabold text-ink focus:border-forest focus:outline-none sm:size-14', error ? 'border-bad' : 'border-line')} />
       ))}
     </div>
-  )
-}
-
-export function MembershipNoInput({ value, onChange, error, label = 'No. keahlian ANGKASA', autoFocus }: { value: string; onChange: (v: string) => void; error?: string; label?: string; autoFocus?: boolean }) {
-  const id = useId()
-  return (
-    <Field label={label} htmlFor={id} error={error} hint="Contoh: AGK-100245" required>
-      <input id={id} className={cx('field font-mono uppercase tracking-wide', error && 'border-bad')} value={value} autoFocus={autoFocus} autoComplete="off" spellCheck={false}
-        placeholder="AGK-000000" onChange={(e) => onChange(normaliseMemberNo(e.target.value))} aria-invalid={!!error} />
-    </Field>
-  )
-}
-
-export function IcInput({ value, onChange, error, label = 'No. kad pengenalan' }: { value: string; onChange: (v: string) => void; error?: string; label?: string }) {
-  const id = useId()
-  const [show, setShow] = useState(false)
-  const masked = !show && value.length === 14
-  return (
-    <Field label={label} htmlFor={id} error={error} hint="12 digit, contoh 850312-10-5524" required>
-      <div className="relative">
-        {/* The input always holds the real value; when blurred, the digits are hidden visually and a masked copy is drawn on top. */}
-        <input id={id} className={cx('field pr-24 font-mono tracking-wide', masked && 'text-transparent', error && 'border-bad')} value={value}
-          inputMode="numeric" autoComplete="off" placeholder="000000-00-0000"
-          onChange={(e) => onChange(formatIc(e.target.value))}
-          onFocus={() => setShow(true)} onBlur={() => setShow(false)} aria-invalid={!!error} />
-        {masked && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-px flex items-center px-3.5 font-mono tracking-wide text-ink">{`${value.slice(0, 7)}••-••${value.slice(12)}`}</span>}
-        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-text-3">{masked ? 'disembunyikan' : ''}</span>
-      </div>
-    </Field>
   )
 }
 

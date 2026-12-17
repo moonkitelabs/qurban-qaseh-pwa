@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { BadgeCheck, Banknote, Camera, Check, ClipboardCheck, FileText, Gift, HandHeart, Link as LinkIcon, ListChecks, QrCode, ShieldCheck, Users, Video, Wallet } from 'lucide-react'
+import { Banknote, Camera, Check, ClipboardCheck, FileText, Gift, HandHeart, Link as LinkIcon, ListChecks, QrCode, ShieldCheck, Users, Video, Wallet } from 'lucide-react'
 import { api } from '@/api'
 import { useApi } from '@/app/query'
 import { Seo } from '@/components/Seo'
 import { ButtonLink, FilterChips, Placeholder, Skeleton, ErrorState } from '@/components/ui'
-import { EligibilityNotice } from '@/components/domain'
+import { brand } from '@/brand'
 import { ProgrammeCard, SectionTitle } from './shared'
 import { FAQ } from './faq'
 
@@ -32,7 +32,6 @@ function HeroStatusCard() {
 }
 
 const STEPS = [
-  { icon: BadgeCheck, title: 'Sahkan keahlian ANGKASA', text: 'Masukkan nombor keahlian dan IC, kemudian kod OTP ke e-mel anda.' },
   { icon: ListChecks, title: 'Pilih program', text: 'Kemboja, Bangladesh, Tanzania dan lain-lain. Bahagian lembu, seekor lembu atau kambing.' },
   { icon: Users, title: 'Isi nama peserta', text: 'Satu nama bagi setiap bahagian. Boleh untuk keluarga dan arwah.' },
   { icon: Wallet, title: 'Bayar penuh', text: 'FPX atau DuitNow QR di halaman bayaran rasmi atas nama penganjur.' },
@@ -45,37 +44,25 @@ export default function Home() {
   const list = progs.data?.filter((p) => filter === 'semua' || p.packages.some((pk) => (filter === 'kambing' ? pk.type === 'kambing' : pk.type !== 'kambing') && pk.quota - pk.sold - pk.held > 0))
   return (
     <>
-      <Seo title="Korban Kasih · Program qurban luar negara khas untuk ahli ANGKASA" path="/" />
+      <Seo title={`${brand.name} · ${brand.tagline}`} path="/" />
       {/* Hero */}
       <section className="bg-forest text-white">
         <div className="container-page grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.15fr_1fr] lg:py-20">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-xs font-extrabold text-ink"><ShieldCheck className="size-3.5" aria-hidden /> Khas untuk ahli ANGKASA</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-xs font-extrabold text-ink"><ShieldCheck className="size-3.5" aria-hidden /> Qurban luar negara · Aidiladha 1448H</span>
             <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] sm:text-5xl lg:text-[56px]">Qurban anda sampai ke yang memerlukan.</h1>
-            <p className="mt-5 max-w-xl text-base text-white/85 sm:text-lg">Program qurban luar negara untuk ahli ANGKASA. Sahkan keahlian, bayar penuh dengan FPX atau DuitNow QR, dan terima video, laporan agihan serta sijil digital.</p>
+            <p className="mt-5 max-w-xl text-base text-white/85 sm:text-lg">Pilih program, bayar penuh dengan FPX atau DuitNow QR, dan terima video, laporan agihan serta sijil digital.</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <ButtonLink to="/sahkan-ahli?next=/program" variant="accent" size="lg">Sahkan keahlian & sertai</ButtonLink>
-              <ButtonLink to="/program" variant="light" size="lg">Lihat program</ButtonLink>
+              <ButtonLink to="/program" variant="accent" size="lg">Sertai program</ButtonLink>
+              <ButtonLink to="/semak-status" variant="light" size="lg">Semak status qurban</ButtonLink>
             </div>
             <ul className="mt-7 grid gap-2.5 text-sm text-white/90 sm:grid-cols-3">
-              {['Disahkan dengan no. keahlian ANGKASA', 'FPX & DuitNow QR', 'Video untuk setiap haiwan'].map((t) => (
+              {['Tiada akaun diperlukan', 'FPX & DuitNow QR', 'Video untuk setiap haiwan'].map((t) => (
                 <li key={t} className="flex items-start gap-2"><span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-gold text-ink" aria-hidden><Check className="size-3" strokeWidth={3} /></span>{t}</li>
               ))}
             </ul>
           </div>
           <HeroStatusCard />
-        </div>
-      </section>
-
-      {/* Eligibility strip */}
-      <section className="border-b border-line bg-white">
-        <div className="container-page grid gap-6 py-8 md:grid-cols-[auto_1fr_auto] md:items-center">
-          <div className="grid size-12 place-items-center rounded-2xl bg-soft text-forest" aria-hidden><Users className="size-6" /></div>
-          <div>
-            <h2 className="text-lg font-extrabold">Siapa boleh menyertai?</h2>
-            <p className="mt-1 text-sm text-text-2">Ahli ANGKASA yang aktif, dengan nombor keahlian dan nombor kad pengenalan. Nama peserta boleh terdiri daripada ahli keluarga atau arwah.</p>
-          </div>
-          <Link to="/soalan-lazim" className="text-sm font-bold text-forest underline-offset-4 hover:underline">Tidak pasti nombor keahlian anda? Hubungi koperasi anda atau ANGKASA.</Link>
         </div>
       </section>
 
@@ -109,7 +96,6 @@ export default function Home() {
               </li>
             ))}
           </ol>
-          <EligibilityNotice className="mx-auto mt-8 max-w-3xl" />
         </div>
       </section>
 
@@ -142,12 +128,12 @@ export default function Home() {
       <section id="agen" className="scroll-mt-20 bg-forest py-14 text-white">
         <div className="container-page grid gap-10 lg:grid-cols-2 lg:items-center">
           <div>
-            <SectionTitle light eyebrow="Untuk koperasi" title="Jadi agen Korban Kasih" sub="Program agen hanya untuk koperasi yang berdaftar di bawah ANGKASA. Individu, yayasan, NGO, persatuan dan masjid tidak layak memohon." />
+            <SectionTitle light eyebrow="Untuk organisasi" title={`Jadi agen ${brand.name}`} sub="Untuk organisasi berdaftar: yayasan, koperasi, NGO, persatuan dan qariah masjid. Kongsi pautan kepada ahli dan komuniti anda, dan terima komisen atas setiap tempahan yang dibayar." />
             <ButtonLink to="/agen/daftar" variant="accent" size="lg">Mohon jadi agen</ButtonLink>
             <p className="mt-3 text-sm text-white/75">Setiap permohonan disemak dan diluluskan oleh Platform Admin.</p>
           </div>
           <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
-            {[[LinkIcon, 'Pautan rujukan khas', 'Satu pautan untuk semua program dan satu untuk setiap program.'], [QrCode, 'Kod QR & bahan promosi', 'Poster, banner dan teks WhatsApp siap dengan kod koperasi anda.'], [Banknote, 'Komisen atas tempahan dibayar', 'Peratusan daripada setiap tempahan yang dibayar melalui pautan anda, dibayar setiap bulan.']].map(([I, t, d]) => {
+            {[[LinkIcon, 'Pautan rujukan khas', 'Satu pautan untuk semua program dan satu untuk setiap program.'], [QrCode, 'Kod QR & bahan promosi', 'Poster, banner dan teks WhatsApp siap dengan kod organisasi anda.'], [Banknote, 'Komisen atas tempahan dibayar', 'Peratusan daripada setiap tempahan yang dibayar melalui pautan anda, dibayar setiap bulan.']].map(([I, t, d]) => {
               const Icon = I as typeof LinkIcon
               return (
                 <li key={t as string} className="flex gap-3 rounded-card border border-white/15 bg-white/5 p-4">
@@ -156,7 +142,7 @@ export default function Home() {
                 </li>
               )
             })}
-            <li className="flex gap-3 rounded-card border border-gold/40 bg-gold/10 p-4 text-sm text-white/90"><ClipboardCheck className="size-6 shrink-0 text-gold" aria-hidden />Agen hanya berkongsi pautan dan kod QR. Agen tidak menempah bagi pihak ahli dan tidak sekali-kali menerima wang.</li>
+            <li className="flex gap-3 rounded-card border border-gold/40 bg-gold/10 p-4 text-sm text-white/90"><ClipboardCheck className="size-6 shrink-0 text-gold" aria-hidden />Agen hanya berkongsi pautan dan kod QR. Agen tidak menempah bagi pihak orang lain dan tidak sekali-kali menerima wang.</li>
           </ul>
         </div>
       </section>

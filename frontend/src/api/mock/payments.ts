@@ -1,4 +1,4 @@
-import { tx, nextId } from "@/store/db"
+import { db, tx, nextId } from '@/store/db'
 import { allocate } from '@/lib/allocation'
 import { computeCommissionSen, rateFor } from '@/lib/commission'
 import { randomToken, statusPath } from '@/lib/ids'
@@ -59,32 +59,32 @@ export async function simulateGateway(input: SimulateGatewayInput): Promise<{ re
       const rate = rateFor(agent, d.settings)
       d.commissions.push({ id: nextId(d, 'kom'), bookingRef: b.ref, agentCode: b.agentCode, baseSen: b.amountSen, rate, amountSen: computeCommissionSen(b.amountSen, rate), status: 'terkumpul', payoutId: null, earnedAt: nowIso })
     }
-    const acc = d.accounts.find((a) => a.membershipNo === b.membershipNo)
-    if (acc) for (const p of b.participants) if (!acc.savedNames.includes(p.name)) acc.savedNames.push(p.name)
+    const cu = d.customers.find((c) => c.id === b.customerId)
+    if (cu) for (const p of b.participants) if (!cu.savedNames.includes(p.name)) cu.savedNames.push(p.name)
   })
-  return { returnUrl: `/bayar/${input.ref}/keputusan` }
+  // Like a real gateway's signed return URL, it carries the booking's private token.
+  const b = findBooking(db(), input.ref)
+  return { returnUrl: `/bayar/${input.ref}/keputusan?t=${b?.token ?? ''}` }
 }
 
-/** GET /api/bookings/{ref}/payment-result — read-only; the confirmation itself came from the webhook. */
-export async function getPaymentResult(ref: string): Promise<PaymentResult> {
+/** GET /api/bookings/{ref}/payment-result?t={token} — no auth; the private token is the key. Read-only: the confirmation came from the webhook. */
+export async function getPaymentResult(ref: string, token: string): Promise<PaymentResult> {
   await delay(400, 700)
-  const s = requireRole('ahli')
   return tx((d) => {
     expireStale(d)
     const b = findBooking(d, ref)
-    if (!b || b.membershipNo !== s.subjectId) return fail('NOT_FOUND', 'Tempahan tidak dijumpai.', 404)
+    if (!b || b.token !== token) return fail('NOT_FOUND', 'Tempahan tidak dijumpai.', 404)
     return { ref: b.ref, status: b.status, amountSen: b.amountSen, method: b.paymentMethod, bank: b.fpxBank, statusPath: b.status === 'dibayar' ? statusPath(b.ref, b.token) : null, programmeTitle: d.programmes.find((p) => p.id === b.programmeId)!.title, receiptEmail: b.payer.email, paidAt: b.paidAt }
   })
 }
 
-/** POST /api/bookings/{ref}/retry-payment — after a failure, try again (optionally with another method). */
-export async function retryPayment(ref: string, method: PaymentMethod): Promise<CreateBookingResult> {
+/** POST /api/bookings/{ref}/retry-payment {token, payment_method} — after a failure, try again (optionally with another method). */
+export async function retryPayment(ref: string, token: string, method: PaymentMethod): Promise<CreateBookingResult> {
   await delay()
-  const s = requireRole('ahli')
   return tx((d) => {
     expireStale(d)
     const b = findBooking(d, ref)
-    if (!b || b.membershipNo !== s.subjectId) return fail('NOT_FOUND', 'Tempahan tidak dijumpai.', 404)
+    if (!b || b.token !== token) return fail('NOT_FOUND', 'Tempahan tidak dijumpai.', 404)
     if (b.status === 'dibayar') return fail('CONFLICT', 'Tempahan ini telah dibayar.', 409)
     if (b.status === 'tamat_tempoh') return fail('PAYMENT_EXPIRED', 'Pautan bayaran telah tamat tempoh. Sila buat tempahan baharu.', 410)
     const pk = d.programmes.find((p) => p.id === b.programmeId)!.packages.find((p) => p.type === b.packageType)!
@@ -97,7 +97,7 @@ export async function retryPayment(ref: string, method: PaymentMethod): Promise<
     const nowIso = new Date().toISOString()
     d.payments.push({ id: nextId(d, 'pay'), bookingRef: b.ref, amountSen: b.amountSen, method, bank: null, gatewayRef: `GW${randomToken(10).toUpperCase()}`, createdAt: nowIso, status: 'dicipta' })
     d.events.push({ id: nextId(d, 'ev'), subjectType: 'booking', subjectId: b.ref, status: 'menunggu_bayaran', at: nowIso, by: b.payer.name, note: `Cuba semula · ${method}` })
-    return { ref: b.ref, paymentUrl: `/bayar/${b.ref}`, expiresAt: b.expiresAt }
+    return { ref: b.ref, token: b.token, paymentUrl: `/bayar/${b.ref}`, expiresAt: b.expiresAt }
   })
 }
 
@@ -106,8 +106,8 @@ export function transactionRows(d: DB, f: TransactionFilters) {
     .map((p): TransactionRow | null => {
       const b = d.bookings.find((x) => x.ref === p.bookingRef)
       if (!b) return null
-      const m = d.members.find((x) => x.membershipNo === b.membershipNo)
-      return { ...p, memberName: m?.fullName ?? b.payer.name, membershipNo: b.membershipNo, programmeTitle: d.programmes.find((x) => x.id === b.programmeId)?.title ?? '', programmeId: b.programmeId, source: b.source, agentCode: b.agentCode, bookingStatus: b.status }
+      const cu = d.customers.find((x) => x.id === b.customerId)
+      return { ...p, customerName: cu?.name ?? b.payer.name, customerEmail: cu?.email ?? b.payer.email, programmeTitle: d.programmes.find((x) => x.id === b.programmeId)?.title ?? '', programmeId: b.programmeId, source: b.source, agentCode: b.agentCode, bookingStatus: b.status }
     })
     .filter((r): r is TransactionRow => !!r)
     .filter((r) => !f.programmeId || r.programmeId === f.programmeId)
@@ -115,7 +115,6 @@ export function transactionRows(d: DB, f: TransactionFilters) {
     .filter((r) => !f.source || r.source === f.source)
     .filter((r) => !f.agentCode || r.agentCode === f.agentCode)
     .filter((r) => !f.status || r.status === f.status)
-    .filter((r) => !f.membershipNo || r.membershipNo.includes(f.membershipNo.toUpperCase()))
     .filter((r) => !f.from || r.createdAt >= f.from)
     .filter((r) => !f.to || r.createdAt.slice(0, 10) <= f.to)
 }
@@ -126,6 +125,6 @@ export async function listTransactions(f: TransactionFilters & { sort?: string }
   requireRole('admin', 'penganjur')
   const rows = tx((d) => { expireStale(d); return transactionRows(d, f) })
   const paid = rows.filter((r) => r.status === 'berjaya' && r.bookingStatus === 'dibayar')
-  return { ...paginate(rows, { sort: '-createdAt', ...f }, ['bookingRef', 'memberName', 'membershipNo', 'gatewayRef']), totals: { paidSen: paid.reduce((s, r) => s + r.amountSen, 0), count: paid.length } }
+  return { ...paginate(rows, { sort: '-createdAt', ...f }, ['bookingRef', 'customerName', 'customerEmail', 'gatewayRef']), totals: { paidSen: paid.reduce((s, r) => s + r.amountSen, 0), count: paid.length } }
 }
 

@@ -24,7 +24,7 @@ export default function TransactionsPage() {
     <>
       <Seo title="Transaksi · Agen" noindex />
       <PageHeader title="Transaksi dirujuk" subtitle="Tempahan yang dibuat melalui pautan atau kod anda." />
-      <Alert className="mb-5" icon={<ShieldCheck className="size-5" />}>Untuk melindungi privasi ahli (PDPA), nama, nombor keahlian dan maklumat hubungan tidak dipaparkan kepada agen.</Alert>
+      <Alert className="mb-5" icon={<ShieldCheck className="size-5" />}>Untuk melindungi privasi pelanggan (PDPA), nama, e-mel, telefon dan maklumat hubungan tidak dipaparkan kepada agen.</Alert>
       <DataTable rowKey={(r) => r.ref} columns={cols} rows={q.data?.data} total={q.data?.meta.total} page={t.page} perPage={20} onPage={t.setPage} sort={t.sort} onSort={t.setSort} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()}
         empty="Belum ada transaksi. Kongsi pautan anda untuk bermula."
         toolbar={<>

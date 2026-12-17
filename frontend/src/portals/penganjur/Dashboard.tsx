@@ -22,7 +22,7 @@ export default function Dashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile tone="forest" label="Jumlah kutipan" value={money(s.collectedSen)} hint={`${s.awaitingPayment} tempahan menunggu bayaran`} icon={<CircleDollarSign className="size-5" />} />
         <StatTile label="Bahagian & kambing dijual" value={`${num(s.sharesSold)} · ${num(s.goatsSold)}`} hint="Bahagian lembu · kambing" icon={<Beef className="size-5" />} />
-        <StatTile label="Ahli peserta" value={num(s.participatingMembers)} hint="Ahli ANGKASA yang telah membayar" icon={<Users className="size-5" />} />
+        <StatTile label="Pelanggan unik" value={num(s.uniqueCustomers)} hint="Pembayar musim ini, mengikut e-mel" icon={<Users className="size-5" />} />
         <StatTile label="Melalui agen" value={money(s.agentShareSen)} hint={`${pct(s.agentSharePct)} daripada kutipan`} icon={<Store className="size-5" />} />
         <StatTile label="Komisen terkumpul" value={money(s.commissionAccruedSen)} hint="Semua agen, musim ini" icon={<HandCoins className="size-5" />} />
         <StatTile tone={s.commissionUnpaidSen ? 'gold' : 'default'} label="Komisen belum dibayar" value={money(s.commissionUnpaidSen)} hint={<Link className="font-bold hover:underline" to="/penganjur/bayaran">Urus bayaran →</Link>} icon={<HandCoins className="size-5" />} />
@@ -55,8 +55,8 @@ export default function Dashboard() {
           <div className="p-5"><HBars items={s.bySource.map((b) => ({ label: b.code ? `${b.code} · ${b.label}` : b.label, value: b.salesSen, highlight: !b.code }))} /></div>
         </Card>
         <Card>
-          <CardHeader title="Ahli mengikut koperasi" action={<Link to="/penganjur/ahli" className="text-sm font-bold text-forest hover:underline">Senarai</Link>} />
-          <div className="p-5"><HBars format="count" items={s.byKoperasi.slice(0, 8).map((k) => ({ label: k.koperasi.replace(/^Koperasi /, 'K. ').replace(/ Berhad$/, ''), value: k.members }))} /></div>
+          <CardHeader title="Pelanggan baharu vs berulang" subtitle="Berulang = pernah membayar pada musim lepas" />
+          <div className="p-5"><HBars format="count" items={[{ label: 'Pelanggan baharu', value: s.newVsReturning.newCustomers, highlight: true }, { label: 'Pelanggan berulang', value: s.newVsReturning.returningCustomers }]} /></div>
         </Card>
       </div>
     </>

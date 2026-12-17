@@ -14,7 +14,7 @@ const EN = {
   signIn: 'Sign in', email: 'Email', password: 'Password', demoSignIn: 'Sign in as Kemboja partner (demo)', fieldAppSub: 'For implementing partners. Update animal status and upload slaughter videos, even offline.',
   scanning: 'Point the camera at the ear tag…', all: 'All', noMatch: 'No animal matches this tag.', queuedOffline: 'Saved on phone. Will upload when online.', queuedOnline: 'Added to upload queue',
   reportSaved: 'Report saved. It will be sent automatically.', photosHint: 'Add 3 to 5 photos', failed: 'Failed', retry: 'Retry', cancel: 'Cancel', confirm: 'Confirm',
-  confirmStatus: 'This cannot be undone. Members are notified by email.', recordedMedia: 'Recorded media', namesHidden: 'Names only. No membership numbers or contacts are shown.',
+  confirmStatus: 'This cannot be undone. Customers are notified by email.', recordedMedia: 'Recorded media', namesHidden: 'Names only. No customer contact details are shown.',
   uploadedHistory: 'Uploaded', implementer: 'Implementer', selectAnimals: 'Select the animals distributed at this location', required: 'Please complete all fields',
   slaughteredToday: 'Slaughtered', toSlaughter: 'To slaughter', mediaMissing: 'Without video', none: 'None yet.', goatOneName: 'Goat · 1 name',
 }
@@ -32,7 +32,7 @@ const BM: Dict = {
   signIn: 'Log masuk', email: 'E-mel', password: 'Kata laluan', demoSignIn: 'Log masuk sebagai rakan Kemboja (demo)', fieldAppSub: 'Untuk rakan pelaksana. Kemas kini status haiwan dan muat naik video sembelihan, walaupun luar talian.',
   scanning: 'Halakan kamera ke tag telinga…', all: 'Semua', noMatch: 'Tiada haiwan dengan tag ini.', queuedOffline: 'Disimpan dalam telefon. Akan dimuat naik apabila dalam talian.', queuedOnline: 'Ditambah ke barisan muat naik',
   reportSaved: 'Laporan disimpan. Akan dihantar secara automatik.', photosHint: 'Tambah 3 hingga 5 foto', failed: 'Gagal', retry: 'Cuba semula', cancel: 'Batal', confirm: 'Sahkan',
-  confirmStatus: 'Tindakan ini tidak boleh dibatalkan. Ahli dimaklumkan melalui e-mel.', recordedMedia: 'Media dirakam', namesHidden: 'Nama sahaja. Tiada nombor keahlian atau maklumat hubungan.',
+  confirmStatus: 'Tindakan ini tidak boleh dibatalkan. Pelanggan dimaklumkan melalui e-mel.', recordedMedia: 'Media dirakam', namesHidden: 'Nama sahaja. Tiada maklumat hubungan pelanggan.',
   uploadedHistory: 'Telah dimuat naik', implementer: 'Pelaksana', selectAnimals: 'Pilih haiwan yang diagihkan di lokasi ini', required: 'Sila lengkapkan semua medan',
   slaughteredToday: 'Disembelih', toSlaughter: 'Belum disembelih', mediaMissing: 'Tiada video', none: 'Belum ada.', goatOneName: 'Kambing · 1 nama',
 }

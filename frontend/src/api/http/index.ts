@@ -14,13 +14,6 @@ type Api = typeof mockApi
 const enc = encodeURIComponent
 
 const auth: Api['auth'] = {
-  verifyMember: (i) => http.post('/members/verify', i),
-  resendOtp: (i) => http.post('/members/verify/resend', i),
-  confirmOtp: async (i) => {
-    const r = await http.post<T.ConfirmOtpResult>('/members/verify/otp', i)
-    setSession({ token: r.token, role: 'ahli', subjectId: r.member.membershipNo, name: r.member.fullName, expiresAt: new Date(Date.now() + 30 * 86400000).toISOString() })
-    return r
-  },
   staffLogin: async (i) => {
     const r = await http.post<T.StaffLoginResult>('/auth/login', i)
     setSession({ token: r.token, role: r.role, subjectId: r.subjectId, name: r.name, expiresAt: null })
@@ -29,13 +22,19 @@ const auth: Api['auth'] = {
   logout: async () => { try { await http.post('/auth/logout') } finally { clearSession() } },
 }
 
-const members: Api['members'] = {
-  getMe: () => http.get('/me'),
-  updateMe: (i) => http.patch('/me', i),
+const customers: Api['customers'] = {
+  requestCustomerOtp: (i) => http.post('/customers/otp', i),
+  verifyCustomerOtp: async (i) => {
+    const r = await http.post<T.CustomerOtpVerifyResult>('/customers/otp/verify', i)
+    setSession({ token: r.token, role: 'pelanggan', subjectId: r.email, name: r.name ?? r.email, expiresAt: new Date(Date.now() + 30 * 86400000).toISOString() })
+    return r
+  },
   listMyBookings: () => http.get('/me/bookings'),
   getMyBooking: (ref) => http.get(`/me/bookings/${enc(ref)}`),
   getSavedNames: () => http.get('/me/saved-names'),
   getRebookTemplate: (ref) => http.get(`/me/bookings/${enc(ref)}/rebook`),
+  listCustomers: (f) => http.list('/penganjur/customers', f),
+  listCustomersAdmin: (f) => http.list('/admin/customers', f),
 }
 
 const programmes: Api['programmes'] = {
@@ -53,15 +52,14 @@ const bookings: Api['bookings'] = {
   getBooking: (ref) => http.get(`/penganjur/bookings/${enc(ref)}`),
   refundBooking: (ref, reason) => http.post(`/penganjur/bookings/${enc(ref)}/refund`, { reason }),
   resendBookingEmail: (ref) => http.post(`/penganjur/bookings/${enc(ref)}/resend-email`),
-  listParticipatingMembers: (q) => http.list('/penganjur/members', q),
 }
 
 const payments: Api['payments'] = {
   // The hosted gateway page belongs to the gateway; the backend MockGateway serves it on staging.
   getGatewayBill: (ref) => http.get(`/gateway/mock/bills/${enc(ref)}`),
   simulateGateway: (i) => http.post(`/gateway/mock/bills/${enc(i.ref)}/simulate`, i),
-  getPaymentResult: (ref) => http.get(`/bookings/${enc(ref)}/payment-result`),
-  retryPayment: (ref, method) => http.post(`/bookings/${enc(ref)}/retry-payment`, { paymentMethod: method }),
+  getPaymentResult: (ref, token) => http.get(`/bookings/${enc(ref)}/payment-result`, { t: token }),
+  retryPayment: (ref, token, method) => http.post(`/bookings/${enc(ref)}/retry-payment`, { token, paymentMethod: method }),
   listTransactions: (f) => http.list('/admin/transactions', f),
 }
 
@@ -129,12 +127,6 @@ const reports: Api['reports'] = {
 
 const admin: Api['admin'] = {
   getAdminSummary: () => http.get('/admin/summary'),
-  getMemberListSummary: () => http.get('/admin/members/summary'),
-  searchMembers: (q) => http.list('/admin/members', q),
-  previewImport: (i) => { const fd = new FormData(); fd.set('file', new Blob([i.content], { type: 'text/csv' }), i.fileName); fd.set('full_import', i.fullImport ? '1' : '0'); return http.post('/admin/members/imports/preview', fd) },
-  confirmImport: (i) => { const fd = new FormData(); fd.set('file', new Blob([i.content], { type: 'text/csv' }), i.fileName); fd.set('full_import', i.fullImport ? '1' : '0'); return http.post('/admin/members/imports', fd) },
-  listImports: () => http.get('/admin/members/imports'),
-  listVerifications: (f) => http.list('/admin/verifications', f),
   listUsers: () => http.get('/admin/users'),
   inviteUser: (i) => http.post('/admin/users', i),
   setUserActive: (id, active) => http.post(`/admin/users/${enc(id)}/${active ? 'activate' : 'deactivate'}`),
@@ -156,8 +148,7 @@ const penganjur: Api['penganjur'] = {
 }
 
 const EXPORT_PATHS: Record<ExportResource, string> = {
-  verifications: '/admin/verifications', transactions: '/admin/transactions', bookings: '/penganjur/bookings',
-  'participating-members': '/penganjur/members', 'agent-transactions': '/agen/transactions', members: '/admin/members',
+  transactions: '/admin/transactions', bookings: '/penganjur/bookings', customers: '/penganjur/customers', 'agent-transactions': '/agen/transactions',
 }
 const exportsApi: Api['exports'] = {
   exportCsv: (resource, filters) => http.csv(EXPORT_PATHS[resource], filters),
@@ -165,11 +156,11 @@ const exportsApi: Api['exports'] = {
 
 const demo: Api['demo'] = {
   demoLogin: async (persona: PersonaId) => {
-    if (persona === 'pelawat') { clearSession(); return }
+    if (persona === 'pelanggan-tetamu') { clearSession(); return }
     const r = await http.post<T.StaffLoginResult>('/demo/login', { persona })
     setSession({ token: r.token, role: r.role, subjectId: r.subjectId, name: r.name, expiresAt: null })
   },
   resetDemo: () => http.post('/demo/reset'),
 }
 
-export const httpApi: Api = { auth, members, programmes, bookings, payments, status, agents, commissions, animals, media, reports, admin, settings, penganjur, exports: exportsApi, demo }
+export const httpApi: Api = { auth, customers, programmes, bookings, payments, status, agents, commissions, animals, media, reports, admin, settings, penganjur, exports: exportsApi, demo }

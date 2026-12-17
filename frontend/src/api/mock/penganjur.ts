@@ -1,7 +1,7 @@
 import { db, tx, nextId } from '@/store/db'
 import { summariseCommissions } from '@/lib/commission'
 import type { Implementer, ImplementerView, PenganjurSummary } from '../types'
-import { audit, currentSeasonProgrammeIds, delay, expireStale, fail, requireRole } from './_util'
+import { audit, currentSeasonProgrammeIds, customerSeasonSplit, delay, expireStale, fail, requireRole } from './_util'
 
 /** GET /api/penganjur/summary */
 export async function getPenganjurSummary(): Promise<PenganjurSummary> {
@@ -20,12 +20,7 @@ export async function getPenganjurSummary(): Promise<PenganjurSummary> {
       { label: 'Carian / terus', code: null, salesSen: direct },
       ...d.agents.filter((a) => a.status === 'aktif' || a.status === 'digantung').map((a) => ({ label: a.orgName.replace(/ Berhad$/, ''), code: a.code, salesSen: paid.filter((b) => b.agentCode === a.code).reduce((s, b) => s + b.amountSen, 0) })),
     ].sort((a, b) => b.salesSen - a.salesSen)
-    const koperasiMap = new Map<string, Set<string>>()
-    for (const b of paid) {
-      const k = d.members.find((m) => m.membershipNo === b.membershipNo)?.koperasi ?? 'Tiada koperasi direkodkan'
-      if (!koperasiMap.has(k)) koperasiMap.set(k, new Set())
-      koperasiMap.get(k)!.add(b.membershipNo)
-    }
+    const customers = customerSeasonSplit(d)
     const animals = d.animals.filter((a) => season.has(a.programmeId))
     const ready = animals.filter((a) => a.status === 'penuh')
     const failed = sb.filter((b) => b.status === 'gagal' && Date.now() - new Date(b.createdAt).getTime() < 7 * 86400000)
@@ -40,10 +35,10 @@ export async function getPenganjurSummary(): Promise<PenganjurSummary> {
       collectedSen: collected,
       sharesSold: paid.filter((b) => b.packageType !== 'kambing').reduce((s, b) => s + (b.packageType === 'seekor_lembu' ? 7 : b.quantity), 0),
       goatsSold: paid.filter((b) => b.packageType === 'kambing').reduce((s, b) => s + b.quantity, 0),
-      participatingMembers: new Set(paid.map((b) => b.membershipNo)).size,
+      uniqueCustomers: customers.unique,
       agentShareSen: agentSales, agentSharePct: collected ? (agentSales / collected) * 100 : 0,
       commissionAccruedSen: t.earnedSen, commissionUnpaidSen: t.outstandingSen, animalsReady: ready.length,
-      bySource, byKoperasi: [...koperasiMap.entries()].map(([koperasi, s]) => ({ koperasi, members: s.size })).sort((a, b) => b.members - a.members).slice(0, 8),
+      bySource, newVsReturning: { newCustomers: customers.new, returningCustomers: customers.returning },
       actions,
       programmes: d.programmes.filter((p) => p.season === (d.settings.platform.seasonLabel.match(/\d{4}H/)?.[0] ?? '1448H')).map((p) => {
         const quota = p.packages.reduce((s, pk) => s + pk.quota, 0)

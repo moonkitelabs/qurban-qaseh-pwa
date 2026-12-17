@@ -11,11 +11,10 @@ import { relTime } from '@/lib/format'
 const ROLE_LABEL: Record<string, string> = { admin: 'Platform Admin', penganjur: 'Penganjur', agen: 'Agen', pelaksana: 'Pelaksana' }
 const MATRIX: [string, boolean, boolean, boolean, boolean][] = [
   ['Lihat papan pemuka platform', true, false, false, false],
-  ['Import senarai ahli ANGKASA', true, false, false, false],
   ['Lulus / tolak / gantung agen', true, false, false, false],
   ['Tetapan bayaran & komisen', true, false, false, false],
   ['Urus program & haiwan', false, true, false, false],
-  ['Lihat tempahan & data ahli', true, true, false, false],
+  ['Lihat tempahan & data pelanggan', true, true, false, false],
   ['Pulangan bayaran', true, true, false, false],
   ['Rekod bayaran komisen', false, true, false, false],
   ['Semak laporan agihan', false, true, false, false],
@@ -44,7 +43,7 @@ export default function UsersPage() {
   return (
     <>
       <Seo title="Pengguna & peranan · Platform Admin" noindex />
-      <PageHeader title="Pengguna & peranan" subtitle="Akaun kakitangan untuk Penganjur, Agen dan Pelaksana. Ahli tidak mempunyai kata laluan; mereka log masuk dengan OTP." actions={<Button icon={<UserPlus className="size-4" />} onClick={() => setInvite(true)}>Jemput pengguna</Button>} />
+      <PageHeader title="Pengguna & peranan" subtitle="Akaun kakitangan untuk Penganjur, Agen dan Pelaksana. Pelanggan tidak mempunyai akaun atau kata laluan; mereka membuka Tempahan saya dengan OTP." actions={<Button icon={<UserPlus className="size-4" />} onClick={() => setInvite(true)}>Jemput pengguna</Button>} />
       <Tabs className="mb-5" value={tab} onChange={setTab} tabs={[{ id: 'pengguna', label: 'Pengguna', count: q.data?.length }, { id: 'peranan', label: 'Matriks kebenaran' }]} />
       {tab === 'pengguna' ? <DataTable rowKey={(u) => u.id} columns={cols} rows={q.data} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()} /> : (
         <Card><CardHeader title="Matriks kebenaran" subtitle="Baca sahaja. Dikuatkuasakan oleh API." />

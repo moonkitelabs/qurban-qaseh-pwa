@@ -2,7 +2,7 @@
 export const brand = {
   name: 'Korban Kasih',
   domain: 'korbankasih.com',
-  tagline: 'Program qurban luar negara khas untuk ahli ANGKASA',
+  tagline: 'Program qurban luar negara untuk semua',
   season: 'Aidiladha 1448H',
   seasonCode: '1448H',
   organiser: {

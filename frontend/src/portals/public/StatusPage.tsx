@@ -11,7 +11,7 @@ export default function StatusPage() {
   const { refToken = '' } = useParams()
   const q = useApi(['status', refToken], () => api.status.getStatus(refToken))
   if (q.isLoading) return <div className="container-page max-w-4xl space-y-4 py-8"><Skeleton className="h-32" /><Skeleton className="h-72" /></div>
-  if (q.error && (q.error as { code?: string }).code === 'NOT_FOUND') return <NotFound title="Pautan tidak sah" text="Pautan status ini tidak sah atau telah diubah. Semak semula pautan dalam e-mel anda, atau cari tempahan dengan rujukan dan nombor keahlian." />
+  if (q.error && (q.error as { code?: string }).code === 'NOT_FOUND') return <NotFound title="Pautan tidak sah" text="Pautan status ini tidak sah atau telah diubah. Semak semula pautan dalam e-mel anda, atau cari tempahan dengan rujukan dan e-mel atau no. telefon anda." />
   if (q.error || !q.data) return <ErrorState error={q.error} onRetry={() => q.refetch()} />
   return (
     <div className="container-page max-w-4xl py-8">

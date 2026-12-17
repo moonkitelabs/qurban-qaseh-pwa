@@ -5,61 +5,60 @@ import { Seo } from '@/components/Seo'
 import { Alert, Button, Card, CardHeader, toast } from '@/components/ui'
 import { clearReferral, setReferralNotice } from '@/lib/referral'
 import type { PersonaId } from '@/api/mock/demo'
+import { brand } from '@/brand'
 import { PERSONAS, resetDemoData, switchPersona } from './PersonaSwitcher'
 
 interface Script { n: number; title: string; persona: PersonaId; start: string; steps: string[] }
 
 export const SCRIPTS: Script[] = [
-  { n: 1, title: 'Ahli dari carian', persona: 'pelawat', start: '/p/kemboja-2027', steps: [
-    'Sebagai tetamu, buka Qurban Kemboja dan klik "Sahkan keahlian untuk menempah".',
-    'Masukkan AGK-100388 / 900101-14-5521, OTP 123456, dan sahkan e-mel resit.',
-    'Tempah 2 bahagian (satu nama dengan "(arwah)") dan bayar dengan FPX (Maybank2u → Berjaya).',
+  { n: 1, title: 'Pelanggan dari carian', persona: 'pelanggan-tetamu', start: '/', steps: [
+    'Sebagai tetamu, buka Laman utama → Qurban Kemboja → Tempah sekarang.',
+    'Pilih 2 bahagian; isi dua nama, satu dengan "(arwah)".',
+    'Isi maklumat pembayar (nama, telefon, e-mel dua kali), kemudian bayar dengan FPX (Maybank2u → Berjaya).',
     'Lihat halaman berjaya, kemudian buka pautan status.'] },
-  { n: 2, title: 'Ahli dirujuk agen', persona: 'pelawat', start: '/p/tanzania-2027?ref=KGS01', steps: [
-    'Buka /p/tanzania-2027?ref=KGS01 dan lihat banner rujukan.',
-    'Sahkan sebagai AGK-100245 (IC 850312-10-5524) dan tempah seekor lembu (7 nama).',
+  { n: 2, title: 'Pelanggan dirujuk agen', persona: 'pelanggan-tetamu', start: '/p/tanzania-2027?ref=MAF03', steps: [
+    'Buka /p/tanzania-2027?ref=MAF03 dan lihat banner rujukan.',
+    'Tempah seekor lembu (7 nama); kod MAF03 dikunci pada langkah pembayar.',
     'Bayar dengan DuitNow QR → Berjaya.',
-    'Tukar ke Agen KGS01: tempahan dan komisennya dipaparkan, tanpa nama atau nombor keahlian.'] },
-  { n: 3, title: 'Pengesahan gagal', persona: 'pelawat', start: '/sahkan-ahli', steps: [
-    'Cuba AGK-999999 (tidak dijumpai), AGK-100977 (tidak aktif), kemudian AGK-100245 dengan IC salah (tidak padan).',
-    'Tukar ke Platform Admin dan lihat ketiga-tiganya dalam Log pengesahan.'] },
-  { n: 4, title: 'Pelaksana kepada ahli', persona: 'pelaksana-kh', start: '/pelaksana', steps: [
+    'Tukar ke Agen MAF03: tempahan dan komisen pada kadar 6% dipaparkan, tanpa nama, e-mel atau telefon pelanggan.'] },
+  { n: 3, title: 'Pelaksana kepada pelanggan', persona: 'pelaksana-kh', start: '/pelaksana', steps: [
     'Sebagai Pelaksana, buka haiwan daripada skrip 1 dan tandakan Slaughtered.',
     'Rakam video dan foto, tukar ke Offline, hantar laporan agihan, kemudian tukar ke Online.',
     'Sebagai Penganjur, tandakan laporan sebagai disemak.',
-    'Sebagai ahli (AGK-100388), buka Akaun saya → tempahan: video, foto, laporan dan sijil tersedia. Cetak sijil.'] },
-  { n: 5, title: 'Import senarai ahli', persona: 'admin', start: '/admin/ahli', steps: [
-    'Sebagai Platform Admin, import CSV contoh yang menambah AGK-100500 (Nur Hidayah binti Kassim).',
-    'Semak pratonton dan sahkan.',
-    'Sebagai tetamu, sahkan dengan AGK-100500 (IC 920815-10-5678): kini berjaya.'] },
-  { n: 6, title: 'Pendaftaran agen', persona: 'pelawat', start: '/agen/daftar', steps: [
-    'Sebagai tetamu, mohon sebagai agen ("Koperasi Peneroka Pahang Berhad", kod KPP06).',
-    'Tukar ke Platform Admin, semak dokumen dan luluskan pada 5%.',
-    'Buka pautan dengan ?ref=KPP06 dan banner menunjukkan agen baharu.'] },
+    'Buka pautan status pelanggan: video, foto, laporan dan sijil tersedia. Cetak sijil.'] },
+  { n: 4, title: 'Pelanggan berulang', persona: 'pelanggan-tetamu', start: '/tempahan-saya', steps: [
+    'Buka Tempahan saya dan masukkan siti.aminah@gmail.com, OTP 123456.',
+    'Tempahan lepas dipaparkan mengikut musim, termasuk 1447H.',
+    '"Tempah semula dengan nama yang sama" mengisi nama peserta secara automatik.'] },
+  { n: 5, title: 'Semak status', persona: 'pelanggan-tetamu', start: '/semak-status', steps: [
+    'Masukkan rujukan tempahan Siti (lihat Tempahan saya, cth. KK27-…) dan no. telefon +6012-3456789.',
+    'Masukkan OTP 123456 → halaman status dibuka.',
+    'Cuba juga "Hantar semula pautan status ke e-mel saya" dengan e-mel tempahan.'] },
+  { n: 6, title: 'Pendaftaran agen', persona: 'pelanggan-tetamu', start: '/agen/daftar', steps: [
+    'Sebagai tetamu, mohon sebagai agen: Persatuan → "Persatuan Penduduk Taman Melati", kod PTM06 (atau tekan "Isi contoh").',
+    'Tukar ke Platform Admin, semak jenis organisasi, no. pendaftaran dan dokumen, kemudian luluskan pada 5%.',
+    'Buka /p/kemboja-2027?ref=PTM06 dan banner menunjukkan agen baharu.'] },
   { n: 7, title: 'Penggantungan', persona: 'admin', start: '/admin/agen', steps: [
-    'Sebagai Platform Admin, gantung KJM03.',
-    'Buka pautan KJM03 (/p/kemboja-2027?ref=KJM03): notis dipaparkan dan tempahan direkodkan sebagai carian terus.'] },
+    'Sebagai Platform Admin, gantung PPM04.',
+    'Buka pautan PPM04 (/p/kemboja-2027?ref=PPM04): notis dipaparkan dan tempahan direkodkan sebagai carian terus.'] },
   { n: 8, title: 'Operasi penganjur', persona: 'penganjur', start: '/penganjur/program', steps: [
     'Sebagai Penganjur, sunting dan terbitkan "Qurban Somalia 2027"; ia dipaparkan di laman utama.',
     'Kemas kini status haiwan daripada senarai pilihan.',
     'Cetak senarai lafaz.',
-    'Lihat ahli peserta mengikut koperasi.',
+    'Buka Pelanggan: cari, tapis dan eksport CSV.',
     'Rekod bayaran komisen bulan ini untuk KGS01.'] },
-  { n: 9, title: 'Ahli kembali', persona: 'pelawat', start: '/sahkan-ahli?next=/akaun', steps: [
-    'Log masuk sebagai AGK-100245 dengan OTP: Akaun saya menunjukkan tempahan lepas, termasuk musim 1447H.',
-    '"Tempah semula" mengisi nama secara automatik.'] },
-  { n: 10, title: 'Bayaran gagal', persona: 'ahli', start: '/p/bangladesh-2027', steps: [
+  { n: 9, title: 'Bayaran gagal', persona: 'pelanggan-tetamu', start: '/p/bangladesh-2027', steps: [
     'Tempah dan bayar dengan DuitNow QR → Gagal → halaman gagal.',
     'Cuba semula dengan FPX → Berjaya.'] },
 ]
 
-const MEMBERS: [string, string, string][] = [
-  ['AGK-100245', '850312-10-5524', 'Ahli aktif, Siti Aminah binti Omar'],
-  ['AGK-100388', '900101-14-5521', 'Ahli aktif, Ahmad Fauzi bin Rahim'],
-  ['AGK-100977', '780220-08-6612', 'Keahlian tidak aktif'],
-  ['AGK-999999', 'sebarang', 'Tidak dijumpai'],
-  ['AGK-100245', '000000-00-0000', 'IC tidak sepadan'],
-  ['AGK-100500', '920815-10-5678', 'Tiada sehingga diimport (skrip 5)'],
+const SAMPLES: [string, string][] = [
+  ['siti.aminah@gmail.com', 'Pelanggan berulang (Siti Aminah binti Omar), tempahan sejak 1447H'],
+  ['+6012-3456789', 'Telefon Siti, untuk Semak status'],
+  ['KGS01 · YIK02 · PPM04', 'Agen aktif, kadar lalai 5%'],
+  ['MAF03', 'Qariah Masjid, kadar khas 6%'],
+  ['NGO05', 'Digantung: pautan direkodkan sebagai carian terus'],
+  ['PTM06', 'Tiada sehingga dimohon dan diluluskan (skrip 6)'],
 ]
 
 export default function DemoGuide() {
@@ -79,7 +78,7 @@ export default function DemoGuide() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="eyebrow flex items-center gap-1.5"><FlaskConical className="size-4" aria-hidden />Mod demo</p>
-          <h1 className="mt-1 text-3xl font-extrabold">Panduan demo Korban Kasih</h1>
+          <h1 className="mt-1 text-3xl font-extrabold">Panduan demo {brand.name}</h1>
           <p className="mt-2 max-w-2xl text-text-2">Prototaip boleh klik untuk mengesahkan keperluan. Semua data ialah sampel dan disimpan dalam pelayar ini. Tukar persona pada bila-bila masa melalui butang "Mod demo" di bawah kiri.</p>
         </div>
         <Button variant="outline" icon={<RotateCcw className="size-4" />} onClick={async () => { if (!confirm('Pulihkan semua data demo kepada asal?')) return; await resetDemoData(); toast.ok('Data demo dipulihkan') }}>Reset data demo</Button>
@@ -87,11 +86,11 @@ export default function DemoGuide() {
 
       <div className="mt-8 grid gap-5 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Nombor keahlian contoh" />
+          <CardHeader title="Data contoh" />
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-bg text-left text-xs uppercase text-text-3"><tr><th className="px-4 py-2">No. keahlian</th><th className="px-4 py-2">IC</th><th className="px-4 py-2">Keputusan</th></tr></thead>
-              <tbody className="divide-y divide-line">{MEMBERS.map(([a, b, c], i) => <tr key={i}><td className="px-4 py-2.5 font-mono font-bold">{a}</td><td className="px-4 py-2.5 font-mono">{b}</td><td className="px-4 py-2.5">{c}</td></tr>)}</tbody>
+              <thead className="bg-bg text-left text-xs uppercase text-text-3"><tr><th className="px-4 py-2">Nilai</th><th className="px-4 py-2">Kegunaan</th></tr></thead>
+              <tbody className="divide-y divide-line">{SAMPLES.map(([a, b], i) => <tr key={i}><td className="whitespace-nowrap px-4 py-2.5 font-mono font-bold">{a}</td><td className="px-4 py-2.5">{b}</td></tr>)}</tbody>
             </table>
           </div>
         </Card>
@@ -101,15 +100,15 @@ export default function DemoGuide() {
             <li>Setiap OTP ialah <strong className="font-mono text-ink">123456</strong> (juga kod pengesahan tetapan bayaran admin).</li>
             <li>Halaman bank FPX dan DuitNow QR masing-masing mempunyai butang <strong>Berjaya / Gagal</strong>.</li>
             <li>Aplikasi Pelaksana mempunyai suis <strong>Online / Offline</strong>.</li>
-            <li>Format nombor keahlian (AGK- + 6 digit) ialah format sementara sehingga ANGKASA mengesahkan format sebenar.</li>
+            <li>Tempahan tidak memerlukan akaun. Pelanggan dikenal pasti dengan e-mel (huruf kecil).</li>
             <li>Semua angka, negara dan nama ialah data sampel. Butiran penganjur ditanda [KURUNGAN] sebagai pemegang tempat.</li>
-            <li>Agen hanya melihat rujukan dan amaun, tanpa data peribadi ahli.</li>
+            <li>Agen hanya melihat rujukan dan amaun, tanpa nama, e-mel, telefon atau nama peserta.</li>
           </ul>
         </Card>
       </div>
 
       <h2 className="mt-10 text-xl font-extrabold">Skrip demo</h2>
-      <Alert className="mt-3">Jalankan skrip mengikut urutan untuk hasil terbaik. Skrip 4 menggunakan tempahan daripada skrip 1. Tekan "Reset data demo" untuk bermula semula.</Alert>
+      <Alert className="mt-3">Jalankan skrip mengikut urutan untuk hasil terbaik. Skrip 3 menggunakan tempahan daripada skrip 1. Tekan "Reset data demo" untuk bermula semula.</Alert>
       <ol className="mt-4 grid gap-4 md:grid-cols-2">
         {SCRIPTS.map((s) => (
           <li key={s.n}>
@@ -126,7 +125,7 @@ export default function DemoGuide() {
 
       <h2 className="mt-10 flex items-center gap-2 text-xl font-extrabold"><Mail className="size-5 text-forest" aria-hidden />Pratonton e-mel</h2>
       <div className="mt-3 flex flex-wrap gap-2">
-        {[['otp', 'OTP pengesahan'], ['resit', 'Resit & pautan status'], ['diagih', 'Diagih ke haiwan'], ['disembelih', 'Disembelih (video sedia)'], ['laporan', 'Laporan agihan & sijil']].map(([k, l]) => (
+        {[['otp', 'OTP (Tempahan saya / semak status)'], ['resit', 'Resit & pautan status'], ['diagih', 'Diagih ke haiwan'], ['disembelih', 'Disembelih (video sedia)'], ['laporan', 'Laporan agihan & sijil']].map(([k, l]) => (
           <Link key={k} to={`/demo/emel/${k}`} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-bold text-forest hover:border-forest">{l}</Link>
         ))}
       </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { getReferral, getReferralNotice, type StoredReferral } from '@/lib/referral'
-import { useSession, isVerifiedMember } from '@/api/session'
+import { useSession, isCustomer } from '@/api/session'
 
 function subscribe(cb: () => void) {
   window.addEventListener('kk-referral', cb)
@@ -19,9 +19,11 @@ function snapshot() {
 /** The active referral (30-day localStorage) and any "invalid code" notice. */
 export const useReferral = () => useSyncExternalStore(subscribe, snapshot, snapshot)
 
-export function useMember() {
+/** The "Tempahan saya" session (email OTP), if any. */
+export function useCustomer() {
   const s = useSession()
-  return { verified: isVerifiedMember(s), membershipNo: s.role === 'ahli' ? s.subjectId : null, name: s.role === 'ahli' ? s.name : null, session: s }
+  const signedIn = isCustomer(s)
+  return { signedIn, email: signedIn ? s.subjectId : null, name: signedIn ? s.name : null, session: s }
 }
 
 export function useCountdown(targetMs: number | null) {

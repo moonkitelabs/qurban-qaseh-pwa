@@ -4,24 +4,25 @@ import { api, type Agent } from '@/api'
 import { useApi, useApiMutation } from '@/app/query'
 import { Seo } from '@/components/Seo'
 import { StatusChip } from '@/components/StatusChip'
-import { Alert, Button, Card, Checkbox, EmptyState, ErrorState, Modal, PageHeader, Placeholder, RadioCard, SkeletonRows, TextArea, TextField } from '@/components/ui'
-import { fmtDateTime, num } from '@/lib/format'
+import { Alert, Button, Card, EmptyState, ErrorState, Modal, PageHeader, Placeholder, RadioCard, SkeletonRows, TextArea, TextField } from '@/components/ui'
+import { fmtDateTime, num, orgTypeLabel } from '@/lib/format'
 
-export const DOC_LABEL: Record<string, string> = { skm_cert: 'Sijil pendaftaran SKM', angkasa_proof: 'Bukti pendaftaran ANGKASA', bank_statement: 'Penyata bank organisasi', board_resolution: 'Resolusi lembaga melantik agen' }
+export const DOC_LABEL: Record<string, string> = { registration_cert: 'Sijil pendaftaran organisasi', bank_statement: 'Penyata bank organisasi', authority_letter: 'Surat kuasa / resolusi mesyuarat' }
 const REQUIRED = Object.keys(DOC_LABEL)
 
 function ApproveModal({ a, onClose }: { a: Agent; onClose: () => void }) {
   const settings = useApi(['commission-settings'], api.commissions.getCommissionSettings)
   const [code, setCode] = useState(a.code)
-  const [checked, setChecked] = useState(a.angkasaChecked)
   const [special, setSpecial] = useState(false)
   const [rate, setRate] = useState('6')
-  const m = useApiMutation(() => api.agents.approveAgent(a.id, { code, specialRate: special ? Number(rate) : null, angkasaChecked: checked }), { success: (r) => `Agen ${r.code} diluluskan. Pautan kini aktif.`, onSuccess: onClose })
+  const m = useApiMutation(() => api.agents.approveAgent(a.id, { code, specialRate: special ? Number(rate) : null }), { success: (r) => `Agen ${r.code} diluluskan. Pautan kini aktif.`, onSuccess: onClose })
   return (
-    <Modal open onClose={onClose} title={`Luluskan ${a.orgName}`} footer={<><Button variant="ghost" onClick={onClose}>Batal</Button><Button loading={m.isPending} disabled={!checked || !code} onClick={() => m.mutate(undefined)} icon={<Check className="size-4" />}>Luluskan & hantar e-mel</Button></>}>
+    <Modal open onClose={onClose} title={`Luluskan ${a.orgName}`} footer={<><Button variant="ghost" onClick={onClose}>Batal</Button><Button loading={m.isPending} disabled={!code} onClick={() => m.mutate(undefined)} icon={<Check className="size-4" />}>Luluskan & hantar e-mel</Button></>}>
       <div className="space-y-4">
-        <div className="rounded-xl bg-bg p-4 text-sm"><p className="text-text-3">No. pendaftaran ANGKASA</p><p className="font-mono text-lg font-bold">{a.angkasaRegNo}</p></div>
-        <Checkbox checked={checked} onChange={setChecked} label={<><strong>Sahkan dengan ANGKASA.</strong> Saya telah menyemak no. pendaftaran ini dengan rekod ANGKASA.</>} description="Semakan manual buat masa ini; integrasi API ANGKASA akan datang." />
+        <div className="grid grid-cols-2 gap-3 rounded-2xl bg-bg p-4 text-sm">
+          <div><p className="text-text-3">Jenis organisasi</p><p className="font-bold">{orgTypeLabel[a.orgType]}</p></div>
+          <div><p className="text-text-3">No. pendaftaran</p><p className="font-mono font-bold">{a.registrationNo}</p></div>
+        </div>
         <TextField label="Kod agen" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} hint="4–8 huruf dan nombor. Digunakan dalam pautan rujukan (?ref=)" className="font-mono" maxLength={8} />
         <fieldset className="space-y-2"><legend className="field-label">Kadar komisen</legend>
           <RadioCard name="rate" checked={!special} onSelect={() => setSpecial(false)} title={`Kadar lalai (${settings.data?.defaultRate ?? 5}%)`} />
@@ -38,7 +39,7 @@ function RejectModal({ a, onClose }: { a: Agent; onClose: () => void }) {
   const m = useApiMutation(() => api.agents.rejectAgent(a.id, reason), { success: 'Permohonan ditolak', onSuccess: onClose })
   return (
     <Modal open onClose={onClose} title={`Tolak ${a.orgName}`} footer={<><Button variant="ghost" onClick={onClose}>Batal</Button><Button variant="danger" disabled={!reason.trim()} loading={m.isPending} onClick={() => m.mutate(undefined)}>Tolak permohonan</Button></>}>
-      <TextArea label="Sebab penolakan" value={reason} onChange={(e) => setReason(e.target.value)} hint="Dihantar kepada pemohon melalui e-mel." placeholder="cth. Bukti pendaftaran ANGKASA tidak sah atau tamat tempoh" />
+      <TextArea label="Sebab penolakan" value={reason} onChange={(e) => setReason(e.target.value)} hint="Dihantar kepada pemohon melalui e-mel." placeholder="cth. Sijil pendaftaran organisasi tidak sah atau tamat tempoh" />
     </Modal>
   )
 }
@@ -65,7 +66,7 @@ export default function Approvals() {
   return (
     <>
       <Seo title="Kelulusan agen · Platform Admin" noindex />
-      <PageHeader title="Kelulusan agen" subtitle="Hanya koperasi berdaftar di bawah ANGKASA boleh menjadi agen. Semak no. pendaftaran ANGKASA dan dokumen sebelum meluluskan." />
+      <PageHeader title="Kelulusan agen" subtitle="Agen mesti organisasi berdaftar: yayasan, koperasi, NGO, persatuan atau qariah masjid. Individu tidak layak. Semak no. pendaftaran, akaun bank atas nama organisasi dan dokumen sebelum meluluskan." />
       {q.isLoading ? <Card><SkeletonRows /></Card> : q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : !q.data?.length ? <Card><EmptyState icon={<ShieldCheck className="size-6" />} title="Tiada permohonan menunggu">Permohonan baharu daripada /agen/daftar akan dipaparkan di sini.</EmptyState></Card> : (
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {q.data.map((a) => {
@@ -74,14 +75,15 @@ export default function Approvals() {
               <Card key={a.id} className="flex flex-col p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-soft text-forest"><Building className="size-5" /></span>
-                    <div><h2 className="font-extrabold">{a.orgName}</h2><p className="text-xs text-text-3">Koperasi · {a.state} · dimohon {fmtDateTime(a.appliedAt)}</p></div></div>
+                    <div><h2 className="font-extrabold">{a.orgName}</h2><p className="text-xs text-text-3"><span className="font-bold text-forest">{orgTypeLabel[a.orgType]}</span> · {a.state} · dimohon {fmtDateTime(a.appliedAt)}</p></div></div>
                   <StatusChip status={a.status} />
                 </div>
                 <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                  <div><dt className="text-xs text-text-3">No. pendaftaran ANGKASA</dt><dd className="flex items-center gap-1.5 font-mono font-bold">{a.angkasaRegNo}{a.angkasaChecked ? <span className="inline-flex items-center gap-0.5 rounded-full bg-ok-bg px-1.5 text-[10px] font-bold text-ok"><Check className="size-3" />Disemak</span> : <span className="rounded-full bg-warn-bg px-1.5 text-[10px] font-bold text-warn">Belum disemak</span>}</dd></div>
-                  <div><dt className="text-xs text-text-3">No. pendaftaran SKM</dt><dd className="font-mono font-bold">{a.skmRegNo}</dd></div>
+                  <div><dt className="text-xs text-text-3">Jenis organisasi</dt><dd className="font-bold">{orgTypeLabel[a.orgType]}</dd></div>
+                  <div><dt className="text-xs text-text-3">No. pendaftaran</dt><dd className="font-mono text-xs font-bold">{a.registrationNo}</dd></div>
                   <div><dt className="text-xs text-text-3">Kod dicadangkan</dt><dd className="font-mono font-bold">{a.code}</dd></div>
-                  <div><dt className="text-xs text-text-3">Anggaran ahli</dt><dd className="flex items-center gap-1 font-bold"><Users className="size-4 text-forest" />{num(a.estMembers)}</dd></div>
+                  <div><dt className="text-xs text-text-3">Anggaran ahli / komuniti</dt><dd className="flex items-center gap-1 font-bold"><Users className="size-4 text-forest" />{num(a.estMembers)}</dd></div>
+                  <div><dt className="text-xs text-text-3">Akaun bank organisasi</dt><dd className="font-semibold">{a.bankName} {a.bankAccountMasked}</dd></div>
                   <div className="col-span-2"><dt className="text-xs text-text-3">Orang hubungan</dt><dd className="font-semibold">{a.contact.name} · {a.contact.position}</dd><dd className="flex flex-wrap gap-x-3 text-xs text-text-2"><span className="inline-flex items-center gap-1"><Phone className="size-3" />{a.contact.phone}</span><span className="inline-flex items-center gap-1"><Mail className="size-3" />{a.contact.email}</span></dd></div>
                 </dl>
                 <div className="mt-4 rounded-xl bg-bg p-3">

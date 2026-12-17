@@ -23,13 +23,13 @@ export function TransactionFiltersBar({ t, programmes }: { t: ReturnType<typeof 
 
 export default function Transactions() {
   const t = useTableState({ perPage: 20, filters: { programmeId: '', method: '', source: '', agentCode: '', status: '', from: '', to: '' } })
-  const params = { ...t.params, membershipNo: t.search || undefined, search: undefined }
+  const params = t.params
   const q = useApi(['transactions', params], () => api.payments.listTransactions(params as never))
   const progs = useApi(['all-programmes'], api.programmes.listAllProgrammes)
   const cols: Column<TransactionRow>[] = [
     { key: 'at', header: 'Masa', sortKey: 'createdAt', render: (r) => <span className="whitespace-nowrap text-text-2">{fmtDateTime(r.createdAt)}</span> },
     { key: 'ref', header: 'Rujukan', render: (r) => <span className="font-mono font-bold">{r.bookingRef}</span> },
-    { key: 'mem', header: 'Ahli', render: (r) => <span>{r.memberName}<span className="block font-mono text-xs text-text-3">{r.membershipNo}</span></span> },
+    { key: 'cus', header: 'Pelanggan', render: (r) => <span>{r.customerName}<span className="block text-xs text-text-3">{r.customerEmail}</span></span> },
     { key: 'prg', header: 'Program', hideOnMobile: true, render: (r) => r.programmeTitle },
     { key: 'amt', header: 'Amaun', align: 'right', sortKey: 'amountSen', render: (r) => money(r.amountSen) },
     { key: 'm', header: 'Kaedah', render: (r) => <span>{r.method}{r.bank && <span className="block text-xs text-text-3">{r.bank}</span>}</span> },
@@ -47,7 +47,7 @@ export default function Transactions() {
       </div>
       <DataTable rowKey={(r) => r.id} columns={cols} rows={q.data?.data} total={q.data?.meta.total} page={t.page} perPage={20} onPage={t.setPage} sort={t.sort} onSort={t.setSort} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()}
         toolbar={<>
-          <SearchInput className="min-w-44" value={t.searchInput} onChange={t.setSearchInput} placeholder="No. keahlian" />
+          <SearchInput className="min-w-44" value={t.searchInput} onChange={t.setSearchInput} placeholder="Rujukan, nama atau e-mel" />
           <TransactionFiltersBar t={t} programmes={progs.data ?? []} />
           <FilterSelect label="Status" value={t.filters.status} onChange={(v) => t.setFilter('status', v)} options={[{ value: '', label: 'Semua status' }, { value: 'berjaya', label: 'Berjaya' }, { value: 'gagal', label: 'Gagal' }, { value: 'dicipta', label: 'Dicipta' }, { value: 'tamat', label: 'Tamat' }]} />
           <Button variant="outline" size="sm" icon={<Download className="size-4" />} onClick={async () => { downloadText('transaksi.csv', await api.exports.exportCsv('transactions', params)); toast.ok('CSV dimuat turun') }}>CSV</Button>

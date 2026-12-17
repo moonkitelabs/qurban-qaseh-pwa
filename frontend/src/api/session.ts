@@ -9,10 +9,10 @@ import type { Role } from './types'
 export interface Session {
   token: string | null
   role: Role | null
-  /** membership no. (ahli), agent code (agen), implementer id (pelaksana) */
+  /** customer email (pelanggan), agent code (agen), implementer id (pelaksana) */
   subjectId: string | null
   name: string | null
-  /** members stay verified for 30 days on this device */
+  /** customers stay signed in to "Tempahan saya" for 30 days on this device */
   expiresAt: string | null
 }
 
@@ -41,4 +41,4 @@ export const setSession = (s: Session) => useSession.getState().set(s)
 export const clearSession = () => useSession.getState().clear()
 export const getToken = () => getSession().token
 
-export const isVerifiedMember = (s: Session) => s.role === 'ahli' && !!s.subjectId
+export const isCustomer = (s: Session) => s.role === 'pelanggan' && !!s.subjectId

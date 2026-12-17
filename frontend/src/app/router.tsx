@@ -3,19 +3,17 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { Spinner } from '@/components/ui'
 import { PersonaSwitcher } from '@/demo/PersonaSwitcher'
 import { PublicLayout } from './layouts/PublicLayout'
-import { RequireMember, RequireRole } from './guards'
+import { RequireRole } from './guards'
 
 import Home from '@/portals/public/Home'
 import ProgrammeList from '@/portals/public/ProgrammeList'
 import ProgrammePage from '@/portals/public/ProgrammePage'
-import Verify from '@/portals/public/Verify'
 import NotFound from '@/portals/public/NotFound'
 
 const Booking = lazy(() => import('@/portals/public/Booking'))
 const Gateway = lazy(() => import('@/portals/public/Gateway'))
 const PaymentResult = lazy(() => import('@/portals/public/PaymentResult'))
 const StatusPage = lazy(() => import('@/portals/public/StatusPage'))
-const Account = lazy(() => import('@/portals/public/Account'))
 const StatusLookup = lazy(() => import('@/portals/public/StatusLookup'))
 const Certificate = lazy(() => import('@/portals/public/Certificate'))
 const AgentApply = lazy(() => import('@/portals/public/AgentApply'))
@@ -40,12 +38,9 @@ export function AppRouter() {
           <Route index element={<Home />} />
           <Route path="program" element={<ProgrammeList />} />
           <Route path="p/:slug" element={<ProgrammePage />} />
-          <Route path="sahkan-ahli" element={<Verify />} />
-          <Route path="tempah/:slug" element={<RequireMember><S><Booking /></S></RequireMember>} />
+          <Route path="tempah/:slug" element={<S><Booking /></S>} />
           <Route path="bayar/:ref/keputusan" element={<S><PaymentResult /></S>} />
           <Route path="s/:refToken" element={<S><StatusPage /></S>} />
-          <Route path="akaun" element={<RequireMember><S><Account /></S></RequireMember>} />
-          <Route path="akaun/tempahan/:ref" element={<RequireMember><S><Account /></S></RequireMember>} />
           <Route path="semak-status" element={<S><StatusLookup /></S>} />
           <Route path="agen/daftar" element={<S><AgentApply /></S>} />
           <Route path="agen/daftar/diterima" element={<S><AgentApply /></S>} />

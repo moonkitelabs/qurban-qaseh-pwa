@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { BadgeCheck, Building, MessageCircle, ShieldAlert, ShieldCheck, Users, X } from 'lucide-react'
+import { Building, MessageCircle, ShieldAlert, ShieldCheck, X } from 'lucide-react'
 import { brand, waLink } from '@/brand'
 import { money, fmtDate, fmtDateTime } from '@/lib/format'
 import { usePublicSettings } from '@/app/query'
@@ -30,13 +30,6 @@ export function Logo({ light, className, compact }: { light?: boolean; className
 export const MoneyText = ({ sen, className }: { sen: number; className?: string }) => <span className={cx('tabular-nums', className)}>{money(sen)}</span>
 export const DateText = ({ value, time }: { value: string; time?: boolean }) => <time dateTime={value}>{time ? fmtDateTime(value) : fmtDate(value)}</time>
 
-export function VerifiedMemberChip({ className }: { className?: string }) {
-  return (
-    <span className={cx('inline-flex items-center gap-1 rounded-full bg-ok-bg px-2 py-0.5 text-xs font-bold text-ok', className)}>
-      <BadgeCheck className="size-3.5" aria-hidden /> Ahli ANGKASA disahkan
-    </span>
-  )
-}
 export function VerifiedAgentChip({ className }: { className?: string }) {
   return (
     <span className={cx('inline-flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink', className)}>
@@ -47,20 +40,11 @@ export function VerifiedAgentChip({ className }: { className?: string }) {
 
 export function AntiScamNotice({ className, compact }: { className?: string; compact?: boolean }) {
   const s = usePublicSettings()
-  const text = s.data?.antiScamText ?? `Korban Kasih tidak menerima bayaran ke akaun peribadi atau akaun agen. Bayar hanya melalui halaman bayaran rasmi atas nama ${brand.organiser.name}.`
+  const text = s.data?.antiScamText ?? `${brand.name} tidak menerima bayaran ke akaun peribadi atau akaun agen. Bayar hanya melalui halaman bayaran rasmi atas nama ${brand.organiser.name}.`
   return (
     <div className={cx('flex gap-3 rounded-xl border border-gold/50 bg-warn-bg p-3.5 text-warn', compact ? 'text-xs' : 'text-sm', className)} role="note">
       <ShieldAlert className="size-5 shrink-0" aria-hidden />
       <p className="leading-relaxed"><strong className="font-bold">Awas penipuan. </strong>{text}</p>
-    </div>
-  )
-}
-
-export function EligibilityNotice({ className }: { className?: string }) {
-  return (
-    <div className={cx('flex gap-3 rounded-xl border border-sand bg-soft p-3.5 text-sm text-ink', className)}>
-      <Users className="size-5 shrink-0 text-forest" aria-hidden />
-      <p>Tempahan <strong>khas untuk ahli ANGKASA yang aktif</strong>. Sahkan dengan nombor keahlian dan nombor kad pengenalan anda. Nama peserta boleh terdiri daripada ahli keluarga atau arwah.</p>
     </div>
   )
 }

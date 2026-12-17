@@ -2,19 +2,30 @@ import { db, tx, nextId } from '@/store/db'
 import type { DB } from '@/data/seed'
 import { bookingRef, randomToken } from '@/lib/ids'
 import { namesFor, unitsFor } from '@/lib/allocation'
-import { nameValid } from '@/lib/validators'
-import type { BookingDetail, BookingFilters, BookingRow, CreateBookingInput, CreateBookingResult, Paginated, ParticipatingMember } from '../types'
+import { EMAIL_RE, nameValid, normaliseEmail, phoneValid, toIntlPhone } from '@/lib/validators'
+import type { BookingDetail, BookingFilters, BookingRow, CreateBookingInput, CreateBookingResult, Paginated } from '../types'
 import { audit, currentSeasonProgrammeIds, delay, expireStale, fail, findBooking, paginate, requireRole } from './_util'
 
-/** POST /api/bookings — member token required. Price and quota come from the server, never the client. */
+function validatePayer(input: CreateBookingInput) {
+  const fields: Record<string, string> = {}
+  const email = normaliseEmail(input.payer.email)
+  if (input.payer.name.trim().length < 3) fields.name = 'Masukkan nama penuh'
+  if (!EMAIL_RE.test(email)) fields.email = 'E-mel tidak sah'
+  else if (normaliseEmail(input.payer.emailConfirmation) !== email) fields.emailConfirmation = 'E-mel tidak sepadan'
+  if (!phoneValid(input.payer.phone)) fields.phone = 'No. telefon tidak sah'
+  if (Object.keys(fields).length) fail('VALIDATION_ERROR', 'Sila semak maklumat pembayar.', 422, fields)
+  return { name: input.payer.name.trim().replace(/\s+/g, ' '), email, phone: toIntlPhone(input.payer.phone) }
+}
+
+/**
+ * POST /api/bookings — no auth (guest checkout). Price and quota come from the server, never the client.
+ * The customer is created from the first booking, keyed by email; later bookings update name and phone.
+ */
 export async function createBooking(input: CreateBookingInput): Promise<CreateBookingResult> {
   await delay(300, 600)
-  const s = requireRole('ahli')
+  const payer = validatePayer(input)
   return tx((d) => {
     expireStale(d)
-    const member = d.members.find((m) => m.membershipNo === s.subjectId)
-    if (!member || member.status !== 'aktif') return fail('FORBIDDEN', 'Hanya ahli ANGKASA yang aktif boleh menempah.', 403)
-    const acc = d.accounts.find((a) => a.membershipNo === s.subjectId)!
     const prg = d.programmes.find((p) => p.slug === input.programmeSlug)
     if (!prg) return fail('NOT_FOUND', 'Program tidak dijumpai.', 404)
     if (prg.status !== 'dibuka' || new Date(prg.closesAt).getTime() < Date.now()) return fail('PROGRAMME_CLOSED', 'Tempahan untuk program ini telah ditutup.', 409)
@@ -31,24 +42,34 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
     d.seq.booking += 1
     const ref = bookingRef(d.seq.booking)
     const now = new Date()
+    const nowIso = now.toISOString()
+    let customer = d.customers.find((c) => c.email === payer.email)
+    if (!customer) {
+      customer = { id: nextId(d, 'cus'), email: payer.email, name: payer.name, phone: payer.phone, marketingConsent: input.marketingConsent, savedNames: [], firstBookingAt: nowIso, lastBookingAt: nowIso }
+      d.customers.push(customer)
+    } else {
+      Object.assign(customer, { name: payer.name, phone: payer.phone, lastBookingAt: nowIso })
+      if (input.marketingConsent) customer.marketingConsent = true
+    }
+    const token = randomToken(6)
     pk.held += unitsFor(input.packageType, qty)
     d.bookings.push({
-      ref, token: randomToken(6), membershipNo: member.membershipNo, programmeId: prg.id, packageType: input.packageType, quantity: qty,
+      ref, token, customerId: customer.id, programmeId: prg.id, packageType: input.packageType, quantity: qty,
       participants: names.map((name) => ({ name, animalTag: null, shareNo: null })), amountSen: pk.priceSen * qty,
-      payer: { name: member.fullName, phone: acc.phone, email: acc.receiptEmail },
+      payer,
       source: agent ? 'rujukan_agen' : 'carian_terus', agentCode: agent?.code ?? null, paymentMethod: input.paymentMethod, fpxBank: null,
       status: 'menunggu_bayaran', createdAt: now.toISOString(), expiresAt: new Date(now.getTime() + d.settings.payment.linkValidityHours * 3600000).toISOString(), paidAt: null, refundedAt: null,
     })
     d.payments.push({ id: nextId(d, 'pay'), bookingRef: ref, amountSen: pk.priceSen * qty, method: input.paymentMethod, bank: null, gatewayRef: `GW${randomToken(10).toUpperCase()}`, createdAt: now.toISOString(), status: 'dicipta' })
-    d.events.push({ id: nextId(d, 'ev'), subjectType: 'booking', subjectId: ref, status: 'menunggu_bayaran', at: now.toISOString(), by: member.fullName })
-    return { ref, paymentUrl: `/bayar/${ref}`, expiresAt: d.bookings[d.bookings.length - 1].expiresAt }
+    d.events.push({ id: nextId(d, 'ev'), subjectType: 'booking', subjectId: ref, status: 'menunggu_bayaran', at: nowIso, by: payer.name })
+    return { ref, token, paymentUrl: `/bayar/${ref}`, expiresAt: d.bookings[d.bookings.length - 1].expiresAt }
   })
 }
 
 function row(d: DB, b: DB['bookings'][number]): BookingRow {
-  const m = d.members.find((x) => x.membershipNo === b.membershipNo)
+  const cu = d.customers.find((x) => x.id === b.customerId)
   const c = d.commissions.find((x) => x.bookingRef === b.ref)
-  return { ...b, memberName: m?.fullName ?? b.payer.name, programmeTitle: d.programmes.find((p) => p.id === b.programmeId)?.title ?? '', commissionSen: c && c.status !== 'ditarik_balik' ? c.amountSen : null }
+  return { ...b, customerName: cu?.name ?? b.payer.name, customerEmail: cu?.email ?? b.payer.email, customerPhone: cu?.phone ?? b.payer.phone, programmeTitle: d.programmes.find((p) => p.id === b.programmeId)?.title ?? '', commissionSen: c && c.status !== 'ditarik_balik' ? c.amountSen : null }
 }
 
 export function filterBookings(d: DB, f: BookingFilters) {
@@ -59,7 +80,7 @@ export function filterBookings(d: DB, f: BookingFilters) {
     .filter((b) => !f.method || b.paymentMethod === f.method)
     .filter((b) => !f.source || b.source === f.source)
     .filter((b) => !f.agentCode || b.agentCode === f.agentCode)
-    .filter((b) => !f.membershipNo || b.membershipNo.includes(f.membershipNo.toUpperCase()))
+    .filter((b) => !f.customerId || b.customerId === f.customerId)
     .filter((b) => !f.from || b.createdAt >= f.from)
     .filter((b) => !f.to || b.createdAt.slice(0, 10) <= f.to)
     .map((b) => row(d, b))
@@ -71,7 +92,7 @@ export async function listBookings(f: BookingFilters & { sort?: string } = {}): 
   requireRole('penganjur', 'admin')
   return tx((d) => {
     expireStale(d)
-    return paginate(filterBookings(d, f), { sort: '-createdAt', ...f }, ['ref', 'memberName', 'membershipNo', 'programmeTitle'])
+    return paginate(filterBookings(d, f), { sort: '-createdAt', ...f }, ['ref', 'customerName', 'customerEmail', 'customerPhone', 'programmeTitle'])
   })
 }
 
@@ -82,9 +103,8 @@ export async function getBooking(ref: string): Promise<BookingDetail> {
   const d = db()
   const b = findBooking(d, ref)
   if (!b) return fail('NOT_FOUND', 'Tempahan tidak dijumpai.', 404)
-  const m = d.members.find((x) => x.membershipNo === b.membershipNo)
   return {
-    ...row(d, b), memberKoperasi: m?.koperasi ?? null,
+    ...row(d, b),
     events: d.events.filter((e) => e.subjectType === 'booking' && e.subjectId === b.ref).sort((a, c) => a.at.localeCompare(c.at)),
     payments: d.payments.filter((p) => p.bookingRef === b.ref),
     commission: d.commissions.find((c) => c.bookingRef === b.ref) ?? null,
@@ -127,24 +147,4 @@ export async function resendBookingEmail(ref: string): Promise<{ sentTo: string 
   if (!b) return fail('NOT_FOUND', 'Tempahan tidak dijumpai.', 404)
   tx((d) => audit(d, `Hantar semula e-mel ${ref}`, b.payer.email))
   return { sentTo: b.payer.email }
-}
-
-/** GET /api/penganjur/members — verified members who booked this season. */
-export async function listParticipatingMembers(q: { search?: string; koperasi?: string; page?: number; perPage?: number; sort?: string } = {}): Promise<Paginated<ParticipatingMember>> {
-  await delay()
-  requireRole('penganjur', 'admin')
-  const d = db()
-  const season = currentSeasonProgrammeIds(d)
-  const map = new Map<string, ParticipatingMember>()
-  for (const b of d.bookings) {
-    if (b.status !== 'dibayar' || !season.has(b.programmeId)) continue
-    const m = d.members.find((x) => x.membershipNo === b.membershipNo)!
-    const acc = d.accounts.find((a) => a.membershipNo === b.membershipNo)
-    const cur = map.get(b.membershipNo) ?? { membershipNo: b.membershipNo, fullName: m.fullName, koperasi: m.koperasi, bookings: 0, totalPaidSen: 0, marketingConsent: acc?.marketingConsent ?? false, email: acc?.receiptEmail ?? m.email }
-    cur.bookings++
-    cur.totalPaidSen += b.amountSen
-    map.set(b.membershipNo, cur)
-  }
-  const rows = [...map.values()].filter((r) => !q.koperasi || (q.koperasi === '__none' ? !r.koperasi : r.koperasi === q.koperasi))
-  return paginate(rows, { sort: '-totalPaidSen', ...q }, ['membershipNo', 'fullName', 'koperasi'])
 }

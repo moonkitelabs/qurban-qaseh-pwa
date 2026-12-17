@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { BadgeCheck, CalendarDays, Camera, Check, ChevronRight, Clock, Image as ImageIcon, MapPin, Package, ScrollText, Truck, Video } from 'lucide-react'
 import { api, type PackageType } from '@/api'
 import { useApi } from '@/app/query'
-import { useMember, useReferral } from '@/app/hooks'
+import { useReferral } from '@/app/hooks'
 import { Seo } from '@/components/Seo'
 import { AntiScamNotice, OrganiserBlock } from '@/components/domain'
 import { Button, ErrorState, Placeholder, ProgressBar, RadioCard, Skeleton } from '@/components/ui'
@@ -19,7 +19,6 @@ const INCLUDED: Record<PackageType, string[]> = {
 export default function ProgrammePage() {
   const { slug = '' } = useParams()
   const q = useApi(['programme', slug], () => api.programmes.getProgramme(slug))
-  const { verified } = useMember()
   const { referral } = useReferral()
   const nav = useNavigate()
   const [pkg, setPkg] = useState<PackageType>('bahagian_lembu')
@@ -87,7 +86,7 @@ export default function ProgrammePage() {
         {/* Sticky booking card */}
         <aside id="tempah" className="scroll-mt-20 lg:sticky lg:top-24 lg:self-start" aria-label="Tempahan">
           <div className="rounded-card border border-line bg-white p-5 shadow-sm">
-            <span className="inline-flex items-center gap-1 rounded-full bg-soft px-2.5 py-1 text-xs font-bold text-forest"><BadgeCheck className="size-3.5" aria-hidden /> Khas untuk ahli ANGKASA</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-soft px-2.5 py-1 text-xs font-bold text-forest"><BadgeCheck className="size-3.5" aria-hidden /> Terbuka kepada semua · tiada akaun diperlukan</span>
             {closed || full ? (
               <div className="mt-4 rounded-xl bg-bad-bg p-4 text-bad">
                 <p className="font-extrabold">{full ? 'Kuota penuh' : 'Tempahan ditutup'}</p>
@@ -114,11 +113,7 @@ export default function ProgrammePage() {
                 <ul className="mt-4 space-y-1.5 text-sm text-text-2">
                   {INCLUDED[pkg].map((i) => <li key={i} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />{i}</li>)}
                 </ul>
-                {verified ? (
-                  <Button variant="accent" size="lg" className="mt-5 w-full" onClick={() => nav(bookHref)}>Tempah sekarang</Button>
-                ) : (
-                  <Button variant="accent" size="lg" className="mt-5 w-full" onClick={() => nav(`/sahkan-ahli?next=${encodeURIComponent(bookHref)}`)}>Sahkan keahlian untuk menempah</Button>
-                )}
+                <Button variant="accent" size="lg" className="mt-5 w-full" onClick={() => nav(bookHref)}>Tempah sekarang</Button>
                 <p className="mt-2 text-center text-xs text-text-3">Bayaran penuh melalui FPX atau DuitNow QR. Tiada ansuran.</p>
                 {referral && <p className="mt-3 rounded-lg bg-warn-bg px-3 py-2 text-xs text-warn">Kod rujukan <strong>{referral.code}</strong> akan direkodkan pada tempahan anda.</p>}
               </>
@@ -131,7 +126,7 @@ export default function ProgrammePage() {
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(26,24,64,0.08)] backdrop-blur lg:hidden">
           <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
             <div className="min-w-0"><p className="text-xs text-text-3">{packageLabel[pkg]}</p><p className="text-lg font-extrabold text-forest">{money(selected.priceSen)}</p></div>
-            <Button variant="accent" onClick={() => document.getElementById('tempah')?.scrollIntoView({ behavior: 'smooth' })}>{verified ? 'Tempah' : 'Sahkan & tempah'}</Button>
+            <Button variant="accent" onClick={() => document.getElementById('tempah')?.scrollIntoView({ behavior: 'smooth' })}>Tempah</Button>
           </div>
         </div>
       )}

@@ -29,8 +29,7 @@ function BookingDrawer({ refNo, onClose }: { refNo: string; onClose: () => void 
         <div className="space-y-6">
           <div className="flex items-center justify-between"><StatusChip status={b.status} /><span className="text-xl font-extrabold">{money(b.amountSen)}</span></div>
           <DefinitionList items={[
-            ['Ahli', <span>{b.memberName}<span className="block font-mono text-xs text-text-3">{b.membershipNo}</span></span>],
-            ['Koperasi', b.memberKoperasi ?? '-'],
+            ['Pelanggan', <span>{b.customerName}<span className="block text-xs text-text-3">{b.customerEmail} · {b.customerPhone}</span></span>],
             ['Program', b.programmeTitle],
             ['Pakej', `${packageLabel[b.packageType]} × ${b.quantity}`],
             ['Kaedah', `${b.paymentMethod}${b.fpxBank ? ` · ${b.fpxBank}` : ''}`],
@@ -46,7 +45,7 @@ function BookingDrawer({ refNo, onClose }: { refNo: string; onClose: () => void 
       )}
       <Modal open={refund} onClose={() => setRefund(false)} title={`Pulangan bayaran ${refNo}`} footer={<><Button variant="ghost" onClick={() => setRefund(false)}>Batal</Button><Button variant="danger" disabled={!reason.trim()} loading={doRefund.isPending} onClick={() => doRefund.mutate(undefined)}>Sahkan pulangan</Button></>}>
         <Alert tone="warn">Bahagian haiwan akan dilepaskan, tempahan ditanda dipulangkan dan komisen agen (jika ada) ditarik balik. Pulangan wang diproses secara manual melalui gerbang bayaran.</Alert>
-        <TextArea className="mt-4" label="Sebab" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="cth. Permintaan ahli sebelum sembelihan" />
+        <TextArea className="mt-4" label="Sebab" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="cth. Permintaan pelanggan sebelum sembelihan" />
         {doRefund.error && <Alert tone="bad" className="mt-4">{doRefund.error.message}</Alert>}
       </Modal>
     </Drawer>
@@ -63,7 +62,7 @@ export default function BookingsPage() {
   const cols: Column<BookingRow>[] = [
     { key: 'ref', header: 'Rujukan', render: (b) => <span className="whitespace-nowrap font-mono font-bold">{b.ref}</span> },
     { key: 'at', header: 'Tarikh', sortKey: 'createdAt', hideOnMobile: true, render: (b) => <span className="whitespace-nowrap text-text-2">{fmtDateTime(b.createdAt)}</span> },
-    { key: 'm', header: 'Ahli', render: (b) => <span>{b.memberName}<span className="block font-mono text-xs text-text-3">{b.membershipNo}</span></span> },
+    { key: 'm', header: 'Pelanggan', render: (b) => <span>{b.customerName}<span className="block text-xs text-text-3">{b.customerEmail}</span></span> },
     { key: 'p', header: 'Program', render: (b) => <span>{b.programmeTitle}<span className="block text-xs text-text-3">{packageLabel[b.packageType]} × {b.quantity}</span></span> },
     { key: 'a', header: 'Amaun', align: 'right', sortKey: 'amountSen', render: (b) => money(b.amountSen) },
     { key: 's', header: 'Sumber', render: (b) => b.agentCode ? <span className="rounded-full bg-warn-bg px-2 py-0.5 font-mono text-xs font-bold text-warn">{b.agentCode}</span> : <span className="text-xs text-text-3">Terus</span> },
@@ -75,7 +74,7 @@ export default function BookingsPage() {
       <PageHeader title="Tempahan" subtitle="Klik tempahan untuk butiran, sejarah status, hantar semula e-mel atau pulangan bayaran." />
       <DataTable rowKey={(b) => b.ref} columns={cols} rows={q.data?.data} total={q.data?.meta.total} page={t.page} perPage={20} onPage={t.setPage} sort={t.sort} onSort={t.setSort} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()} onRowClick={(b) => setOpen(b.ref)}
         toolbar={<>
-          <SearchInput className="min-w-44" value={t.searchInput} onChange={t.setSearchInput} placeholder="Rujukan, nama atau no. keahlian" />
+          <SearchInput className="min-w-44" value={t.searchInput} onChange={t.setSearchInput} placeholder="Rujukan, nama, e-mel atau telefon" />
           <FilterSelect label="Status" value={t.filters.status} onChange={(v) => t.setFilter('status', v)} options={[{ value: '', label: 'Semua status' }, ...STATUSES.map((s) => ({ value: s, label: statusLabel(s) }))]} />
           <FilterSelect label="Program" value={t.filters.programmeId} onChange={(v) => t.setFilter('programmeId', v)} options={[{ value: '', label: 'Semua program' }, ...(progs.data ?? []).map((p) => ({ value: p.id, label: p.title }))]} />
           <FilterSelect label="Kaedah" value={t.filters.method} onChange={(v) => t.setFilter('method', v)} options={[{ value: '', label: 'Semua kaedah' }, { value: 'FPX', label: 'FPX' }, { value: 'DuitNow QR', label: 'DuitNow QR' }]} />

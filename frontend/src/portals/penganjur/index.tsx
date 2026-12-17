@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router'
-import { Beef, ClipboardList, FileCheck2, Globe2, HandCoins, LayoutDashboard, Store, Truck, Users } from 'lucide-react'
+import { Beef, ClipboardList, FileCheck2, Globe2, HandCoins, LayoutDashboard, Store, Truck } from 'lucide-react'
 import { api } from '@/api'
 import { useApi } from '@/app/query'
 import { PortalLayout } from '@/app/layouts/PortalLayout'
@@ -9,7 +9,6 @@ import Dashboard from './Dashboard'
 import { ProgrammeForm, ProgrammesPage } from './Programmes'
 import { AnimalsPage, LafazPage } from './Animals'
 import BookingsPage from './Bookings'
-import MembersPage from './Members'
 import AgentPerformancePage from './AgentPerformance'
 import PayoutsPage from './Payouts'
 import ImplementersPage from './Implementers'
@@ -23,7 +22,6 @@ export default function PenganjurRoutes() {
     { to: '/penganjur/program', label: 'Program', icon: <Globe2 className="size-5" /> },
     { to: '/penganjur/haiwan', label: 'Haiwan', icon: <Beef className="size-5" /> },
     { to: '/penganjur/tempahan', label: 'Tempahan', icon: <ClipboardList className="size-5" /> },
-    { to: '/penganjur/ahli', label: 'Ahli peserta', icon: <Users className="size-5" /> },
     { to: '/penganjur/agen', label: 'Prestasi agen', icon: <Store className="size-5" /> },
     { to: '/penganjur/bayaran', label: 'Bayaran komisen', icon: <HandCoins className="size-5" /> },
     { to: '/penganjur/pelaksana', label: 'Pelaksana', icon: <Truck className="size-5" /> },
@@ -39,7 +37,6 @@ export default function PenganjurRoutes() {
         <Route path="haiwan" element={<AnimalsPage />} />
         <Route path="haiwan/:tag/lafaz" element={<LafazPage />} />
         <Route path="tempahan" element={<BookingsPage />} />
-        <Route path="ahli" element={<MembersPage />} />
         <Route path="agen" element={<AgentPerformancePage />} />
         <Route path="bayaran" element={<PayoutsPage />} />
         <Route path="bayaran/:id" element={<PayoutStatementPage back="/penganjur/bayaran" />} />

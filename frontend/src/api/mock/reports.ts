@@ -44,7 +44,7 @@ export async function listReports(): Promise<ReportView[]> {
   return [...d.reports].sort((a, b) => Number(a.reviewed) - Number(b.reviewed) || b.submittedAt.localeCompare(a.submittedAt)).map((r) => view(d, r))
 }
 
-/** POST /api/penganjur/reports/{id}/review — publishes the report to members' status pages. */
+/** POST /api/penganjur/reports/{id}/review — publishes the report to customers' status pages. */
 export async function reviewReport(id: string): Promise<ReportView> {
   await delay()
   requireRole('penganjur')

@@ -7,22 +7,14 @@ import { Logo } from '@/components/domain'
 import type { PersonaId } from '@/api/mock/demo'
 import { queryClient } from './query'
 
-/** Booking and Akaun saya: unverified visitors go to /sahkan-ahli and come back afterwards. */
-export function RequireMember({ children }: { children: ReactNode }) {
-  const s = useSession()
-  const loc = useLocation()
-  if (s.role !== 'ahli' || !s.subjectId) return <Navigate to={`/sahkan-ahli?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />
-  return <>{children}</>
-}
-
-const roleInfo: Record<Exclude<Role, 'ahli'>, { label: string; personas: { id: PersonaId; label: string }[] }> = {
+const roleInfo: Record<Exclude<Role, 'pelanggan'>, { label: string; personas: { id: PersonaId; label: string }[] }> = {
   admin: { label: 'Platform Admin', personas: [{ id: 'admin', label: 'Masuk sebagai Platform Admin' }] },
   penganjur: { label: 'Penganjur', personas: [{ id: 'penganjur', label: 'Masuk sebagai Penganjur' }] },
-  agen: { label: 'Agen (koperasi)', personas: [{ id: 'agen-kgs01', label: 'Masuk sebagai Agen KGS01' }, { id: 'agen-kjm03', label: 'Masuk sebagai Agen KJM03' }] },
+  agen: { label: 'Agen (organisasi)', personas: [{ id: 'agen-kgs01', label: 'Masuk sebagai Agen KGS01' }, { id: 'agen-maf03', label: 'Masuk sebagai Agen MAF03' }] },
   pelaksana: { label: 'Pelaksana', personas: [{ id: 'pelaksana-kh', label: 'Sign in as Kemboja partner' }] },
 }
 
-export function RequireRole({ role, children }: { role: Exclude<Role, 'ahli'>; children: ReactNode }) {
+export function RequireRole({ role, children }: { role: Exclude<Role, 'pelanggan'>; children: ReactNode }) {
   const s = useSession()
   const nav = useNavigate()
   const loc = useLocation()

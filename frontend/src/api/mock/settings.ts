@@ -1,5 +1,5 @@
 import { db, tx } from '@/store/db'
-import { DEMO_OTP } from '@/lib/member'
+import { DEMO_OTP } from '@/lib/otp'
 import type { Organiser, Settings } from '../types'
 import { audit, delay, fail, requireRole } from './_util'
 
@@ -11,14 +11,13 @@ export interface PublicSettings {
   fpxEnabled: boolean
   duitnowEnabled: boolean
   linkValidityHours: number
-  memberNoExample: string
 }
 
 /** GET /api/settings/public — no auth; used by the public site and receipts. */
 export async function getPublicSettings(): Promise<PublicSettings> {
   await delay(80, 150)
   const s = db().settings
-  return { organiser: s.organiser, whatsappNumber: s.contact.whatsappNumber, antiScamText: s.contact.antiScamText, seasonLabel: s.platform.seasonLabel, fpxEnabled: s.payment.fpxEnabled, duitnowEnabled: s.payment.duitnowEnabled, linkValidityHours: s.payment.linkValidityHours, memberNoExample: 'AGK-100245' }
+  return { organiser: s.organiser, whatsappNumber: s.contact.whatsappNumber, antiScamText: s.contact.antiScamText, seasonLabel: s.platform.seasonLabel, fpxEnabled: s.payment.fpxEnabled, duitnowEnabled: s.payment.duitnowEnabled, linkValidityHours: s.payment.linkValidityHours }
 }
 
 /** GET /api/admin/settings */
@@ -29,7 +28,7 @@ export async function getSettings(): Promise<Settings> {
 }
 
 const SENSITIVE: (keyof Settings)[] = ['payment']
-const groupLabel: Record<string, string> = { membership: 'keahlian', payment: 'bayaran', contact: 'hubungan', platform: 'platform', organiser: 'penganjur', commission: 'komisen' }
+const groupLabel: Record<string, string> = { payment: 'bayaran', contact: 'hubungan', platform: 'platform', organiser: 'penganjur', commission: 'komisen' }
 
 /** PUT /api/admin/settings/{group} — sensitive groups need a fresh OTP (demo: 123456). */
 export async function updateSettings<K extends keyof Settings>(group: K, values: Settings[K], confirmCode?: string): Promise<Settings> {

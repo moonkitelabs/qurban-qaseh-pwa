@@ -52,3 +52,14 @@ export const packageShort: Record<string, string> = {
   kambing: 'Kambing',
 }
 export const firstName = (full: string) => full.split(/\s+(bin|binti|a\/l|a\/p)\s+/i)[0].split(' ').slice(0, 2).join(' ')
+
+/** Agents are registered organisations of one of these types (never individuals). */
+export const orgTypeLabel: Record<string, string> = {
+  yayasan: 'Yayasan',
+  koperasi: 'Koperasi',
+  ngo: 'NGO',
+  persatuan: 'Persatuan',
+  qariah_masjid: 'Qariah Masjid',
+  lain_lain: 'Lain-lain',
+}
+export const ORG_TYPES = Object.keys(orgTypeLabel) as ('yayasan' | 'koperasi' | 'ngo' | 'persatuan' | 'qariah_masjid' | 'lain_lain')[]

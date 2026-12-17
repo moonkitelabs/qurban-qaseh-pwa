@@ -3,7 +3,7 @@ import { brand, siteUrl } from '@/brand'
 
 export function Seo({ title, description, path, noindex }: { title: string; description?: string; path?: string; noindex?: boolean }) {
   const full = title.includes(brand.name) ? title : `${title} | ${brand.name}`
-  const desc = description ?? `${brand.tagline}. Sahkan keahlian, bayar penuh dengan FPX atau DuitNow QR, dan terima video, laporan agihan serta sijil digital.`
+  const desc = description ?? `${brand.tagline}. Pilih program, bayar penuh dengan FPX atau DuitNow QR, dan terima video, laporan agihan serta sijil digital.`
   return (
     <Helmet>
       <title>{full}</title>

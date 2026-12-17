@@ -2,9 +2,8 @@ import type { DB } from '@/data/seed'
 import { db, nextId } from '@/store/db'
 import { getSession } from '../session'
 import { ApiError, type ApiErrorCode, type AuditLog, type Booking, type BookingStatusView, type ListQuery, type Paginated, type Programme, type ProgrammeCard, type Role } from '../types'
-import { maskMemberNo } from '@/lib/mask'
 import { statusPath } from '@/lib/ids'
-import { packageShort, fmtDate } from '@/lib/format'
+import { packageShort, fmtDate, firstName } from '@/lib/format'
 
 /** 200–500 ms, like a real network round trip. */
 export const delay = (min = 200, max = 500) => new Promise<void>((res) => setTimeout(res, min + Math.random() * (max - min)))
@@ -22,7 +21,7 @@ export function requireRole(...roles: Role[]) {
 }
 
 export const actorName = () => getSession().name ?? 'Sistem'
-const roleLabel: Record<string, string> = { admin: 'Platform Admin', penganjur: 'Penganjur', agen: 'Agen', pelaksana: 'Pelaksana', ahli: 'Ahli' }
+const roleLabel: Record<string, string> = { admin: 'Platform Admin', penganjur: 'Penganjur', agen: 'Agen', pelaksana: 'Pelaksana', pelanggan: 'Pelanggan' }
 
 export function audit(draft: DB, action: string, detail = '') {
   const s = getSession()
@@ -68,6 +67,16 @@ export function expireStale(draft: DB) {
 export const seasonOf = (d: DB) => d.settings.platform.seasonLabel.match(/\d{4}H/)?.[0] ?? '1448H'
 export const currentSeasonProgrammeIds = (d: DB) => new Set(d.programmes.filter((p) => p.season === seasonOf(d)).map((p) => p.id))
 
+/** Customers who paid this season, split into new and returning (paid in an earlier season too). */
+export function customerSeasonSplit(d: DB) {
+  const season = currentSeasonProgrammeIds(d)
+  const paid = d.bookings.filter((b) => b.status === 'dibayar' || b.status === 'dipulangkan')
+  const thisSeason = new Set(paid.filter((b) => season.has(b.programmeId)).map((b) => b.customerId))
+  const earlier = new Set(paid.filter((b) => !season.has(b.programmeId)).map((b) => b.customerId))
+  const returning = [...thisSeason].filter((id) => earlier.has(id)).length
+  return { unique: thisSeason.size, returning, new: thisSeason.size - returning }
+}
+
 export function programmeCard(d: DB, p: Programme): ProgrammeCard {
   const filling = d.animals
     .filter((a) => a.programmeId === p.id && a.type === 'lembu' && a.status === 'mengisi')
@@ -82,11 +91,10 @@ export function programmeCard(d: DB, p: Programme): ProgrammeCard {
   }
 }
 
-/** The full status view for one booking (status page, Akaun saya, emails). */
+/** The full status view for one booking (status page, Tempahan saya, emails). */
 export function statusView(d: DB, b: Booking): BookingStatusView {
   const p = d.programmes.find((x) => x.id === b.programmeId)!
   const imp = d.implementers.find((i) => i.id === p.implementerId)
-  const member = d.members.find((m) => m.membershipNo === b.membershipNo)
   const tags = [...new Set(b.participants.map((x) => x.animalTag).filter(Boolean))] as string[]
   const animals = tags.map((tag) => d.animals.find((a) => a.tag === tag && a.programmeId === p.id)!).filter(Boolean)
   const paid = b.status === 'dibayar'
@@ -107,8 +115,7 @@ export function statusView(d: DB, b: Booking): BookingStatusView {
     packageType: b.packageType,
     quantity: b.quantity,
     amountSen: b.amountSen,
-    membershipNoMasked: maskMemberNo(b.membershipNo),
-    bookedByName: member?.fullName ?? b.payer.name,
+    bookedByFirstName: firstName(b.payer.name),
     participants: b.participants,
     status: b.status,
     overall,

@@ -59,7 +59,7 @@ export function AnimalsPage() {
   return (
     <>
       <Seo title="Haiwan · Penganjur" noindex />
-      <PageHeader title="Haiwan" subtitle="Status bergerak ke hadapan sahaja: Mengisi → Penuh → Disembelih → Diagihkan. Setiap perubahan dimaklumkan kepada ahli melalui e-mel." actions={<Button variant="outline" icon={<Plus className="size-4" />} onClick={() => setAdd(true)}>Tambah haiwan</Button>} />
+      <PageHeader title="Haiwan" subtitle="Status bergerak ke hadapan sahaja: Mengisi → Penuh → Disembelih → Diagihkan. Setiap perubahan dimaklumkan kepada pelanggan melalui e-mel." actions={<Button variant="outline" icon={<Plus className="size-4" />} onClick={() => setAdd(true)}>Tambah haiwan</Button>} />
       <DataTable rowKey={(a) => a.tag} columns={cols} rows={q.data?.data} total={q.data?.meta.total} page={t.page} perPage={20} onPage={t.setPage} sort={t.sort} onSort={t.setSort} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()}
         toolbar={<>
           <SearchInput className="min-w-44 flex-1" value={t.searchInput} onChange={t.setSearchInput} placeholder="Cari tag, cth. K-017" />
@@ -88,7 +88,7 @@ export function LafazPage() {
           {names.length ? names.map((n) => <li key={n.n} className="flex items-baseline gap-4 py-3"><span className="w-6 text-right font-bold text-text-3">{n.n}.</span><span className="flex-1 text-lg font-semibold">{n.name}</span><span className="font-mono text-xs text-text-3 print:hidden">{n.bookingRef}</span></li>) : <li className="py-4 text-text-3">Belum ada nama.</li>}
           {a.type === 'lembu' && Array.from({ length: Math.max(0, 7 - names.length) }, (_, i) => <li key={`e${i}`} className="flex gap-4 py-3 text-text-3"><span className="w-6 text-right">{names.length + i + 1}.</span><span>(belum diisi)</span></li>)}
         </ol>
-        <p className="mt-6 text-xs text-text-3">Nama peserta sahaja. Tiada nombor keahlian atau maklumat hubungan dipaparkan.</p>
+        <p className="mt-6 text-xs text-text-3">Nama peserta sahaja. Tiada maklumat hubungan pelanggan dipaparkan.</p>
       </article>
     </>
   )

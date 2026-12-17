@@ -10,4 +10,4 @@ export const API_MODE = (import.meta.env.VITE_API_MODE as string | undefined) ==
 export const api: Api = API_MODE === 'http' ? httpApi : mockApi
 
 export * from './types'
-export { useSession, getSession, isVerifiedMember } from './session'
+export { useSession, getSession, isCustomer } from './session'

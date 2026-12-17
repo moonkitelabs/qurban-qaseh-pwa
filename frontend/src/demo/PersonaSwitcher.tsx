@@ -9,18 +9,19 @@ import { clearQueue } from '@/portals/pelaksana/queue'
 import { cx, toast } from '@/components/ui'
 
 export const PERSONAS: { id: PersonaId; label: string; sub: string; home: string }[] = [
-  { id: 'pelawat', label: 'Pelawat', sub: 'Tetamu, belum disahkan', home: '/' },
-  { id: 'ahli', label: 'Ahli ANGKASA', sub: 'Siti Aminah binti Omar', home: '/akaun' },
+  { id: 'pelanggan-tetamu', label: 'Pelanggan (tetamu)', sub: 'Tempah tanpa akaun', home: '/' },
+  { id: 'pelanggan-siti', label: 'Pelanggan (berulang)', sub: 'Siti Aminah · Tempahan saya', home: '/tempahan-saya' },
   { id: 'admin', label: 'Platform Admin', sub: 'Farah Nadia', home: '/admin' },
   { id: 'penganjur', label: 'Penganjur', sub: 'Hafiz bin Rahman', home: '/penganjur' },
   { id: 'agen-kgs01', label: 'Agen KGS01', sub: 'Koperasi Guru Selangor Berhad', home: '/agen' },
-  { id: 'agen-kjm03', label: 'Agen KJM03', sub: 'Koperasi Jururawat Malaysia', home: '/agen' },
+  { id: 'agen-maf03', label: 'Agen MAF03', sub: 'Qariah Masjid Al-Falah Shah Alam', home: '/agen' },
   { id: 'pelaksana-kh', label: 'Pelaksana', sub: 'Kemboja partner', home: '/pelaksana' },
 ]
 
 export function currentPersona(s: { role: string | null; subjectId: string | null }): PersonaId {
-  if (!s.role) return 'pelawat'
-  if (s.role === 'agen') return s.subjectId === 'KJM03' ? 'agen-kjm03' : 'agen-kgs01'
+  if (!s.role) return 'pelanggan-tetamu'
+  if (s.role === 'pelanggan') return 'pelanggan-siti'
+  if (s.role === 'agen') return s.subjectId === 'MAF03' ? 'agen-maf03' : 'agen-kgs01'
   if (s.role === 'pelaksana') return 'pelaksana-kh'
   return s.role as PersonaId
 }
@@ -32,7 +33,7 @@ export async function switchPersona(id: PersonaId) {
 
 export async function resetDemoData() {
   await api.demo.resetDemo()
-  await api.demo.demoLogin('pelawat')
+  await api.demo.demoLogin('pelanggan-tetamu')
   clearReferral()
   setReferralNotice(null)
   await clearQueue()
@@ -48,7 +49,7 @@ export function PersonaSwitcher() {
   const loc = useLocation()
   const cur = currentPersona(s)
   const phone = loc.pathname.startsWith('/pelaksana')
-  const label = PERSONAS.find((p) => p.id === cur)?.label ?? 'Pelawat'
+  const label = PERSONAS.find((p) => p.id === cur)?.label ?? 'Pelanggan (tetamu)'
   if (loc.pathname.startsWith('/sijil') || loc.pathname.includes('/cetak')) return null
   return (
     <div className={cx('no-print fixed z-[55]', phone ? 'bottom-20 right-3 flex flex-col items-end' : cx('left-3', loc.pathname.startsWith('/p/') ? 'bottom-24 lg:bottom-3' : 'bottom-3'))}>

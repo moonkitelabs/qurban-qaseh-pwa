@@ -8,7 +8,7 @@ import { DataTable, type Column } from '@/components/DataTable'
 import { StatusChip } from '@/components/StatusChip'
 import { BackLink } from '@/components/domain'
 import { Alert, Button, Card, CardHeader, DefinitionList, ErrorState, Modal, PageHeader, SkeletonPage, StatTile, TextArea } from '@/components/ui'
-import { fmtDate, fmtDateTime, money, num, packageLabel, pct } from '@/lib/format'
+import { fmtDate, fmtDateTime, money, num, packageLabel, pct, orgTypeLabel } from '@/lib/format'
 import { DOC_LABEL, DocViewer } from './Approvals'
 
 function SuspendModal({ code, name, onClose }: { code: string; name: string; onClose: () => void }) {
@@ -16,8 +16,8 @@ function SuspendModal({ code, name, onClose }: { code: string; name: string; onC
   const m = useApiMutation(() => api.agents.suspendAgent(code, reason), { success: `${code} digantung. Pautan tidak lagi dikreditkan.`, onSuccess: onClose })
   return (
     <Modal open onClose={onClose} title={`Gantung ${code} serta-merta`} footer={<><Button variant="ghost" onClick={onClose}>Batal</Button><Button variant="danger" loading={m.isPending} disabled={!reason.trim()} onClick={() => m.mutate(undefined)} icon={<Ban className="size-4" />}>Gantung serta-merta</Button></>}>
-      <Alert tone="warn">{name}: semua pautan dan kod {code} akan berhenti dikreditkan serta-merta. Ahli yang membuka pautan akan melihat notis dan tempahan direkodkan sebagai carian terus. Komisen terdahulu tidak terjejas.</Alert>
-      <TextArea className="mt-4" label="Sebab" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="cth. Aduan ahli berkaitan kutipan wang" />
+      <Alert tone="warn">{name}: semua pautan dan kod {code} akan berhenti dikreditkan serta-merta. Pelanggan yang membuka pautan akan melihat notis dan tempahan direkodkan sebagai carian terus. Komisen terdahulu tidak terjejas.</Alert>
+      <TextArea className="mt-4" label="Sebab" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="cth. Aduan orang ramai berkaitan kutipan wang" />
     </Modal>
   )
 }
@@ -29,9 +29,9 @@ export function AgentsPage() {
   const react = useApiMutation((code: string) => api.agents.reactivateAgent(code), { success: (a) => `${a.code} diaktifkan semula` })
   const cols: Column<AgentPerformance>[] = [
     { key: 'code', header: 'Kod', render: (a) => <span className="font-mono font-bold">{a.code}</span> },
-    { key: 'org', header: 'Koperasi', render: (a) => <span className="font-semibold">{a.orgName}</span> },
+    { key: 'org', header: 'Organisasi', render: (a) => <span className="font-semibold">{a.orgName}</span> },
     { key: 'st', header: 'Status', render: (a) => <StatusChip status={a.status} /> },
-    { key: 'mem', header: 'Ahli dirujuk', align: 'right', render: (a) => num(a.members) },
+    { key: 'cus', header: 'Pelanggan dirujuk', align: 'right', render: (a) => num(a.customers) },
     { key: 'sales', header: 'Jualan dibayar', align: 'right', render: (a) => money(a.salesSen) },
     { key: 'rate', header: 'Kadar', align: 'right', render: (a) => `${a.rate}%` },
     { key: 'out', header: 'Komisen tertunggak', align: 'right', render: (a) => money(a.commissionOutstandingSen) },
@@ -43,7 +43,7 @@ export function AgentsPage() {
   return (
     <>
       <Seo title="Agen · Platform Admin" noindex />
-      <PageHeader title="Agen" subtitle="Koperasi berdaftar di bawah ANGKASA yang diluluskan. Klik baris untuk butiran." />
+      <PageHeader title="Agen" subtitle="Organisasi berdaftar yang diluluskan sebagai agen. Klik baris untuk butiran." />
       <DataTable rowKey={(a) => a.code} columns={cols} rows={q.data} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()} onRowClick={(a) => nav(`/admin/agen/${a.code}`)} />
       {suspend && <SuspendModal code={suspend.code} name={suspend.orgName} onClose={() => setSuspend(null)} />}
     </>
@@ -67,20 +67,20 @@ export function AgentDetailPage() {
         actions={<><StatusChip status={a.status} className="self-center" />{a.status === 'aktif' ? <Button variant="danger" icon={<Ban className="size-4" />} onClick={() => setSuspend(true)}>Gantung serta-merta</Button> : a.status === 'digantung' && <Button icon={<Play className="size-4" />} loading={react.isPending} onClick={() => react.mutate(undefined)}>Aktifkan semula</Button>}</>} />
       {a.status === 'digantung' && <Alert tone="bad" className="mb-5" title="Agen digantung">Pautan dan kod {a.code} tidak dikreditkan. Tempahan melalui pautan ini direkodkan sebagai carian terus.</Alert>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile tone="forest" label="Jualan dibayar" value={money(p.salesSen)} hint={`${p.paidBookings} tempahan · ${p.members} ahli`} />
-        <StatTile label="Klik → pengesahan" value={`${num(p.clicks)} → ${num(p.verifications)}`} hint={`Penukaran ${pct(p.conversionPct)} klik ke bayaran`} />
+        <StatTile tone="forest" label="Jualan dibayar" value={money(p.salesSen)} hint={`${p.paidBookings} tempahan · ${p.customers} pelanggan`} />
+        <StatTile label="Klik → tempahan dimulakan" value={`${num(p.clicks)} → ${num(p.bookingsStarted)}`} hint={`Penukaran ${pct(p.conversionPct)} klik ke bayaran`} />
         <StatTile label="Komisen tertunggak" value={money(p.commissionOutstandingSen)} hint={`Kadar ${p.rate}%${a.specialRate ? ' (khas)' : ''}`} />
         <StatTile label="Komisen dibayar" value={money(p.commissionPaidSen)} />
       </div>
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card><CardHeader title="Profil organisasi" action={<Button variant="outline" size="sm" icon={<FileText className="size-4" />} onClick={() => setDocs(true)}>Dokumen</Button>} />
-          <div className="px-5 pb-3"><DefinitionList items={[['No. pendaftaran ANGKASA', <span className="font-mono">{a.angkasaRegNo}</span>], ['No. SKM', <span className="font-mono">{a.skmRegNo}</span>], ['Anggaran ahli', num(a.estMembers)], ['Orang hubungan', `${a.contact.name} (${a.contact.position})`], ['Telefon / e-mel', `${a.contact.phone} · ${a.contact.email}`], ['Akaun bank', `${a.bankName} ${a.bankAccountMasked}`], ['Dokumen', a.documents.map((d) => DOC_LABEL[d.type]).length + ' dimuat naik']]} /></div>
+          <div className="px-5 pb-3"><DefinitionList items={[['Jenis organisasi', orgTypeLabel[a.orgType]], ['No. pendaftaran', <span className="font-mono">{a.registrationNo}</span>], ['Anggaran ahli / komuniti', num(a.estMembers)], ['Orang hubungan', `${a.contact.name} (${a.contact.position})`], ['Telefon / e-mel', `${a.contact.phone} · ${a.contact.email}`], ['Akaun bank', `${a.bankName} ${a.bankAccountMasked}`], ['Dokumen', a.documents.map((d) => DOC_LABEL[d.type]).length + ' dimuat naik']]} /></div>
         </Card>
         <Card><CardHeader title="Pautan rujukan" />
           <ul className="divide-y divide-line">{links.map((l) => <li key={l.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm"><span className="min-w-0"><span className="font-semibold">{l.programmeTitle ?? 'Semua program'}</span><span className="block truncate font-mono text-xs text-text-3">{l.url}</span></span><span className="shrink-0 text-right text-xs text-text-2">{num(l.clicks)} klik<br />{l.paidBookings} dibayar</span></li>)}</ul>
         </Card>
       </div>
-      <Card className="mt-5"><CardHeader title="Transaksi rujukan" subtitle="Paparan yang sama seperti agen: tiada data peribadi ahli" />
+      <Card className="mt-5"><CardHeader title="Transaksi rujukan" subtitle="Paparan yang sama seperti agen: tiada data peribadi pelanggan" />
         <div className="max-h-96 overflow-auto"><table className="w-full min-w-[640px] text-sm"><thead className="sticky top-0 bg-bg text-left text-xs uppercase text-text-3"><tr><th className="px-4 py-2">Tarikh</th><th className="px-4 py-2">Rujukan</th><th className="px-4 py-2">Program</th><th className="px-4 py-2 text-right">Amaun</th><th className="px-4 py-2">Status</th><th className="px-4 py-2 text-right">Komisen</th></tr></thead>
           <tbody className="divide-y divide-line">{transactions.map((t) => <tr key={t.ref}><td className="px-4 py-2 text-text-2">{fmtDate(t.date)}</td><td className="px-4 py-2 font-mono">{t.ref}</td><td className="px-4 py-2">{t.programmeTitle}<span className="block text-xs text-text-3">{packageLabel[t.packageType]}</span></td><td className="px-4 py-2 text-right">{money(t.amountSen)}</td><td className="px-4 py-2"><StatusChip status={t.status} /></td><td className="px-4 py-2 text-right">{t.commissionSen != null ? money(t.commissionSen) : '-'}</td></tr>)}</tbody></table></div>
       </Card>

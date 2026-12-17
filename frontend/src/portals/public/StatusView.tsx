@@ -24,7 +24,7 @@ export function StatusView({ v }: { v: BookingStatusView }) {
           </div>
           <StatusChip status={v.overall} className="text-sm" />
         </div>
-        <p className="mt-3 flex items-center gap-1.5 text-xs text-text-3"><Lock className="size-3.5" aria-hidden />Ditempah oleh ahli ANGKASA {v.membershipNoMasked} · {money(v.amountSen)} · {fmtDate(v.createdAt)}</p>
+        <p className="mt-3 flex items-center gap-1.5 text-xs text-text-3"><Lock className="size-3.5" aria-hidden />Ditempah oleh {v.bookedByFirstName} · {money(v.amountSen)} · {fmtDate(v.createdAt)}</p>
       </Card>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_1.3fr]">

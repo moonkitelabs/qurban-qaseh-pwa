@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { CircleCheck, CircleX, Clock, Copy, LoaderCircle, Mail, MessageCircle, Landmark, Smartphone, UserRound } from 'lucide-react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { CircleCheck, CircleX, Clock, Copy, LoaderCircle, Mail, MessageCircle, Landmark, Smartphone, Ticket } from 'lucide-react'
 import { api, type PaymentMethod } from '@/api'
 import { useApi } from '@/app/query'
 import { Seo } from '@/components/Seo'
@@ -10,8 +10,10 @@ import { money, fmtDateTime } from '@/lib/format'
 
 export default function PaymentResult() {
   const { ref = '' } = useParams()
+  // The gateway's return URL carries the booking's private token (guest checkout, no session).
+  const token = useSearchParams()[0].get('t') ?? ''
   const nav = useNavigate()
-  const q = useApi(['payment-result', ref], () => api.payments.getPaymentResult(ref))
+  const q = useApi(['payment-result', ref, token], () => api.payments.getPaymentResult(ref, token))
   const { copy } = useCopy()
   const [retrying, setRetrying] = useState<PaymentMethod | null>(null)
 
@@ -25,7 +27,7 @@ export default function PaymentResult() {
 
   const retry = async (method: PaymentMethod) => {
     setRetrying(method)
-    try { const x = await api.payments.retryPayment(r.ref, method); nav(x.paymentUrl) } catch { setRetrying(null) }
+    try { const x = await api.payments.retryPayment(r.ref, token, method); nav(x.paymentUrl) } catch { setRetrying(null) }
   }
 
   if (r.status === 'dibayar' && r.statusPath) {
@@ -53,7 +55,7 @@ export default function PaymentResult() {
           </div>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             <ButtonLink to={r.statusPath} variant="primary">Buka halaman status</ButtonLink>
-            <ButtonLink to={`/akaun/tempahan/${r.ref}`} variant="outline" icon={<UserRound className="size-4" />}>Lihat di Akaun saya</ButtonLink>
+            <ButtonLink to="/tempahan-saya" variant="outline" icon={<Ticket className="size-4" />}>Tempahan saya</ButtonLink>
           </div>
           <p className="mt-5 flex items-center justify-center gap-2 text-sm text-text-2"><Mail className="size-4 text-forest" aria-hidden />Resit telah dihantar ke <strong>{r.receiptEmail}</strong>.</p>
           <Link to="/demo/emel/resit" target="_blank" className="mt-1 inline-block text-xs font-bold text-forest hover:underline">Pratonton e-mel resit (demo)</Link>

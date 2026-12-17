@@ -1,3 +1,4 @@
+import { brand } from '@/brand'
 import { Navigate, Route, Routes } from 'react-router'
 import { useSession } from '@/api'
 import { PhoneAppLayout } from '@/app/layouts/PhoneAppLayout'
@@ -17,7 +18,7 @@ function Guard({ children }: { children: React.ReactNode }) {
 export default function PelaksanaRoutes() {
   return (
     <>
-      <Seo title="Korban Kasih Field app" noindex />
+      <Seo title={`${brand.name} Field app`} noindex />
       <Routes>
         <Route path="log-masuk" element={<LoginPage />} />
         <Route element={<Guard><PhoneAppLayout /></Guard>}>
