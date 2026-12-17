@@ -18,7 +18,7 @@ export default function Dashboard() {
       <PageHeader eyebrow="Platform Admin · Aidiladha 1448H" title="Papan pemuka" subtitle="Gambaran keseluruhan platform, pelanggan, agen dan kutipan." />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile tone="forest" label="Jumlah kutipan (dibayar)" value={money(s.collectedSen)} hint={`${num(s.paidBookings)} tempahan dibayar daripada ${num(s.bookings)}`} icon={<Wallet className="size-5" />} />
-        <StatTile label="Pelanggan unik" value={num(s.uniqueCustomers)} hint="Membayar pada musim ini, mengikut e-mel" icon={<Users className="size-5" />} />
+        <StatTile label="Pelanggan unik" value={<Link to="/admin/pelanggan" className="hover:underline">{num(s.uniqueCustomers)}</Link>} hint="Membayar pada musim ini, mengikut e-mel" icon={<Users className="size-5" />} />
         <StatTile label="Pelanggan berulang" value={num(s.returningCustomers)} hint={`${s.uniqueCustomers ? pct((s.returningCustomers / s.uniqueCustomers) * 100) : '0%'} juga menyertai musim lepas`} icon={<Repeat className="size-5" />} />
         <StatTile label="Kutipan melalui agen" value={pct(s.agentSharePct)} hint="Daripada jumlah kutipan" icon={<Store className="size-5" />} />
         <StatTile tone={s.pendingApplications ? 'gold' : 'default'} label="Permohonan agen menunggu" value={<Link to="/admin/kelulusan" className="hover:underline">{s.pendingApplications}</Link>} hint="Perlu semakan Platform Admin" icon={<ShieldCheck className="size-5" />} />

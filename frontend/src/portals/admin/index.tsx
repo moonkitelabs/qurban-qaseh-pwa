@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router'
-import { Activity, LayoutDashboard, Percent, Receipt, ScrollText, Settings, ShieldCheck, Store, UserCog } from 'lucide-react'
+import { Activity, LayoutDashboard, Percent, Receipt, ScrollText, Settings, ShieldCheck, Store, UserCog, Users } from 'lucide-react'
 import { api } from '@/api'
 import { useApi } from '@/app/query'
 import { PortalLayout } from '@/app/layouts/PortalLayout'
@@ -14,6 +14,8 @@ import UsersPage from './Users'
 import SettingsPage from './Settings'
 import Audit from './Audit'
 
+import { CustomersPage } from '@/portals/shared/Customers'
+
 export default function AdminRoutes() {
   const apps = useApi(['applications'], api.agents.listApplications)
   const nav = [
@@ -22,6 +24,7 @@ export default function AdminRoutes() {
     { to: '/admin/agen', label: 'Agen', icon: <Store className="size-5" /> },
     { to: '/admin/komisen', label: 'Komisen', icon: <Percent className="size-5" /> },
     { to: '/admin/transaksi', label: 'Transaksi', icon: <Receipt className="size-5" /> },
+    { to: '/admin/pelanggan', label: 'Pelanggan', icon: <Users className="size-5" /> },
     { to: '/admin/pengguna', label: 'Pengguna & peranan', icon: <UserCog className="size-5" /> },
     { to: '/admin/tetapan', label: 'Tetapan', icon: <Settings className="size-5" /> },
     { to: '/admin/audit', label: 'Log audit', icon: <ScrollText className="size-5" /> },
@@ -35,6 +38,7 @@ export default function AdminRoutes() {
         <Route path="agen/:code" element={<AgentDetailPage />} />
         <Route path="komisen" element={<Commission />} />
         <Route path="transaksi" element={<Transactions />} />
+        <Route path="pelanggan" element={<CustomersPage mode="admin" />} />
         <Route path="pengguna" element={<UsersPage />} />
         <Route path="tetapan" element={<SettingsPage />} />
         <Route path="audit" element={<Audit />} />
