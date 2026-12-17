@@ -31,7 +31,7 @@ export const SCRIPTS: Script[] = [
     'Tempahan lepas dipaparkan mengikut musim, termasuk 1447H.',
     '"Tempah semula dengan nama yang sama" mengisi nama peserta secara automatik.'] },
   { n: 5, title: 'Semak status', persona: 'pelanggan-tetamu', start: '/semak-status', steps: [
-    'Masukkan rujukan tempahan Siti (lihat Tempahan saya, cth. KK27-…) dan no. telefon +6012-3456789.',
+    'Masukkan rujukan KK27-0158 (tempahan Siti) dan no. telefon 012-3456789.',
     'Masukkan OTP 123456 → halaman status dibuka.',
     'Cuba juga "Hantar semula pautan status ke e-mel saya" dengan e-mel tempahan.'] },
   { n: 6, title: 'Pendaftaran agen', persona: 'pelanggan-tetamu', start: '/agen/daftar', steps: [
@@ -54,7 +54,7 @@ export const SCRIPTS: Script[] = [
 
 const SAMPLES: [string, string][] = [
   ['siti.aminah@gmail.com', 'Pelanggan berulang (Siti Aminah binti Omar), tempahan sejak 1447H'],
-  ['+6012-3456789', 'Telefon Siti, untuk Semak status'],
+  ['KK27-0158 · 012-3456789', 'Rujukan dan telefon Siti, untuk Semak status'],
   ['KGS01 · YIK02 · PPM04', 'Agen aktif, kadar lalai 5%'],
   ['MAF03', 'Qariah Masjid, kadar khas 6%'],
   ['NGO05', 'Digantung: pautan direkodkan sebagai carian terus'],
