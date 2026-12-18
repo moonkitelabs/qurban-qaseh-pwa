@@ -9,7 +9,7 @@ export default function PendingPage({ agent: a }: { agent: Agent }) {
   const rejected = a.status === 'ditolak'
   return (
     <div className="grid min-h-screen place-items-center bg-bg p-4">
-      <Seo title="Status permohonan agen" noindex />
+      <Seo title="Status permohonan ejen" noindex />
       <Card className="w-full max-w-lg p-8 text-center">
         <Logo className="justify-center" />
         <span className={`mx-auto mt-6 grid size-14 place-items-center rounded-full ${rejected ? 'bg-bad-bg text-bad' : 'bg-warn-bg text-warn'}`}>{rejected ? <XCircle className="size-7" /> : <Clock className="size-7" />}</span>

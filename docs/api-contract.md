@@ -75,7 +75,8 @@ The OTP email covers both Tempahan saya and status lookup. There is no customer 
 | `programmes.getProgramme` | `GET /programmes/{slug}` | none | `ProgrammeCard` (with package `sold` and `held`, `filling_animal`, `is_full`, `is_closed`) |
 | `agents.checkReferral` | `GET /referrals/{code}?programme={slug}` | none | `ReferralCheck` `{ valid, code, org_name }`. Records a click. Rate-limited. |
 | `agents.validateReferralCode` | `GET /referrals/{code}?validate_only=1` | none | `ReferralCheck` (no click recorded; used when a customer types a code) |
-| `settings.getPublicSettings` | `GET /settings/public` | none | `PublicSettings` `{ organiser, whatsapp_number, anti_scam_text, … }` |
+| `settings.getPublicSettings` | `GET /settings/public` | none | `PublicSettings` `{ organiser, whatsapp_number, anti_scam_text, …, branding }`. `branding` = `{ preset, colors: { primary, accent, secondary }, platform_logo_url, platform_logo_light_url, org_logo_url }`; the front end derives every shade and applies it at runtime. |
+| `content.getOrganisationProfile` | `GET /organisation/profile` | none | `OrganisationProfile`, **public view**: people with `public=false`, collaborations with `public=false` and documents with `public=false` are removed; representatives with `show_name=false` have `name` blanked and `photo_url` null. Adds `collaboration_totals: { partners, animals }` over **all** collaborations. Cacheable (60 s). |
 
 ### 3.4 Booking and payment
 
@@ -119,6 +120,7 @@ Agents are registered organisations, never individuals. `org_type` is one of `ya
 | `agents.listAgentPayouts` | `GET /agen/payouts` | none | `CommissionPayout[]` |
 | `commissions.getPayoutStatement` | `GET /penganjur/payouts/{id}/statement` | none | `PayoutStatement`. Also allowed for the owning agent. |
 | `agents.getAgentProfile` | `GET /agen/profile` | none | `Agent` (bank account masked) |
+| `content.getClosingKit` | `GET /agen/closing-kit` | none | `ClosingKit` `{ intro, formula[], objections[{ id, objection, quote, answer }], partner_formula[], pdf_url, updated_at }`. Also allowed for `penganjur` (editor). |
 | `agents.updateAgentProfile` | `PATCH /agen/profile` | `{ contact?, bank_change_request?: { bank_name, bank_account } }` | `Agent`. A bank change creates a request for admin approval; it does not change the account. |
 
 Suspended agents can still sign in and see history; their links stop crediting. Pending or rejected agents see only their application status.
@@ -130,7 +132,11 @@ Suspended agents can still sign in and see history; their links stop crediting. 
 | `penganjur.getPenganjurSummary` | `GET /penganjur/summary` | none | `PenganjurSummary` (unique customers, `new_vs_returning`, collections by source; also admin) |
 | `programmes.listAllProgrammes` | `GET /penganjur/programmes` | none | `ProgrammeCard[]` (all statuses and seasons) |
 | `programmes.getProgrammeById` | `GET /penganjur/programmes/{id}` | none | `Programme` |
-| `programmes.saveProgramme` | `POST /penganjur/programmes` (create) / `PUT /penganjur/programmes/{id}` | `ProgrammeInput` | `Programme` |
+| `programmes.saveProgramme` | `POST /penganjur/programmes` (create) / `PUT /penganjur/programmes/{id}` | `ProgrammeInput` (now also `cover_url`, `highlights[{ icon, title, text }]`, `gallery[{ id, url, caption, link_url? }]`, `partner_note`) | `Programme` (same four fields; also returned by the public programme endpoints) |
+| `content.getOrganisationProfileForEdit` | `GET /penganjur/organisation/profile` | none | `OrganisationProfile` (full, including private items) |
+| `content.updateOrganisationProfile` | `PUT /penganjur/organisation/profile` | `OrganisationProfile` (whole document; `collaboration_totals` ignored) | `OrganisationProfile`. 422 with `fields` (`name`, `intro`, `people`, `representatives`, `documents`). Audited. |
+| `content.updateClosingKit` | `PUT /penganjur/closing-kit` | `ClosingKit` | `ClosingKit`. 422 if an objection lacks `objection` or `answer`. Audited. |
+| `uploads.uploadFile` | `POST /uploads` (multipart: `file`, `purpose` = `logo` \| `profile` \| `programme` \| `proof` \| `document`) | form data | `{ url, name, size_bytes, mime }`. Roles `admin` and `penganjur`. JPEG/PNG/WebP for every purpose; SVG only for `logo` (sanitise server-side); PDF only for `document`; max 10 MB. Stored on DO Spaces; the URL is public. |
 | `programmes.setProgrammeStatus` | `POST /penganjur/programmes/{id}/publish` · `/close` · `/status` | `{ status }` | `Programme` |
 | `animals.listAnimals` | `GET /penganjur/animals` | `programme_id`, `status`, `search`, paging | `Paginated<AnimalRow>` |
 | `animals.createAnimal` | `POST /penganjur/animals` | `{ programme_id, type, local_cost \| null }` | `Animal` (tag generated from the programme prefix) |
@@ -173,8 +179,8 @@ Suspended agents can still sign in and see history; their links stop crediting. 
 | `admin.inviteUser` | `POST /admin/users` | `{ name, email, role, linked_id \| null }` | `User` |
 | `admin.setUserActive` | `POST /admin/users/{id}/activate` · `/deactivate` | none | `User` |
 | `admin.resetUserAccess` | `POST /admin/users/{id}/reset` | none | `{ sent_to }` |
-| `settings.getSettings` | `GET /admin/settings` | none | `Settings` (groups: `payment`, `commission`, `organiser`, `contact`, `platform`) |
-| `settings.updateSettings` | `PUT /admin/settings/{group}` | `{ values, confirm_code? }` | `Settings`. The `payment` group needs `confirm_code` (emailed to the admin; demo `123456`), else `CONFIRMATION_REQUIRED`. |
+| `settings.getSettings` | `GET /admin/settings` | none | `Settings` (groups: `payment`, `commission`, `organiser`, `contact`, `platform`, `branding`) |
+| `settings.updateSettings` | `PUT /admin/settings/{group}` | `{ values, confirm_code? }` | `Settings`. The `payment` group needs `confirm_code` (emailed to the admin; demo `123456`), else `CONFIRMATION_REQUIRED`. The `branding` group is refused with 422 unless white on `primary`, `#1C2B22` on `accent` and white on `secondary` all reach a WCAG contrast of 4.5:1 (`fields` keyed by colour); see `frontend/src/lib/color.ts`. |
 | `admin.listAuditLogs` | `GET /admin/audit-logs` | `search`, `role`, paging | `Paginated<AuditLog>` |
 
 The approval rate is sent as a percent (`special_rate: 6`). **Difference from the backend prompt** (`rate_bp`): the API may store basis points internally but accepts and returns percent.
@@ -209,7 +215,7 @@ The field app queues media and reports in IndexedDB while offline and sends them
 
 | Function | Method & path | Request | Response |
 | --- | --- | --- | --- |
-| `demo.demoLogin` | `POST /demo/login` | `{ persona }` (`pelanggan-siti`, `admin`, `penganjur`, `agen-kgs01`, `agen-maf03`, `pelaksana-kh`; `pelanggan-tetamu` just clears the session) | `StaffLoginResult` |
+| `demo.demoLogin` | `POST /demo/login` | `{ persona }` (`pelanggan-siti`, `admin`, `penganjur`, `agen-kgs01`, `agen-maf03`, `pelaksana-td`; `pelanggan-tetamu` just clears the session) | `StaffLoginResult` |
 | `demo.resetDemo` | `POST /demo/reset` | none | `204` (re-seed) |
 
 ### 3.13 Webhooks (gateway → API, not called by the front end)

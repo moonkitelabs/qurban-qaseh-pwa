@@ -15,7 +15,7 @@ function ApproveModal({ a, onClose }: { a: Agent; onClose: () => void }) {
   const [code, setCode] = useState(a.code)
   const [special, setSpecial] = useState(false)
   const [rate, setRate] = useState('6')
-  const m = useApiMutation(() => api.agents.approveAgent(a.id, { code, specialRate: special ? Number(rate) : null }), { success: (r) => `Agen ${r.code} diluluskan. Pautan kini aktif.`, onSuccess: onClose })
+  const m = useApiMutation(() => api.agents.approveAgent(a.id, { code, specialRate: special ? Number(rate) : null }), { success: (r) => `Ejen ${r.code} diluluskan. Pautan kini aktif.`, onSuccess: onClose })
   return (
     <Modal open onClose={onClose} title={`Luluskan ${a.orgName}`} footer={<><Button variant="ghost" onClick={onClose}>Batal</Button><Button loading={m.isPending} disabled={!code} onClick={() => m.mutate(undefined)} icon={<Check className="size-4" />}>Luluskan & hantar e-mel</Button></>}>
       <div className="space-y-4">
@@ -23,7 +23,7 @@ function ApproveModal({ a, onClose }: { a: Agent; onClose: () => void }) {
           <div><p className="text-text-3">Jenis organisasi</p><p className="font-bold">{orgTypeLabel[a.orgType]}</p></div>
           <div><p className="text-text-3">No. pendaftaran</p><p className="font-mono font-bold">{a.registrationNo}</p></div>
         </div>
-        <TextField label="Kod agen" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} hint="4–8 huruf dan nombor. Digunakan dalam pautan rujukan (?ref=)" className="font-mono" maxLength={8} />
+        <TextField label="Kod ejen" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} hint="4–8 huruf dan nombor. Digunakan dalam pautan rujukan (?ref=)" className="font-mono" maxLength={8} />
         <fieldset className="space-y-2"><legend className="field-label">Kadar komisen</legend>
           <RadioCard name="rate" checked={!special} onSelect={() => setSpecial(false)} title={`Kadar lalai (${settings.data?.defaultRate ?? 5}%)`} />
           <RadioCard name="rate" checked={special} onSelect={() => setSpecial(true)} title="Kadar khas" right={special && <span className="flex items-center gap-1"><input aria-label="Kadar khas" className="field w-20" type="number" min={0} max={30} step={0.5} value={rate} onChange={(e) => setRate(e.target.value)} />%</span>} />
@@ -65,8 +65,8 @@ export default function Approvals() {
   const [docs, setDocs] = useState<Agent | null>(null)
   return (
     <>
-      <Seo title="Kelulusan agen · Platform Admin" noindex />
-      <PageHeader title="Kelulusan agen" subtitle="Agen mesti organisasi berdaftar: yayasan, koperasi, NGO, persatuan atau qariah masjid. Individu tidak layak. Semak no. pendaftaran, akaun bank atas nama organisasi dan dokumen sebelum meluluskan." />
+      <Seo title="Kelulusan ejen · Platform Admin" noindex />
+      <PageHeader title="Kelulusan ejen" subtitle="Ejen mesti organisasi berdaftar: yayasan, koperasi, NGO, persatuan atau qariah masjid. Individu tidak layak. Semak no. pendaftaran, akaun bank atas nama organisasi dan dokumen sebelum meluluskan." />
       {q.isLoading ? <Card><SkeletonRows /></Card> : q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : !q.data?.length ? <Card><EmptyState icon={<ShieldCheck className="size-6" />} title="Tiada permohonan menunggu">Permohonan baharu daripada /agen/daftar akan dipaparkan di sini.</EmptyState></Card> : (
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {q.data.map((a) => {

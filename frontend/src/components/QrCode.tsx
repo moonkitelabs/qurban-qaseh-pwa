@@ -29,8 +29,8 @@ export function QrCode({ value, size = 160, className, label }: { value: string;
       <rect x={-2} y={-2} width={n + 4} height={n + 4} fill="#fff" />
       {cells.map(([x, y]) => <rect key={`${x}.${y}`} x={x} y={y} width={1} height={1} fill="#1C2B22" />)}
       {finder(0, 0)}{finder(n - 7, 0)}{finder(0, n - 7)}
-      <rect x={n / 2 - 2.5} y={n / 2 - 2.5} width={5} height={5} rx={1} fill="#1F5135" />
-      <path d={`M${n / 2} ${n / 2 + 1.4}s-1.6-1-1.6-2.1c0-.6.4-1.1 1-1.1.3 0 .5.1.6.3.1-.2.3-.3.6-.3.6 0 1 .5 1 1.1 0 1.1-1.6 2.1-1.6 2.1z`} fill="#C9962E" />
+      <rect x={n / 2 - 2.5} y={n / 2 - 2.5} width={5} height={5} rx={1} style={{ fill: 'var(--color-forest)' }} />
+      <path d={`M${n / 2} ${n / 2 + 1.4}s-1.6-1-1.6-2.1c0-.6.4-1.1 1-1.1.3 0 .5.1.6.3.1-.2.3-.3.6-.3.6 0 1 .5 1 1.1 0 1.1-1.6 2.1-1.6 2.1z`} style={{ fill: 'var(--color-gold)' }} />
     </svg>
   )
 }

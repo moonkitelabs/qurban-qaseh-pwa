@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { CheckCircle2, Clock, Mail, ShieldCheck, Wand2 } from 'lucide-react'
+import { useOrganisationProfile } from '@/app/query'
+import { IconBadge } from '@/components/ContentIcon'
 import { api, ApiError, type AgentApplicationInput, type AgentDocType, type OrgType } from '@/api'
 import { Seo } from '@/components/Seo'
 import { FileUploadMock } from '@/components/inputs'
@@ -13,7 +15,7 @@ const STATES = ['Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Paha
 const DOCS: { type: AgentDocType; label: string; hint: string; required?: boolean }[] = [
   { type: 'registration_cert', label: 'Sijil pendaftaran organisasi', hint: 'SSM, ROS, SKM atau surat pelantikan jawatankuasa masjid', required: true },
   { type: 'bank_statement', label: 'Penyata bank organisasi', hint: 'Akaun atas nama organisasi, untuk bayaran komisen', required: true },
-  { type: 'authority_letter', label: 'Surat kuasa atau resolusi mesyuarat', hint: 'Melantik organisasi sebagai agen dan menamakan orang hubungan' },
+  { type: 'authority_letter', label: 'Surat kuasa atau resolusi mesyuarat', hint: 'Melantik organisasi sebagai ejen dan menamakan orang hubungan' },
 ]
 const ORG_HINT: Record<OrgType, { reg: string; regLabel: string; name: string }> = {
   yayasan: { regLabel: 'No. pendaftaran SSM / ROS', reg: 'cth. 201901012345 (1234567-X)', name: 'Yayasan ...' },
@@ -36,18 +38,18 @@ function Received() {
   const s = (useLocation().state ?? {}) as { code?: string; orgName?: string; email?: string }
   return (
     <div className="container-page max-w-2xl py-12">
-      <Seo title="Permohonan agen diterima" noindex />
+      <Seo title="Permohonan ejen diterima" noindex />
       <Card className="p-8 text-center">
         <span className="mx-auto grid size-16 place-items-center rounded-full bg-ok-bg text-ok"><CheckCircle2 className="size-8" /></span>
         <h1 className="mt-4 text-2xl font-extrabold">Permohonan diterima</h1>
         <p className="mt-2 text-text-2">{s.orgName ?? 'Permohonan anda'}{s.code && <> · kod dicadangkan <span className="font-mono font-bold text-ink">{s.code}</span></>}</p>
         <ol className="mx-auto mt-6 max-w-sm space-y-3 text-left text-sm">
           <li className="flex gap-3"><Clock className="size-5 shrink-0 text-warn" /><span><strong>Semakan Platform Admin</strong><br /><span className="text-text-2">No. pendaftaran, akaun bank dan dokumen organisasi disemak, biasanya dalam 3 hari bekerja.</span></span></li>
-          <li className="flex gap-3"><Mail className="size-5 shrink-0 text-forest" /><span><strong>E-mel kelulusan</strong><br /><span className="text-text-2">Dihantar ke {s.email ?? 'e-mel orang hubungan'} bersama butiran log masuk portal agen.</span></span></li>
+          <li className="flex gap-3"><Mail className="size-5 shrink-0 text-forest" /><span><strong>E-mel kelulusan</strong><br /><span className="text-text-2">Dihantar ke {s.email ?? 'e-mel orang hubungan'} bersama butiran log masuk portal ejen.</span></span></li>
           <li className="flex gap-3"><ShieldCheck className="size-5 shrink-0 text-ok" /><span><strong>Pautan aktif</strong><br /><span className="text-text-2">Pautan rujukan dan kod QR berfungsi selepas diluluskan.</span></span></li>
         </ol>
-        <Alert className="mt-6 text-left">Demo: tukar ke persona <strong>Platform Admin</strong> dan buka Kelulusan agen untuk meluluskan permohonan ini.</Alert>
-        <div className="mt-6 flex flex-wrap justify-center gap-2"><ButtonLink to="/admin/kelulusan">Ke Kelulusan agen (demo)</ButtonLink><ButtonLink to="/" variant="ghost">Laman utama</ButtonLink></div>
+        <Alert className="mt-6 text-left">Demo: tukar ke persona <strong>Platform Admin</strong> dan buka Kelulusan ejen untuk meluluskan permohonan ini.</Alert>
+        <div className="mt-6 flex flex-wrap justify-center gap-2"><ButtonLink to="/admin/kelulusan">Ke Kelulusan ejen (demo)</ButtonLink><ButtonLink to="/" variant="ghost">Laman utama</ButtonLink></div>
       </Card>
     </div>
   )
@@ -61,6 +63,7 @@ export default function AgentApply() {
   const [err, setErr] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const [topErr, setTopErr] = useState<string | null>(null)
+  const prof = useOrganisationProfile()
   if (loc.pathname.endsWith('/diterima')) return <Received />
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }))
   const setC = (k: keyof Form['contact'], v: string) => setF((x) => ({ ...x, contact: { ...x.contact, [k]: v } }))
@@ -87,7 +90,7 @@ export default function AgentApply() {
     }
     if (s === 3) {
       if (!f.docs.registration_cert || !f.docs.bank_statement) e.documents = 'Sijil pendaftaran dan penyata bank organisasi wajib dimuat naik'
-      if (!f.terms) e.termsAccepted = 'Sila bersetuju dengan terma agen'
+      if (!f.terms) e.termsAccepted = 'Sila bersetuju dengan terma ejen'
     }
     setErr(e); return !Object.keys(e).length
   }
@@ -106,11 +109,18 @@ export default function AgentApply() {
 
   return (
     <div className="container-page max-w-3xl py-10">
-      <Seo title="Mohon jadi agen" path="/agen/daftar" description={`Yayasan, koperasi, NGO, persatuan dan qariah masjid berdaftar boleh memohon menjadi agen ${brand.name} dan menerima komisen atas tempahan yang dirujuk.`} />
+      <Seo title="Mohon jadi ejen" path="/agen/daftar" description={`Yayasan, koperasi, NGO, persatuan dan qariah masjid berdaftar boleh memohon menjadi ejen ${brand.name} dan menerima komisen atas tempahan yang dirujuk.`} />
       <p className="eyebrow">Untuk organisasi berdaftar</p>
-      <div className="flex flex-wrap items-end justify-between gap-3"><h1 className="text-3xl font-extrabold">Mohon jadi agen</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3"><h1 className="text-3xl font-extrabold">Mohon jadi ejen</h1>
         <Button size="sm" variant="ghost" icon={<Wand2 className="size-4" />} onClick={() => { setF(SAMPLE); setErr({}) }}>Isi contoh (demo)</Button></div>
-      <p className="mt-2 text-text-2">Agen berkongsi pautan dan kod QR kepada ahli dan komuniti organisasi, dan menerima komisen atas tempahan yang dibayar. Agen tidak menempah bagi pihak orang lain dan tidak sekali-kali menerima wang qurban. Individu tidak layak menjadi agen.</p>
+      <p className="mt-2 text-text-2">Ejen berkongsi pautan dan kod QR kepada ahli dan komuniti organisasi, dan menerima komisen atas tempahan yang dibayar. Ejen tidak menempah bagi pihak orang lain dan tidak sekali-kali menerima wang qurban. Individu tidak layak menjadi ejen.</p>
+      {step === 0 && !!prof.data?.agentBenefits.length && (
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+          {prof.data.agentBenefits.map((b) => (
+            <li key={b.title} className="flex gap-3 rounded-xl border border-line bg-white p-4"><IconBadge name={b.icon} tone="soft" /><div><p className="font-bold">{b.title}</p><p className="mt-0.5 text-sm text-text-2">{b.text}</p></div></li>
+          ))}
+        </ul>
+      )}
       <div className="mt-6"><Stepper steps={STEPS} current={step} /></div>
       {topErr && <Alert tone="bad" className="mt-5">{topErr}</Alert>}
       <Card className="mt-6 p-6">
@@ -135,7 +145,7 @@ export default function AgentApply() {
             <TextField className="font-mono sm:col-span-2" label={f.orgType ? ORG_HINT[f.orgType].regLabel : 'No. pendaftaran'} value={f.registrationNo} error={err.registrationNo} onChange={(e) => set('registrationNo', e.target.value)} hint={`${f.orgType ? ORG_HINT[f.orgType].reg : ''} · SSM, ROS, SKM atau surat pelantikan masjid`} />
             <SelectField label="Negeri" value={f.state} error={err.state} onChange={(e) => set('state', e.target.value)}><option value="">Pilih negeri</option>{STATES.map((s) => <option key={s}>{s}</option>)}</SelectField>
             <TextField label="Anggaran ahli / saiz komuniti" inputMode="numeric" value={f.estMembers} error={err.estMembers} onChange={(e) => set('estMembers', e.target.value.replace(/\D/g, ''))} />
-            <TextField label="Kod agen dicadangkan" value={f.suggestedCode} error={err.suggestedCode} onChange={(e) => set('suggestedCode', e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} maxLength={8} className="font-mono" hint={`Digunakan dalam pautan: ${brand.domain}/?ref=${f.suggestedCode || 'KOD'}`} />
+            <TextField label="Kod ejen dicadangkan" value={f.suggestedCode} error={err.suggestedCode} onChange={(e) => set('suggestedCode', e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} maxLength={8} className="font-mono" hint={`Digunakan dalam pautan: ${brand.domain}/?ref=${f.suggestedCode || 'KOD'}`} />
           </div>
         )}
         {step === 2 && (
@@ -155,7 +165,7 @@ export default function AgentApply() {
           <div className="space-y-4">
             {DOCS.map((d) => <FileUploadMock key={d.type} label={d.label} hint={d.hint} required={d.required} value={f.docs[d.type] ?? null} onChange={(v) => set('docs', { ...f.docs, [d.type]: v ?? undefined })} />)}
             {err.documents && <p className="field-error">{err.documents}</p>}
-            <Checkbox checked={f.terms} onChange={(v) => set('terms', v)} label={<>Saya bersetuju dengan <Link to="/polisi/terma-agen" target="_blank" className="font-bold text-forest underline">terma agen</Link>, termasuk tidak sekali-kali mengutip bayaran qurban daripada orang ramai. Semua bayaran dibuat terus kepada penganjur.</>} />
+            <Checkbox checked={f.terms} onChange={(v) => set('terms', v)} label={<>Saya bersetuju dengan <Link to="/polisi/terma-agen" target="_blank" className="font-bold text-forest underline">terma ejen</Link>, termasuk tidak sekali-kali mengutip bayaran qurban daripada orang ramai. Semua bayaran dibuat terus kepada penganjur.</>} />
             {err.termsAccepted && <p className="field-error">{err.termsAccepted}</p>}
           </div>
         )}

@@ -3,7 +3,7 @@ import { clearSession, setSession } from '../session'
 import type { StaffLoginResult } from '../types'
 import { delay, fail } from './_util'
 
-/** POST /api/auth/login (staff: admin, penganjur, agen, pelaksana). Any password works in the demo. */
+/** POST /api/auth/login (staff roles: admin, penganjur, agen, pelaksana). Any password works in the demo. */
 export async function staffLogin(input: { email: string; password: string }): Promise<StaffLoginResult> {
   await delay()
   const u = db().users.find((x) => x.email.toLowerCase() === input.email.trim().toLowerCase())

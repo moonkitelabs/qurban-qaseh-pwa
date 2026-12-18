@@ -33,7 +33,7 @@ function BookingDrawer({ refNo, onClose }: { refNo: string; onClose: () => void 
             ['Program', b.programmeTitle],
             ['Pakej', `${packageLabel[b.packageType]} × ${b.quantity}`],
             ['Kaedah', `${b.paymentMethod}${b.fpxBank ? ` · ${b.fpxBank}` : ''}`],
-            ['Sumber', b.agentCode ? `Rujukan agen ${b.agentCode}` : 'Carian / terus'],
+            ['Sumber', b.agentCode ? `Rujukan ejen ${b.agentCode}` : 'Carian / terus'],
             ['Komisen', b.commission ? `${money(b.commission.amountSen)} (${b.commission.rate}%) · ${statusLabel(b.commission.status)}` : '-'],
             ['Penerima resit', <span>{b.payer.name}<span className="block text-xs text-text-3">{b.payer.email} · {maskPhone(b.payer.phone)}</span></span>],
             ['Dicipta', fmtDateTime(b.createdAt)],
@@ -44,7 +44,7 @@ function BookingDrawer({ refNo, onClose }: { refNo: string; onClose: () => void 
         </div>
       )}
       <Modal open={refund} onClose={() => setRefund(false)} title={`Pulangan bayaran ${refNo}`} footer={<><Button variant="ghost" onClick={() => setRefund(false)}>Batal</Button><Button variant="danger" disabled={!reason.trim()} loading={doRefund.isPending} onClick={() => doRefund.mutate(undefined)}>Sahkan pulangan</Button></>}>
-        <Alert tone="warn">Bahagian haiwan akan dilepaskan, tempahan ditanda dipulangkan dan komisen agen (jika ada) ditarik balik. Pulangan wang diproses secara manual melalui gerbang bayaran.</Alert>
+        <Alert tone="warn">Bahagian haiwan akan dilepaskan, tempahan ditanda dipulangkan dan komisen ejen (jika ada) ditarik balik. Pulangan wang diproses secara manual melalui gerbang bayaran.</Alert>
         <TextArea className="mt-4" label="Sebab" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="cth. Permintaan pelanggan sebelum sembelihan" />
         {doRefund.error && <Alert tone="bad" className="mt-4">{doRefund.error.message}</Alert>}
       </Modal>
@@ -78,7 +78,7 @@ export default function BookingsPage() {
           <FilterSelect label="Status" value={t.filters.status} onChange={(v) => t.setFilter('status', v)} options={[{ value: '', label: 'Semua status' }, ...STATUSES.map((s) => ({ value: s, label: statusLabel(s) }))]} />
           <FilterSelect label="Program" value={t.filters.programmeId} onChange={(v) => t.setFilter('programmeId', v)} options={[{ value: '', label: 'Semua program' }, ...(progs.data ?? []).map((p) => ({ value: p.id, label: p.title }))]} />
           <FilterSelect label="Kaedah" value={t.filters.method} onChange={(v) => t.setFilter('method', v)} options={[{ value: '', label: 'Semua kaedah' }, { value: 'FPX', label: 'FPX' }, { value: 'DuitNow QR', label: 'DuitNow QR' }]} />
-          <FilterSelect label="Sumber" value={t.filters.source} onChange={(v) => t.setFilter('source', v)} options={[{ value: '', label: 'Semua sumber' }, { value: 'carian_terus', label: 'Carian / terus' }, { value: 'rujukan_agen', label: 'Rujukan agen' }]} />
+          <FilterSelect label="Sumber" value={t.filters.source} onChange={(v) => t.setFilter('source', v)} options={[{ value: '', label: 'Semua sumber' }, { value: 'carian_terus', label: 'Carian / terus' }, { value: 'rujukan_agen', label: 'Rujukan ejen' }]} />
           <Button variant="outline" size="sm" icon={<Download className="size-4" />} onClick={async () => { downloadText('tempahan.csv', await api.exports.exportCsv('bookings', params)); toast.ok('CSV dimuat turun') }}>CSV</Button>
         </>} />
       {open && <BookingDrawer refNo={open} onClose={() => setOpen(null)} />}

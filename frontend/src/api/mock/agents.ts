@@ -99,7 +99,7 @@ export async function applyAsAgent(input: AgentApplicationInput): Promise<{ id: 
   if (!AGENT_CODE_RE.test(code)) fields.suggestedCode = '4–8 huruf dan nombor'
   if (!input.orgType) fields.orgType = 'Pilih jenis organisasi'
   if (!input.registrationNo.trim()) fields.registrationNo = 'Wajib diisi'
-  if (!input.termsAccepted) fields.termsAccepted = 'Sila bersetuju dengan terma agen'
+  if (!input.termsAccepted) fields.termsAccepted = 'Sila bersetuju dengan terma ejen'
   if (!input.documents.some((x) => x.type === 'registration_cert')) fields.documents = 'Sijil pendaftaran organisasi wajib dimuat naik'
   if (Object.keys(fields).length) fail('VALIDATION_ERROR', 'Sila semak maklumat permohonan.', 422, fields)
   return tx((d) => {
@@ -125,7 +125,7 @@ export async function getAgentSummary(): Promise<AgentSummary> {
   const code = myCode()
   const d = db()
   const a = d.agents.find((x) => x.code === code)
-  if (!a) return fail('NOT_FOUND', 'Agen tidak dijumpai.', 404)
+  if (!a) return fail('NOT_FOUND', 'Ejen tidak dijumpai.', 404)
   const perf = agentPerformance(d, a)
   const t = summariseCommissions(d.commissions, code)
   const season = currentSeasonProgrammeIds(d)
@@ -169,7 +169,7 @@ export async function getAgentProfile(): Promise<Agent> {
   await delay(150, 300)
   const code = myCode()
   const a = db().agents.find((x) => x.code === code)
-  if (!a) return fail('NOT_FOUND', 'Agen tidak dijumpai.', 404)
+  if (!a) return fail('NOT_FOUND', 'Ejen tidak dijumpai.', 404)
   return a
 }
 
@@ -199,7 +199,7 @@ export async function approveAgent(id: string, input: ApproveAgentInput): Promis
   await delay()
   requireRole('admin')
   const code = input.code.trim().toUpperCase()
-  if (!AGENT_CODE_RE.test(code)) fail('VALIDATION_ERROR', 'Kod agen mesti 4–8 huruf/nombor.', 422, { code: 'Format kod tidak sah' })
+  if (!AGENT_CODE_RE.test(code)) fail('VALIDATION_ERROR', 'Kod ejen mesti 4–8 huruf/nombor.', 422, { code: 'Format kod tidak sah' })
   return tx((d) => {
     const a = d.agents.find((x) => x.id === id)
     if (!a || a.status !== 'menunggu') return fail('NOT_FOUND', 'Permohonan tidak dijumpai.', 404)
@@ -212,7 +212,7 @@ export async function approveAgent(id: string, input: ApproveAgentInput): Promis
     a.documents = a.documents.map((x) => ({ ...x, status: 'disemak' }))
     ensureLinks(d, code)
     if (!d.users.some((u) => u.email === a.contact.email)) d.users.push({ id: nextId(d, 'usr'), name: a.contact.name, email: a.contact.email, role: 'agen', linkedId: code, active: true, lastLoginAt: null })
-    audit(d, `Luluskan agen ${code}`, `${a.orgName} · ${input.specialRate ? `kadar khas ${input.specialRate}%` : `kadar lalai ${d.settings.commission.defaultRate}%`} · e-mel kelulusan dihantar`)
+    audit(d, `Luluskan ejen ${code}`, `${a.orgName} · ${input.specialRate ? `kadar khas ${input.specialRate}%` : `kadar lalai ${d.settings.commission.defaultRate}%`} · e-mel kelulusan dihantar`)
     return a
   })
 }
@@ -229,7 +229,7 @@ export async function rejectAgent(id: string, reason: string): Promise<Agent> {
     if (!a) return fail('NOT_FOUND', 'Permohonan tidak dijumpai.', 404)
     a.status = 'ditolak'
     a.rejectionReason = reason
-    audit(d, `Tolak permohonan agen ${a.code}`, `${a.orgName} · ${reason}`)
+    audit(d, `Tolak permohonan ejen ${a.code}`, `${a.orgName} · ${reason}`)
     return a
   })
 }
@@ -248,7 +248,7 @@ export async function getAgentDetail(code: string): Promise<AgentDetail> {
   requireRole('admin')
   const d = db()
   const a = d.agents.find((x) => x.code === code)
-  if (!a) return fail('NOT_FOUND', 'Agen tidak dijumpai.', 404)
+  if (!a) return fail('NOT_FOUND', 'Ejen tidak dijumpai.', 404)
   return { agent: a, performance: agentPerformance(d, a), links: linkViews(d, code), transactions: transactions(d, code), payouts: d.payouts.filter((p) => p.agentCode === code) }
 }
 
@@ -258,9 +258,9 @@ export async function suspendAgent(code: string, reason: string): Promise<Agent>
   requireRole('admin')
   return tx((d) => {
     const a = d.agents.find((x) => x.code === code)
-    if (!a) return fail('NOT_FOUND', 'Agen tidak dijumpai.', 404)
+    if (!a) return fail('NOT_FOUND', 'Ejen tidak dijumpai.', 404)
     a.status = 'digantung'
-    audit(d, `Gantung agen ${code}`, reason || 'Digantung serta-merta')
+    audit(d, `Gantung ejen ${code}`, reason || 'Digantung serta-merta')
     return a
   })
 }
@@ -271,10 +271,10 @@ export async function reactivateAgent(code: string): Promise<Agent> {
   requireRole('admin')
   return tx((d) => {
     const a = d.agents.find((x) => x.code === code)
-    if (!a) return fail('NOT_FOUND', 'Agen tidak dijumpai.', 404)
+    if (!a) return fail('NOT_FOUND', 'Ejen tidak dijumpai.', 404)
     a.status = 'aktif'
     ensureLinks(d, code)
-    audit(d, `Aktifkan semula agen ${code}`, a.orgName)
+    audit(d, `Aktifkan semula ejen ${code}`, a.orgName)
     return a
   })
 }
@@ -285,7 +285,7 @@ export async function setAgentRate(code: string, specialRate: number | null): Pr
   requireRole('admin')
   return tx((d) => {
     const a = d.agents.find((x) => x.code === code)
-    if (!a) return fail('NOT_FOUND', 'Agen tidak dijumpai.', 404)
+    if (!a) return fail('NOT_FOUND', 'Ejen tidak dijumpai.', 404)
     const before = rateFor(a, d.settings)
     a.specialRate = specialRate
     audit(d, `Tukar kadar komisen ${code} ${before}% → ${rateFor(a, d.settings)}%`, 'Terpakai untuk komisen akan datang sahaja')

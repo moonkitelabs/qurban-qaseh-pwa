@@ -26,7 +26,7 @@ export default function PayoutsPage() {
   const scheduled = (q.data ?? []).filter((p) => p.status === 'dijadualkan')
   const cols: Column<PayoutView>[] = [
     { key: 'id', header: 'ID', render: (p) => <span className="whitespace-nowrap font-mono font-bold">{p.id}</span> },
-    { key: 'a', header: 'Agen', render: (p) => <span><span className="font-mono font-bold">{p.agentCode}</span><span className="block text-xs text-text-3">{p.orgName}</span></span> },
+    { key: 'a', header: 'Ejen', render: (p) => <span><span className="font-mono font-bold">{p.agentCode}</span><span className="block text-xs text-text-3">{p.orgName}</span></span> },
     { key: 'per', header: 'Tempoh', render: (p) => <span className="whitespace-nowrap text-text-2">{fmtDate(p.periodStart)} – {fmtDate(p.periodEnd)}</span> },
     { key: 'n', header: 'Tempahan', align: 'right', render: (p) => p.bookingCount },
     { key: 'amt', header: 'Amaun', align: 'right', render: (p) => <span className="font-bold">{money(p.amountSen)}</span> },

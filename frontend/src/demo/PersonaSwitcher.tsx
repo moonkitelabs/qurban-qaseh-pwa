@@ -13,16 +13,16 @@ export const PERSONAS: { id: PersonaId; label: string; sub: string; home: string
   { id: 'pelanggan-siti', label: 'Pelanggan (berulang)', sub: 'Siti Aminah · Tempahan saya', home: '/tempahan-saya' },
   { id: 'admin', label: 'Platform Admin', sub: 'Farah Nadia', home: '/admin' },
   { id: 'penganjur', label: 'Penganjur', sub: 'Hafiz bin Rahman', home: '/penganjur' },
-  { id: 'agen-kgs01', label: 'Agen KGS01', sub: 'Koperasi Guru Selangor Berhad', home: '/agen' },
-  { id: 'agen-maf03', label: 'Agen MAF03', sub: 'Qariah Masjid Al-Falah Shah Alam', home: '/agen' },
-  { id: 'pelaksana-kh', label: 'Pelaksana', sub: 'Kemboja partner', home: '/pelaksana' },
+  { id: 'agen-kgs01', label: 'Ejen KGS01', sub: 'Koperasi Guru Selangor Berhad', home: '/agen' },
+  { id: 'agen-maf03', label: 'Ejen MAF03', sub: 'Qariah Masjid Al-Falah Shah Alam', home: '/agen' },
+  { id: 'pelaksana-td', label: 'Pelaksana', sub: 'Chad partner', home: '/pelaksana' },
 ]
 
 export function currentPersona(s: { role: string | null; subjectId: string | null }): PersonaId {
   if (!s.role) return 'pelanggan-tetamu'
   if (s.role === 'pelanggan') return 'pelanggan-siti'
   if (s.role === 'agen') return s.subjectId === 'MAF03' ? 'agen-maf03' : 'agen-kgs01'
-  if (s.role === 'pelaksana') return 'pelaksana-kh'
+  if (s.role === 'pelaksana') return 'pelaksana-td'
   return s.role as PersonaId
 }
 

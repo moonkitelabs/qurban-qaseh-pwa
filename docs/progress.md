@@ -1,5 +1,32 @@
 # Progress
 
+## 2026-12-18: Cahaya Care Global profile sync (frontend + contract)
+
+Source: `docs/profiles/*.pdf` (company profile and Closing Kit Agent). Proposal and decisions: `docs/ccg-profile-sync-proposal.md`.
+
+Decisions (client, 18 Dec 2026): the platform stays **Korban Kasih**, with Cahaya Care Global (CCG) as the organisation behind it; agents are labelled **Ejen** (code, roles and routes keep `agen`); 1448H has **one country, Chad**; branding and content are **admin-editable**; address is **No 11-1F**; real photos will be supplied, so every image slot is uploadable.
+
+| Area | What changed |
+| --- | --- |
+| Theme | CCG preset (green `#085233`, gold `#C9A24A`, new plum `#5B2378` tokens) in `index.css`; runtime theming from `Settings.branding` (`app/theme.ts`, pre-paint script in `index.html`); WCAG 4.5:1 checks (`lib/color.ts`) in the UI and the mock API; charts, QR and logo mark read the live tokens |
+| Logos | Admin → Tetapan → **Jenama**: presets, three colour pickers with contrast badges and live preview, uploads for platform logo, light logo and organisation logo. `OrgLogo` in the footer, organiser block, Home, profile and certificate. Interim CCG logo `public/org/ccg-logo.jpg` (389 px JPEG cut from the PDF) |
+| Organisation profile | New `OrganisationProfile` resource; `/tentang-kami` rebuilt (visi/misi, nilai teras, kenapa kami, proses, kepimpinan, syariah, wakil, usahasama & dokumen, aktiviti, hubungi); Penganjur → **Profil organisasi** editor with consent flags (people `public`, representative `showName`, partner and document `public`) |
+| Images | `Photo` component and gallery editors: Home proof section, programme cover and gallery, activities, people and representatives. Empty slots show labelled placeholders; nothing illustrative is seeded |
+| Ejen | Display label `brand.agentLabel = 'Ejen'` across the UI; **Kit closing** at `/agen/kit` (10 objections with copy and WhatsApp, closing formula, partner formula, PDF); Penganjur → **Kit ejen** editor; ejen benefits on `/agen/daftar` and Home; promo texts and poster derive countries and closing date from open programmes |
+| Programmes | Seed: `chad-2027` (open), `chad-2027-ouaddai` (draft, for demo script 8), `chad-2026` (1447H); one implementer `imp-td`; persona `pelaksana-kh` → `pelaksana-td`. New programme fields `coverUrl`, `highlights` ("Mengapa Chad"), `gallery`, `partnerNote`. `SEED_VERSION` 5; sample refs unchanged |
+| Copy | FAQ: fatwa MKI ke-66 (2004) replaces the placeholder; 3 FAQ items from the Closing Kit; slaughter dates as 10–13 Zulhijjah. Closing Kit lines that conflicted with the app were reworded (no "akaun rasmi", no forms via ejen, no holding places) |
+| Contract | `GET /organisation/profile`, `GET/PUT /penganjur/organisation/profile`, `GET /agen/closing-kit`, `PUT /penganjur/closing-kit`, `POST /uploads`, `branding` settings group, new programme fields, persona rename |
+
+Checks: `npm run build` passes with zero TypeScript errors; `npm run lint` has no errors (warnings of the existing kinds only); `grep -ri "angkasa\|keahlian\|membership" src` is empty. Headless Chromium against the production build: Home, profile, programme and ejen application at 375 and 1440 px, plus the Penganjur profile, kit and programme editors, the Admin Jenama tab, and the ejen kit and promo pages. No console or page errors, no horizontal overflow, the theme round trip applies on save, and a low-contrast colour blocks saving.
+
+Still open from this work:
+- **Registered entity**: the Chad 2025 letter is addressed to "CC GLOBAL EMPIRE" (Sepang). Payment recipient, receipts and anti-scam text need one registered name and number.
+- Registration no., collection licence no., e-mail, bank account and 1448H prices are placeholders (demo prices RM 320 / RM 2,240 / RM 650).
+- Original logo files (SVG or transparent PNG); real photos; written consent for people, representatives, partners and letters (seeded private where relevant); shariah advisor review of the fatwa wording.
+- Confirm 019-277 1779 is on WhatsApp.
+- PWA icons and favicon still use the built-in mark (build-time; regenerate once the logo files arrive).
+- `backend/` must implement the new endpoints and the `uploads` storage (DO Spaces).
+
 ## 2026-12-17: Public edition conversion (frontend)
 
 The repo was converted from the ANGKASA membership edition into the standalone Public product described in `docs/prompts/qurban-qaseh-public-frontend-convert.md`. Frontend only; `backend/` is untouched.
@@ -30,6 +57,6 @@ The repo was converted from the ANGKASA membership edition into the standalone P
 ## Open
 
 - `backend/`: the Laravel API still has to implement the updated contract (customer OTP, guest bookings with payer, status lookup by email or phone, customer lists, organisation agents). `docs/prompts/qurban-qaseh-public-backend-convert.md` is the brief for that work.
-- Organiser placeholders in `frontend/src/brand.ts` (name, registration and licence numbers, address, WhatsApp) await the client.
+- Organiser placeholders in `frontend/src/brand.ts` (registration and licence numbers, e-mail, bank account) await the client; name, address and phone now come from the CCG profile.
 - Payment gateway (ToyyibPay or Billplz) not chosen; the prototype uses a simulated gateway.
 - Policy pages are templates awaiting legal and shariah review.

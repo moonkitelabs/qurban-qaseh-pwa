@@ -18,13 +18,13 @@ export default function Dashboard() {
   return (
     <>
       <Seo title="Papan pemuka · Penganjur" noindex />
-      <PageHeader eyebrow="Penganjur · Aidiladha 1448H" title="Papan pemuka" subtitle="Kutipan, haiwan, agen dan tindakan yang perlu diambil musim ini." />
+      <PageHeader eyebrow="Penganjur · Aidiladha 1448H" title="Papan pemuka" subtitle="Kutipan, haiwan, ejen dan tindakan yang perlu diambil musim ini." />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile tone="forest" label="Jumlah kutipan" value={money(s.collectedSen)} hint={`${s.awaitingPayment} tempahan menunggu bayaran`} icon={<CircleDollarSign className="size-5" />} />
         <StatTile label="Bahagian & kambing dijual" value={`${num(s.sharesSold)} · ${num(s.goatsSold)}`} hint="Bahagian lembu · kambing" icon={<Beef className="size-5" />} />
         <StatTile label="Pelanggan unik" value={num(s.uniqueCustomers)} hint="Pembayar musim ini, mengikut e-mel" icon={<Users className="size-5" />} />
-        <StatTile label="Melalui agen" value={money(s.agentShareSen)} hint={`${pct(s.agentSharePct)} daripada kutipan`} icon={<Store className="size-5" />} />
-        <StatTile label="Komisen terkumpul" value={money(s.commissionAccruedSen)} hint="Semua agen, musim ini" icon={<HandCoins className="size-5" />} />
+        <StatTile label="Melalui ejen" value={money(s.agentShareSen)} hint={`${pct(s.agentSharePct)} daripada kutipan`} icon={<Store className="size-5" />} />
+        <StatTile label="Komisen terkumpul" value={money(s.commissionAccruedSen)} hint="Semua ejen, musim ini" icon={<HandCoins className="size-5" />} />
         <StatTile tone={s.commissionUnpaidSen ? 'gold' : 'default'} label="Komisen belum dibayar" value={money(s.commissionUnpaidSen)} hint={<Link className="font-bold hover:underline" to="/penganjur/bayaran">Urus bayaran →</Link>} icon={<HandCoins className="size-5" />} />
         <StatTile label="Haiwan sedia disembelih" value={num(s.animalsReady)} hint="Status penuh" icon={<Beef className="size-5" />} />
         <StatTile label="Kaedah bayaran" value={s.byMethod.map((m) => `${m.method === 'FPX' ? 'FPX' : 'QR'} ${m.count}`).join(' · ')} hint={s.byMethod.map((m) => money(m.amountSen)).join(' · ')} />
@@ -51,7 +51,7 @@ export default function Dashboard() {
           ))}</ul>
         </Card>
         <Card className="xl:col-span-2">
-          <CardHeader title="Kutipan mengikut sumber" subtitle="Carian terus berbanding setiap agen" />
+          <CardHeader title="Kutipan mengikut sumber" subtitle="Carian terus berbanding setiap ejen" />
           <div className="p-5"><HBars items={s.bySource.map((b) => ({ label: b.code ? `${b.code} · ${b.label}` : b.label, value: b.salesSen, highlight: !b.code }))} /></div>
         </Card>
         <Card>

@@ -16,14 +16,14 @@ export default function Commission() {
   const [edit, setEdit] = useState<Record<string, string>>({})
   useEffect(() => { if (q.data) { setRate(String(q.data.defaultRate)); setMin(String(q.data.minimumPayoutSen / 100)) } }, [q.data])
   const save = useApiMutation(() => api.commissions.updateCommissionSettings({ defaultRate: Number(rate), minimumPayoutSen: Math.round(Number(min) * 100) }), { success: 'Tetapan komisen disimpan. Terpakai untuk komisen akan datang sahaja.' })
-  const setAgentRate = useApiMutation((v: { code: string; rate: number | null }) => api.agents.setAgentRate(v.code, v.rate), { success: 'Kadar agen dikemas kini' })
+  const setAgentRate = useApiMutation((v: { code: string; rate: number | null }) => api.agents.setAgentRate(v.code, v.rate), { success: 'Kadar ejen dikemas kini' })
   if (q.isLoading) return <SkeletonPage />
   if (q.error || !q.data) return <ErrorState error={q.error} onRetry={() => q.refetch()} />
   const exSen = Math.round(Number(example || 0) * 100)
   return (
     <>
       <Seo title="Komisen · Platform Admin" noindex />
-      <PageHeader title="Komisen" subtitle="Komisen = amaun tempahan dibayar × kadar agen. Dicipta hanya apabila tempahan dibayar; ditarik balik jika dipulangkan." />
+      <PageHeader title="Komisen" subtitle="Komisen = amaun tempahan dibayar × kadar ejen. Dicipta hanya apabila tempahan dibayar; ditarik balik jika dipulangkan." />
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card>
           <CardHeader title="Tetapan lalai" />
@@ -48,7 +48,7 @@ export default function Commission() {
         </Card>
       </div>
       <Card className="mt-5">
-        <CardHeader title="Kadar khas mengikut agen" subtitle="Kosongkan untuk guna kadar lalai" />
+        <CardHeader title="Kadar khas mengikut ejen" subtitle="Kosongkan untuk guna kadar lalai" />
         <ul className="divide-y divide-line">
           {agents.data?.map((a) => (
             <li key={a.code} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">

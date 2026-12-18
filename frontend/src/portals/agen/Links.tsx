@@ -10,7 +10,7 @@ export default function LinksPage() {
   const prof = useApi(['agent-profile'], api.agents.getAgentProfile)
   return (
     <>
-      <Seo title="Pautan & QR · Agen" noindex />
+      <Seo title="Pautan & QR · Ejen" noindex />
       <PageHeader title="Pautan & kod QR" subtitle={<>Satu pautan untuk semua program, dan satu untuk setiap program. Kod anda: <span className="font-mono font-bold text-ink">{prof.data?.code}</span>. Pelanggan juga boleh menaip kod ini semasa menempah.</>} />
       {q.isLoading ? <SkeletonRows /> : q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
         <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">

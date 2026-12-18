@@ -17,7 +17,7 @@ export interface CommissionTotals {
   count: number
 }
 
-/** One summary used by every portal, so Admin, Penganjur and Agen totals agree. */
+/** One summary used by every portal, so Admin, Penganjur and Ejen totals agree. */
 export function summariseCommissions(list: Commission[], agentCode?: string): CommissionTotals {
   const rows = agentCode ? list.filter((c) => c.agentCode === agentCode) : list
   const t: CommissionTotals = { earnedSen: 0, paidSen: 0, outstandingSen: 0, reversedSen: 0, accruedSen: 0, scheduledSen: 0, count: 0 }

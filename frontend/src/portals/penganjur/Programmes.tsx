@@ -6,6 +6,7 @@ import { useApi, useApiMutation } from '@/app/query'
 import { Seo } from '@/components/Seo'
 import { StatusChip } from '@/components/StatusChip'
 import { BackLink } from '@/components/domain'
+import { CardListEditor, GalleryEditor, ImageField } from '@/components/editors'
 import { Alert, Button, ButtonLink, Card, CardHeader, Checkbox, EmptyState, ErrorState, PageHeader, Placeholder, ProgressBar, SelectField, SkeletonPage, SkeletonRows, TextArea, TextField } from '@/components/ui'
 import { fmtRange, money, packageLabel } from '@/lib/format'
 
@@ -44,7 +45,7 @@ export function ProgrammesPage() {
   )
 }
 
-const EMPTY: ProgrammeInput = { title: '', slug: '', country: '', region: '', description: '', coverLabel: '', implementerId: '', slaughterStart: '', slaughterEnd: '', opensAt: '', closesAt: '', cattleQuota: 0, goatQuota: 0, tagPrefix: '', localCostPerCow: null, localCurrency: null, packages: [{ type: 'bahagian_lembu', priceSen: 0, quota: 0 }, { type: 'seekor_lembu', priceSen: 0, quota: 0 }, { type: 'kambing', priceSen: 0, quota: 0 }], seoTitle: '', seoDescription: '', publish: false }
+const EMPTY: ProgrammeInput = { title: '', slug: '', country: '', region: '', description: '', coverLabel: '', implementerId: '', slaughterStart: '', slaughterEnd: '', opensAt: '', closesAt: '', cattleQuota: 0, goatQuota: 0, tagPrefix: '', localCostPerCow: null, localCurrency: null, packages: [{ type: 'bahagian_lembu', priceSen: 0, quota: 0 }, { type: 'seekor_lembu', priceSen: 0, quota: 0 }, { type: 'kambing', priceSen: 0, quota: 0 }], seoTitle: '', seoDescription: '', coverUrl: null, highlights: [], gallery: [], partnerNote: '', publish: false }
 const slugify = (s: string) => s.toLowerCase().replace(/qurban\s+/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const dateOnly = (v: string) => v ? v.slice(0, 10) : ''
 
@@ -91,7 +92,7 @@ export function ProgrammeForm() {
         <div className="space-y-5">
           <Card><CardHeader title="Butiran" />
             <div className="grid gap-4 p-5 md:grid-cols-2">
-              <TextField label="Tajuk" value={f.title} error={err.title} onChange={(e) => { set('title', e.target.value); if (!id) set('slug', slugify(e.target.value)) }} placeholder="Qurban Somalia 2027" />
+              <TextField label="Tajuk" value={f.title} error={err.title} onChange={(e) => { set('title', e.target.value); if (!id) set('slug', slugify(e.target.value)) }} placeholder="Qurban Chad 2027" />
               <TextField label="Slug URL" value={f.slug} error={err.slug} onChange={(e) => set('slug', e.target.value)} hint={`/p/${f.slug || 'slug'}`} className="font-mono" />
               <TextField label="Negara" value={f.country} error={err.country} onChange={(e) => set('country', e.target.value)} />
               <TextField label="Wilayah / kawasan" value={f.region} onChange={(e) => set('region', e.target.value)} />
@@ -99,7 +100,15 @@ export function ProgrammeForm() {
               <SelectField label="Pelaksana" value={f.implementerId} error={err.implementerId} onChange={(e) => set('implementerId', e.target.value)}>
                 <option value="">Pilih pelaksana</option>{imps.data?.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.country})</option>)}
               </SelectField>
-              <TextField label="Label gambar muka depan" value={f.coverLabel} onChange={(e) => set('coverLabel', e.target.value)} hint="Pemegang tempat foto" />
+              <TextField label="Label gambar muka depan" value={f.coverLabel} onChange={(e) => set('coverLabel', e.target.value)} hint="Dipaparkan sehingga foto muka depan dimuat naik" />
+              <TextField className="md:col-span-2" label="Nota rakan" value={f.partnerNote} onChange={(e) => set('partnerNote', e.target.value)} hint="cth. Dengan kerjasama National Council for Islamic Affairs of Chad" />
+            </div>
+          </Card>
+          <Card><CardHeader title="Foto & sebab memilih negara ini" subtitle="Gunakan foto sebenar pelaksanaan sahaja. Slot tanpa foto dipaparkan sebagai pemegang tempat berlabel." />
+            <div className="space-y-6 p-5">
+              <ImageField label="Foto muka depan" value={f.coverUrl} onChange={(v) => set('coverUrl', v)} purpose="programme" aspect="aspect-[16/8]" hint="Kad program dan bahagian atas halaman program" />
+              <div><p className="field-label">Mengapa {f.country || 'negara ini'}</p><CardListEditor items={f.highlights} onChange={(v) => set('highlights', v)} addLabel="Tambah sebab" max={8} /></div>
+              <div><p className="field-label">Galeri program</p><GalleryEditor items={f.gallery} onChange={(v) => set('gallery', v)} purpose="programme" /></div>
             </div>
           </Card>
           <Card><CardHeader title="Tarikh" />
@@ -134,7 +143,7 @@ export function ProgrammeForm() {
         <div className="space-y-4 xl:sticky xl:top-6 xl:self-start">
           <Card className="p-5">
             <p className="eyebrow">Pratonton kad</p>
-            <Placeholder label={f.coverLabel || 'Foto program'} className="mt-3 aspect-[16/10] w-full" />
+            {f.coverUrl ? <img src={f.coverUrl} alt="" className="mt-3 aspect-[16/10] w-full rounded-xl object-cover" /> : <Placeholder label={f.coverLabel || 'Foto program'} className="mt-3 aspect-[16/10] w-full" />}
             <p className="mt-3 font-extrabold">{f.title || 'Tajuk program'}</p>
             <p className="text-sm text-text-2">{f.region || f.country || 'Kawasan'}</p>
             <p className="mt-2 text-lg font-extrabold text-forest">{(() => { const p = f.packages.filter((k) => k.priceSen > 0).map((k) => k.type === 'seekor_lembu' ? k.priceSen / 7 : k.priceSen); return p.length ? `Dari ${money(Math.min(...f.packages.filter((k) => k.priceSen > 0).map((k) => k.priceSen)))}` : 'Harga belum ditetapkan' })()}</p>

@@ -27,7 +27,7 @@ export async function getAdminSummary(): Promise<AdminSummary> {
     uniqueCustomers: customers.unique, returningCustomers: customers.returning,
     agentSharePct: collected ? (fromAgents / collected) * 100 : 0, pendingApplications: d.agents.filter((a) => a.status === 'menunggu').length,
     commissionOutstandingSen: summariseCommissions(d.commissions).outstandingSen,
-    byMonth: months, bySource: [{ label: 'Carian / terus', salesSen: collected - fromAgents }, { label: 'Rujukan agen', salesSen: fromAgents }],
+    byMonth: months, bySource: [{ label: 'Carian / terus', salesSen: collected - fromAgents }, { label: 'Rujukan ejen', salesSen: fromAgents }],
     recent: d.audit.slice(0, 8),
     health: [
       { name: 'Gerbang bayaran', status: 'Beroperasi', detail: `${d.settings.payment.gatewayMode === 'sandbox' ? 'Mod sandbox' : 'Mod live'} · FPX & DuitNow QR` },

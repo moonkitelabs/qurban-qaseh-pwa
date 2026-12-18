@@ -18,11 +18,11 @@ export default function ProfilePage() {
   const a = q.data
   return (
     <>
-      <Seo title="Profil · Agen" noindex />
-      <PageHeader title="Profil agen" />
+      <Seo title="Profil · Ejen" noindex />
+      <PageHeader title="Profil ejen" />
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card><CardHeader title="Organisasi" action={<StatusChip status={a.status} />} />
-          <div className="px-5 pb-3"><DefinitionList items={[['Nama', a.orgName], ['Kod agen', <span className="font-mono font-bold">{a.code}</span>], ['Jenis organisasi', orgTypeLabel[a.orgType]], ['No. pendaftaran', <span className="font-mono">{a.registrationNo}</span>], ['Negeri', a.state], ['Kadar komisen', a.specialRate ? `${a.specialRate}% (khas)` : 'Kadar lalai'], ['Diluluskan', a.approvedAt ? fmtDate(a.approvedAt) : '-']]} /></div>
+          <div className="px-5 pb-3"><DefinitionList items={[['Nama', a.orgName], ['Kod ejen', <span className="font-mono font-bold">{a.code}</span>], ['Jenis organisasi', orgTypeLabel[a.orgType]], ['No. pendaftaran', <span className="font-mono">{a.registrationNo}</span>], ['Negeri', a.state], ['Kadar komisen', a.specialRate ? `${a.specialRate}% (khas)` : 'Kadar lalai'], ['Diluluskan', a.approvedAt ? fmtDate(a.approvedAt) : '-']]} /></div>
           <p className="border-t border-line px-5 py-3 text-xs text-text-3">Butiran organisasi hanya boleh diubah oleh Platform Admin.</p>
         </Card>
         <Card><CardHeader title="Orang hubungan" />

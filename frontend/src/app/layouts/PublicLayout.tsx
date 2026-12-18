@@ -4,7 +4,7 @@ import { Menu, X, Mail, Phone, Ticket } from 'lucide-react'
 import { usePublicSettings } from '@/app/query'
 import { useCustomer } from '@/app/hooks'
 import { ReferralCapture } from '@/app/ReferralCapture'
-import { Logo, ReferralBanner, WhatsAppButton } from '@/components/domain'
+import { Logo, OrgLogo, ReferralBanner, WhatsAppButton } from '@/components/domain'
 import { ButtonLink, cx } from '@/components/ui'
 import { brand } from '@/brand'
 
@@ -12,7 +12,8 @@ const NAV = [
   { to: '/program', label: 'Program' },
   { to: '/#cara', label: 'Cara ia berfungsi' },
   { to: '/#bukti', label: 'Bukti' },
-  { to: '/#agen', label: 'Jadi agen' },
+  { to: '/#agen', label: `Jadi ${brand.agentLabel.toLowerCase()}` },
+  { to: '/tentang-kami', label: 'Tentang kami' },
   { to: '/soalan-lazim', label: 'Soalan lazim' },
 ]
 
@@ -62,18 +63,22 @@ function Footer() {
         <div>
           <Logo light />
           <p className="mt-3 max-w-sm text-sm text-white/80">{brand.tagline}.</p>
-          <div className="mt-5 rounded-xl border border-white/15 p-4 text-sm">
+          <div className="mt-5 flex gap-4 rounded-xl border border-white/15 p-4 text-sm">
+            {s.data && <OrgLogo className="size-14" />}
+            <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-wider text-white/70">Penganjur</p>
             <p className="mt-1 font-bold">{o?.name ?? brand.organiser.name}</p>
             <p className="text-white/80">No. pendaftaran {o?.registrationNo ?? brand.organiser.registrationNo}</p>
             <p className="text-white/80">Lesen kutipan {o?.licenceNo ?? brand.organiser.licenceNo}</p>
             <p className="text-white/80">{o?.address ?? brand.organiser.address}</p>
+            <Link to="/tentang-kami" className="mt-1 inline-flex min-h-9 items-center font-bold text-gold-light hover:underline">Profil organisasi →</Link>
+            </div>
           </div>
         </div>
         <div>
           <p className="text-sm font-extrabold">Pautan</p>
           <ul className="mt-3 space-y-1 text-sm text-white/85">
-            {[['/program', 'Program qurban'], ['/semak-status', 'Semak status tempahan'], ['/tempahan-saya', 'Tempahan saya'], ['/agen/daftar', 'Mohon jadi agen'], ['/soalan-lazim', 'Soalan lazim'], ['/tentang-kami', 'Tentang kami']].map(([to, l]) => (
+            {[['/program', 'Program qurban'], ['/semak-status', 'Semak status tempahan'], ['/tempahan-saya', 'Tempahan saya'], ['/agen/daftar', `Mohon jadi ${brand.agentLabel.toLowerCase()}`], ['/soalan-lazim', 'Soalan lazim'], ['/tentang-kami', 'Tentang kami']].map(([to, l]) => (
               <li key={to}><Link to={to} className="inline-flex min-h-9 items-center hover:text-gold-light hover:underline">{l}</Link></li>
             ))}
           </ul>
@@ -86,7 +91,7 @@ function Footer() {
           </ul>
           <WhatsAppButton variant="light" className="mt-4" />
           <ul className="mt-5 space-y-1 text-sm text-white/85">
-            {[['/polisi/privasi', 'Notis privasi (PDPA)'], ['/polisi/terma', 'Terma penggunaan'], ['/polisi/bayaran-balik', 'Polisi bayaran balik'], ['/polisi/terma-agen', 'Terma agen']].map(([to, l]) => (
+            {[['/polisi/privasi', 'Notis privasi (PDPA)'], ['/polisi/terma', 'Terma penggunaan'], ['/polisi/bayaran-balik', 'Polisi bayaran balik'], ['/polisi/terma-agen', `Terma ${brand.agentLabel.toLowerCase()}`]].map(([to, l]) => (
               <li key={to}><Link to={to} className="inline-flex min-h-9 items-center hover:text-gold-light hover:underline">{l}</Link></li>
             ))}
           </ul>

@@ -12,16 +12,16 @@ interface Script { n: number; title: string; persona: PersonaId; start: string; 
 
 export const SCRIPTS: Script[] = [
   { n: 1, title: 'Pelanggan dari carian', persona: 'pelanggan-tetamu', start: '/', steps: [
-    'Sebagai tetamu, buka Laman utama → Qurban Kemboja → Tempah sekarang.',
+    'Sebagai tetamu, buka Laman utama → Qurban Chad 2027 → Tempah sekarang.',
     'Pilih 2 bahagian; isi dua nama, satu dengan "(arwah)".',
     'Isi maklumat pembayar (nama, telefon, e-mel dua kali), kemudian bayar dengan FPX (Maybank2u → Berjaya).',
     'Lihat halaman berjaya, kemudian buka pautan status.'] },
-  { n: 2, title: 'Pelanggan dirujuk agen', persona: 'pelanggan-tetamu', start: '/p/tanzania-2027?ref=MAF03', steps: [
-    'Buka /p/tanzania-2027?ref=MAF03 dan lihat banner rujukan.',
+  { n: 2, title: 'Pelanggan dirujuk ejen', persona: 'pelanggan-tetamu', start: '/p/chad-2027?ref=MAF03', steps: [
+    'Buka /p/chad-2027?ref=MAF03 dan lihat banner rujukan.',
     'Tempah seekor lembu (7 nama); kod MAF03 dikunci pada langkah pembayar.',
     'Bayar dengan DuitNow QR → Berjaya.',
-    'Tukar ke Agen MAF03: tempahan dan komisen pada kadar 6% dipaparkan, tanpa nama, e-mel atau telefon pelanggan.'] },
-  { n: 3, title: 'Pelaksana kepada pelanggan', persona: 'pelaksana-kh', start: '/pelaksana', steps: [
+    'Tukar ke Ejen MAF03: tempahan dan komisen pada kadar 6% dipaparkan, tanpa nama, e-mel atau telefon pelanggan.'] },
+  { n: 3, title: 'Pelaksana kepada pelanggan', persona: 'pelaksana-td', start: '/pelaksana', steps: [
     'Sebagai Pelaksana, buka haiwan daripada skrip 1 dan tandakan Slaughtered.',
     'Rakam video dan foto, tukar ke Offline, hantar laporan agihan, kemudian tukar ke Online.',
     'Sebagai Penganjur, tandakan laporan sebagai disemak.',
@@ -34,20 +34,20 @@ export const SCRIPTS: Script[] = [
     'Masukkan rujukan KK27-0158 (tempahan Siti) dan no. telefon 012-3456789.',
     'Masukkan OTP 123456 → halaman status dibuka.',
     'Cuba juga "Hantar semula pautan status ke e-mel saya" dengan e-mel tempahan.'] },
-  { n: 6, title: 'Pendaftaran agen', persona: 'pelanggan-tetamu', start: '/agen/daftar', steps: [
+  { n: 6, title: 'Pendaftaran ejen', persona: 'pelanggan-tetamu', start: '/agen/daftar', steps: [
     'Sebagai tetamu, mohon sebagai agen: Persatuan → "Persatuan Penduduk Taman Melati", kod PTM06 (atau tekan "Isi contoh").',
     'Tukar ke Platform Admin, semak jenis organisasi, no. pendaftaran dan dokumen, kemudian luluskan pada 5%.',
-    'Buka /p/kemboja-2027?ref=PTM06 dan banner menunjukkan agen baharu.'] },
+    'Buka /p/chad-2027?ref=PTM06 dan banner menunjukkan ejen baharu.'] },
   { n: 7, title: 'Penggantungan', persona: 'admin', start: '/admin/agen', steps: [
     'Sebagai Platform Admin, gantung PPM04.',
-    'Buka pautan PPM04 (/p/kemboja-2027?ref=PPM04): notis dipaparkan dan tempahan direkodkan sebagai carian terus.'] },
+    'Buka pautan PPM04 (/p/chad-2027?ref=PPM04): notis dipaparkan dan tempahan direkodkan sebagai carian terus.'] },
   { n: 8, title: 'Operasi penganjur', persona: 'penganjur', start: '/penganjur/program', steps: [
-    'Sebagai Penganjur, sunting dan terbitkan "Qurban Somalia 2027"; ia dipaparkan di laman utama.',
+    'Sebagai Penganjur, sunting dan terbitkan "Qurban Chad 2027 · Wilayah Ouaddaï"; ia dipaparkan di laman utama.',
     'Kemas kini status haiwan daripada senarai pilihan.',
     'Cetak senarai lafaz.',
     'Buka Pelanggan: cari, tapis dan eksport CSV.',
     'Rekod bayaran komisen bulan ini untuk KGS01.'] },
-  { n: 9, title: 'Bayaran gagal', persona: 'pelanggan-tetamu', start: '/p/bangladesh-2027', steps: [
+  { n: 9, title: 'Bayaran gagal', persona: 'pelanggan-tetamu', start: '/p/chad-2027', steps: [
     'Tempah dan bayar dengan DuitNow QR → Gagal → halaman gagal.',
     'Cuba semula dengan FPX → Berjaya.'] },
 ]
@@ -55,7 +55,7 @@ export const SCRIPTS: Script[] = [
 const SAMPLES: [string, string][] = [
   ['siti.aminah@gmail.com', 'Pelanggan berulang (Siti Aminah binti Omar), tempahan sejak 1447H'],
   ['KK27-0158 · 012-3456789', 'Rujukan dan telefon Siti, untuk Semak status'],
-  ['KGS01 · YIK02 · PPM04', 'Agen aktif, kadar lalai 5%'],
+  ['KGS01 · YIK02 · PPM04', 'Ejen aktif, kadar lalai 5%'],
   ['MAF03', 'Qariah Masjid, kadar khas 6%'],
   ['NGO05', 'Digantung: pautan direkodkan sebagai carian terus'],
   ['PTM06', 'Tiada sehingga dimohon dan diluluskan (skrip 6)'],
@@ -102,7 +102,7 @@ export default function DemoGuide() {
             <li>Aplikasi Pelaksana mempunyai suis <strong>Online / Offline</strong>.</li>
             <li>Tempahan tidak memerlukan akaun. Pelanggan dikenal pasti dengan e-mel (huruf kecil).</li>
             <li>Semua angka, negara dan nama ialah data sampel. Butiran penganjur ditanda [KURUNGAN] sebagai pemegang tempat.</li>
-            <li>Agen hanya melihat rujukan dan amaun, tanpa nama, e-mel, telefon atau nama peserta.</li>
+            <li>Ejen hanya melihat rujukan dan amaun, tanpa nama, e-mel, telefon atau nama peserta.</li>
           </ul>
         </Card>
       </div>

@@ -14,6 +14,8 @@ import * as settings from './settings'
 import * as penganjur from './penganjur'
 import * as exportsApi from './exports'
 import * as demo from './demo'
+import * as content from './content'
+import * as uploads from './uploads'
 
 const pickFns = <T extends object>(m: T) =>
   Object.fromEntries(Object.entries(m).filter(([, v]) => typeof v === 'function')) as { [K in keyof T as T[K] extends (...a: never[]) => Promise<unknown> ? K : never]: T[K] }
@@ -36,4 +38,6 @@ export const mockApi = {
   penganjur: pickFns(penganjur),
   exports: pickFns(exportsApi),
   demo: pickFns(demo),
+  content: pickFns(content),
+  uploads: pickFns(uploads),
 }

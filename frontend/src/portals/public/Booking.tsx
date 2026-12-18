@@ -251,7 +251,7 @@ export default function Booking() {
                 <TextField label="Taip semula e-mel" type="email" value={payer.email2} onChange={(e) => setPayer({ ...payer, email2: e.target.value })} onPaste={(e) => e.preventDefault()} error={(showErrors || payer.email2.length >= payer.email.length) && payer.email2 ? payerErrors.email2 : showErrors && !payer.email2 ? 'Taip semula e-mel anda' : undefined} autoComplete="off" required />
               </div>
 
-              <h3 className="mt-6 text-sm font-bold text-text-3">Kod rujukan agen</h3>
+              <h3 className="mt-6 text-sm font-bold text-text-3">Kod rujukan ejen</h3>
               {referral ? (
                 <div className="mt-2 flex flex-wrap items-center gap-2 rounded-2xl border border-gold/40 bg-warn-bg p-3 text-sm">
                   <Lock className="size-4 text-warn" aria-hidden /><span className="font-mono font-bold">{referral.code}</span><span>· {referral.orgName}</span><VerifiedAgentChip />
@@ -260,7 +260,7 @@ export default function Booking() {
               ) : (
                 <div className="mt-2">
                   <div className="flex gap-2">
-                    <input className="field font-mono uppercase" placeholder="Pilihan, cth. KGS01" value={codeInput} onChange={(e) => { setCodeInput(e.target.value.toUpperCase()); setTyped(null) }} aria-label="Kod rujukan agen" maxLength={8} />
+                    <input className="field font-mono uppercase" placeholder="Pilihan, cth. KGS01" value={codeInput} onChange={(e) => { setCodeInput(e.target.value.toUpperCase()); setTyped(null) }} aria-label="Kod rujukan ejen" maxLength={8} />
                     <Button variant="outline" loading={checking} onClick={checkCode}>Semak</Button>
                   </div>
                   {typed && (typed.valid ? <p className="mt-1.5 text-xs font-semibold text-ok">Kod sah: {typed.orgName}</p> : <p className="mt-1.5 text-xs font-semibold text-bad">Kod rujukan tidak sah atau tidak aktif. Tempahan akan direkodkan sebagai carian terus.</p>)}

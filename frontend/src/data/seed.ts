@@ -4,8 +4,10 @@
  * so the demo always looks current and "Reset data demo" is repeatable.
  */
 import { brand, antiScamText } from '@/brand'
+import { THEME_PRESETS } from '@/lib/color'
+import { CHAD_HIGHLIGHTS, defaultClosingKit, defaultProfile } from './content'
 import type {
-  Agent, Animal, AuditLog, Booking, BookingStatus, Commission, CommissionPayout, Customer, DistributionReport,
+  Agent, Animal, AuditLog, Booking, BookingStatus, ClosingKit, Commission, CommissionPayout, Customer, DistributionReport, OrganisationProfile,
   Implementer, MediaItem, OrgType, PackageType, Payment, PaymentMethod, Programme, ReferralLink,
   Settings, StatusEvent, User,
 } from '@/api/types'
@@ -14,7 +16,7 @@ import { computeCommissionSen } from '@/lib/commission'
 import { bookingRef, payoutId, randomToken } from '@/lib/ids'
 import { chance, int, mulberry32, pick, weighted, type Rand } from '@/lib/rng'
 
-export const SEED_VERSION = 4
+export const SEED_VERSION = 5
 
 export interface DB {
   version: number
@@ -35,6 +37,10 @@ export interface DB {
   users: User[]
   audit: AuditLog[]
   settings: Settings
+  /** The organisation behind the platform (public profile page, home proof section). */
+  profile: OrganisationProfile
+  /** Ejen sales kit. */
+  closingKit: ClosingKit
   seq: { booking: number; payout: number; id: number }
   /** Pending OTP challenges (mock only; real API hashes them server-side). */
   otps: { purpose: 'customer_login' | 'status_lookup'; subject: string; expiresAt: string; ref?: string }[]
@@ -79,6 +85,7 @@ export function defaultSettings(): Settings {
       name: brand.organiser.name, registrationNo: brand.organiser.registrationNo, licenceNo: brand.organiser.licenceNo,
       address: brand.organiser.address, email: brand.organiser.email, phone: brand.organiser.phone, bankAccountMasked: brand.organiser.bankAccount,
     },
+    branding: { preset: 'ccg', colors: { ...THEME_PRESETS[0].colors }, platformLogoUrl: null, platformLogoLightUrl: null, orgLogoUrl: '/org/ccg-logo.jpg' },
   }
 }
 
@@ -92,10 +99,7 @@ export function createSeed(now = new Date()): DB {
 
   // --- Implementers ---
   const implementers: Implementer[] = [
-    { id: 'imp-kh', name: 'Cham Relief Partners', country: 'Kemboja', contactName: 'Ahmad Sokry', contactEmail: 'kemboja@pelaksana.korbankasih.com', contactPhone: '+855 12 345 678', loginEmail: 'kemboja@pelaksana.korbankasih.com', programmeIds: ['prg-kh27', 'prg-kh26'], lastActiveAt: iso(addHours(now, -5)) },
-    { id: 'imp-bd', name: 'Sylhet Field Partners', country: 'Bangladesh', contactName: 'Md. Rafiqul Islam', contactEmail: 'bangladesh@pelaksana.korbankasih.com', contactPhone: '+880 1711 234 567', loginEmail: 'bangladesh@pelaksana.korbankasih.com', programmeIds: ['prg-bd27'], lastActiveAt: iso(addDays(now, -2)) },
-    { id: 'imp-tz', name: 'Tanga Qurban Services', country: 'Tanzania', contactName: 'Juma Mussa Salim', contactEmail: 'tanzania@pelaksana.korbankasih.com', contactPhone: '+255 754 123 456', loginEmail: 'tanzania@pelaksana.korbankasih.com', programmeIds: ['prg-tz27'], lastActiveAt: iso(addDays(now, -6)) },
-    { id: 'imp-so', name: 'Banadir Field Services', country: 'Somalia', contactName: 'Abdirahman Ali Nur', contactEmail: 'somalia@pelaksana.korbankasih.com', contactPhone: '+252 61 555 0123', loginEmail: 'somalia@pelaksana.korbankasih.com', programmeIds: ['prg-so27'], lastActiveAt: iso(addDays(now, -20)) },
+    { id: 'imp-td', name: "Rakan Pelaksana N'Djamena", country: 'Chad', contactName: 'Abakar Mahamat Saleh', contactEmail: 'chad@pelaksana.korbankasih.com', contactPhone: '+235 66 12 34 56', loginEmail: 'chad@pelaksana.korbankasih.com', programmeIds: ['prg-td27', 'prg-td27b', 'prg-td26'], lastActiveAt: iso(addHours(now, -5)) },
   ]
 
   // --- Programmes ---
@@ -115,6 +119,13 @@ export function createSeed(now = new Date()): DB {
     seoTitle: `${p.title} · Qurban luar negara | ${brand.name}`,
     seoDescription: `Sertai ${p.title} bersama ${brand.name}. Terbuka kepada semua. Bayar penuh dengan FPX atau DuitNow QR dan terima video sembelihan, laporan agihan serta sijil digital.`,
     createdAt: opens,
+    coverUrl: null,
+    highlights: CHAD_HIGHLIGHTS,
+    gallery: [
+      { id: `${p.id}-g1`, url: null, caption: 'Pasar ternakan tempatan' },
+      { id: `${p.id}-g2`, url: null, caption: 'Agihan daging kepada komuniti' },
+    ],
+    partnerNote: 'Dengan kerjasama National Council for Islamic Affairs of Chad',
     ...p,
     packages: [
       { type: 'bahagian_lembu', priceSen: prices[0] * 100, quota: quotas[0], sold: 0, held: 0 },
@@ -122,18 +133,15 @@ export function createSeed(now = new Date()): DB {
       { type: 'kambing', priceSen: prices[2] * 100, quota: quotas[2], sold: 0, held: 0 },
     ],
   })
+  // 1448H: Chad only (client decision, Dec 2026). Prices are demo values until the organiser sets them.
   const programmes: Programme[] = [
-    mk({ id: 'prg-kh27', slug: 'kemboja-2027', title: 'Qurban Kemboja 2027', country: 'Kemboja', region: 'Wilayah Kampong Cham & Tbong Khmum', implementerId: 'imp-kh', tagPrefix: 'K-', localCostPerCow: 1450, localCurrency: 'USD',
-      description: 'Daging qurban diagihkan kepada keluarga Muslim Cham di kampung-kampung luar bandar Kampong Cham dan Tbong Khmum. Ramai keluarga di sini hanya merasa daging setahun sekali, pada musim qurban. Setiap haiwan disembelih oleh rakan pelaksana tempatan dan dirakam dengan nama peserta dibacakan.' }, [380, 2660, 720], [350, 10, 60]),
-    mk({ id: 'prg-bd27', slug: 'bangladesh-2027', title: 'Qurban Bangladesh 2027', country: 'Bangladesh', region: "Daerah Cox's Bazar & Sylhet", implementerId: 'imp-bd', tagPrefix: 'B-',
-      description: "Agihan kepada keluarga miskin dan komuniti pelarian di sekitar Cox's Bazar serta kampung-kampung di Sylhet. Rakan pelaksana kami membeli haiwan dari penternak tempatan, menyokong ekonomi setempat, dan mengagihkan daging dalam pek keluarga." }, [350, 2450, 650], [420, 8, 50]),
-    mk({ id: 'prg-tz27', slug: 'tanzania-2027', title: 'Qurban Tanzania 2027', country: 'Tanzania', region: 'Wilayah Tanga & Pulau Pemba', implementerId: 'imp-tz', tagPrefix: 'T-',
-      description: 'Qurban untuk komuniti nelayan dan petani di pesisir Tanga dan Pulau Pemba. Haiwan dibeli dari pasar ternakan tempatan dan diagihkan bersama madrasah serta masjid kampung kepada keluarga yang paling memerlukan.' }, [450, 3150, 850], [280, 6, 40]),
-    mk({ id: 'prg-so27', slug: 'somalia-2027', title: 'Qurban Somalia 2027', country: 'Somalia', region: 'Wilayah Banadir & Lower Shabelle', implementerId: 'imp-so', tagPrefix: 'S-', status: 'draf',
-      description: 'Agihan kepada keluarga yang terjejas akibat kemarau berpanjangan di kem-kem penempatan sementara sekitar Banadir dan Lower Shabelle. Program masih dalam penyediaan.' }, [420, 2940, 780], [210, 5, 40]),
-    mk({ id: 'prg-kh26', slug: 'kemboja-2026', title: 'Qurban Kemboja 2026', country: 'Kemboja', region: 'Wilayah Kampong Cham', implementerId: 'imp-kh', tagPrefix: 'KM-', status: 'selesai', season: '1447H',
-      slaughterStart: '2026-05-27', slaughterEnd: '2026-05-29', opensAt: '2026-01-10T00:00:00+08:00', closesAt: '2026-05-15T23:59:00+08:00', createdAt: '2026-01-05T00:00:00+08:00',
-      description: 'Program musim lepas. Daging qurban diagihkan kepada keluarga Muslim Cham di Kampong Cham.' }, [360, 2520, 700], [140, 4, 30]),
+    mk({ id: 'prg-td27', slug: 'chad-2027', title: 'Qurban Chad 2027', country: 'Chad', region: "N'Djamena, Chari-Baguirmi, Hadjer-Lamis & Mayo-Kebbi", implementerId: 'imp-td', tagPrefix: 'C-', localCostPerCow: 210000, localCurrency: 'XAF',
+      description: 'Daging qurban diagihkan kepada keluarga fakir, miskin, anak yatim dan pelajar tahfiz di lebih 100 lokasi kampung dan bandar dalam 4 wilayah di Chad, Afrika Tengah. Program dilaksanakan bersama majlis hal ehwal Islam Chad dan rangkaian tempatan yang dipercayai. Setiap haiwan bertag dan disembelih dengan nama peserta dibacakan.' }, [320, 2240, 650], [1050, 25, 150]),
+    mk({ id: 'prg-td27b', slug: 'chad-2027-ouaddai', title: 'Qurban Chad 2027 · Wilayah Ouaddaï', country: 'Chad', region: 'Abéché & kawasan sekitar, Ouaddaï', implementerId: 'imp-td', tagPrefix: 'CO-', status: 'draf',
+      description: 'Fasa kedua program Chad untuk komuniti di wilayah timur Ouaddaï, termasuk keluarga pelarian di sekitar Abéché. Program masih dalam penyediaan.' }, [340, 2380, 680], [210, 5, 40]),
+    mk({ id: 'prg-td26', slug: 'chad-2026', title: 'Qurban Chad 2026', country: 'Chad', region: "N'Djamena & Chari-Baguirmi", implementerId: 'imp-td', tagPrefix: 'CM-', status: 'selesai', season: '1447H',
+      slaughterStart: '2026-05-27', slaughterEnd: '2026-05-30', opensAt: '2026-01-10T00:00:00+08:00', closesAt: '2026-05-15T23:59:00+08:00', createdAt: '2026-01-05T00:00:00+08:00',
+      description: 'Program musim lepas. Daging qurban diagihkan kepada keluarga Muslim di sekitar N\'Djamena dan Chari-Baguirmi.' }, [300, 2100, 620], [140, 4, 30]),
   ]
   const prgById = Object.fromEntries(programmes.map((p) => [p.id, p]))
 
@@ -216,7 +224,8 @@ export function createSeed(now = new Date()): DB {
   for (let i = 0; i < 199; i++) {
     const age = r() * 62
     const createdAt = addHours(now, -age * 24 - 0.5)
-    const programmeId = weighted(r, [['prg-kh27', 40], ['prg-bd27', 35], ['prg-tz27', 25]] as [string, number][])
+    r() // keeps the PRNG sequence of the multi-country seed, so sample refs (KK27-0158) stay the same
+    const programmeId = 'prg-td27'
     const customerId = i < 170 ? others[i].id : pick(r, others.slice(0, 170)).id
     let agentCode: string | null = null
     if (chance(r, 0.45)) {
@@ -231,22 +240,22 @@ export function createSeed(now = new Date()): DB {
     const method: PaymentMethod = chance(r, 0.6) ? 'FPX' : 'DuitNow QR'
     drafts.push(makeDraft({ createdAt, programmeId, customerId, pkg, qty, status, agentCode, method }))
   }
-  // Siti Aminah's current-season booking (Bangladesh, 1 share, direct)
-  drafts.push(makeDraft({ createdAt: addDays(now, -24), programmeId: 'prg-bd27', customerId: SITI_ID, pkg: 'bahagian_lembu', qty: 1, status: 'dibayar', agentCode: null, method: 'FPX', names: ['Omar bin Abdullah (arwah)'] }))
+  // Siti Aminah's current-season booking (Chad, 1 share, direct)
+  drafts.push(makeDraft({ createdAt: addDays(now, -24), programmeId: 'prg-td27', customerId: SITI_ID, pkg: 'bahagian_lembu', qty: 1, status: 'dibayar', agentCode: null, method: 'FPX', names: ['Omar bin Abdullah (arwah)'] }))
 
   drafts.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
   // one refunded booking (referred, paid) — its commission is reversed
   const refundIdx = drafts.findIndex((d, i) => i > drafts.length * 0.6 && d.status === 'dibayar' && d.agentCode === 'MAF03' && d.packageType === 'bahagian_lembu')
   if (refundIdx >= 0) drafts[refundIdx].status = 'dipulangkan'
 
-  // --- Past season (1447H) bookings in Kemboja 2026 ---
+  // --- Past season (1447H) bookings in Chad 2026 ---
   const pastDrafts: Draft[] = []
   const pastBase = new Date('2026-03-01T09:00:00+08:00')
-  pastDrafts.push(makeDraft({ createdAt: new Date('2026-04-18T21:20:00+08:00'), programmeId: 'prg-kh26', customerId: SITI_ID, pkg: 'bahagian_lembu', qty: 2, status: 'dibayar', agentCode: null, method: 'FPX', names: ['Siti Aminah binti Omar', 'Omar bin Abdullah (arwah)'] }))
+  pastDrafts.push(makeDraft({ createdAt: new Date('2026-04-18T21:20:00+08:00'), programmeId: 'prg-td26', customerId: SITI_ID, pkg: 'bahagian_lembu', qty: 2, status: 'dibayar', agentCode: null, method: 'FPX', names: ['Siti Aminah binti Omar', 'Omar bin Abdullah (arwah)'] }))
   // Past-season customers: 8 of them come back this season (returning), plus 2 who only booked last season.
   for (let i = 0; i < 12; i++) {
     const customerId = i < 10 ? others[i * 7].id : others[170 + i - 10].id
-    pastDrafts.push(makeDraft({ createdAt: addDays(pastBase, int(r, 0, 70)), programmeId: 'prg-kh26', customerId, pkg: i < 2 ? 'seekor_lembu' : 'bahagian_lembu', qty: i < 2 ? 1 : int(r, 1, 3), status: 'dibayar', agentCode: null, method: chance(r, 0.6) ? 'FPX' : 'DuitNow QR' }))
+    pastDrafts.push(makeDraft({ createdAt: addDays(pastBase, int(r, 0, 70)), programmeId: 'prg-td26', customerId, pkg: i < 2 ? 'seekor_lembu' : 'bahagian_lembu', qty: i < 2 ? 1 : int(r, 1, 3), status: 'dibayar', agentCode: null, method: chance(r, 0.6) ? 'FPX' : 'DuitNow QR' }))
   }
   pastDrafts.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
 
@@ -302,36 +311,37 @@ export function createSeed(now = new Date()): DB {
     .filter((c): c is Customer => !!c)
 
   // --- Past season animals: slaughtered and distributed ---
+  const FIELD = implementers[0].contactName
   const media: MediaItem[] = []
-  for (const a of animals.filter((x) => x.programmeId === 'prg-kh26')) {
+  for (const a of animals.filter((x) => x.programmeId === 'prg-td26')) {
     a.status = 'diagihkan'
     a.sharesFilled = a.type === 'lembu' ? 7 : 1
     a.slaughterDay = pick(r, ['2026-05-27', '2026-05-28'])
-    const at = `${a.slaughterDay}T${String(int(r, 7, 11)).padStart(2, '0')}:${String(int(r, 10, 59))}:00+07:00`
-    media.push({ id: nid('med'), animalTag: a.tag, type: 'video', label: `Video sembelihan ${a.tag}`, uploadedBy: 'Ahmad Sokry', createdAt: at, state: 'dimuat_naik' })
-    media.push({ id: nid('med'), animalTag: a.tag, type: 'photo', label: `Foto ${a.tag} sebelum sembelihan`, uploadedBy: 'Ahmad Sokry', createdAt: at, state: 'dimuat_naik' })
-    media.push({ id: nid('med'), animalTag: a.tag, type: 'photo', label: `Foto ${a.tag} bersama tag`, uploadedBy: 'Ahmad Sokry', createdAt: at, state: 'dimuat_naik' })
-    events.push({ id: nid('ev'), subjectType: 'animal', subjectId: a.tag, status: 'disembelih', at, by: 'Ahmad Sokry' })
-    events.push({ id: nid('ev'), subjectType: 'animal', subjectId: a.tag, status: 'diagihkan', at: iso(addHours(new Date(at), 6)), by: 'Ahmad Sokry' })
+    const at = `${a.slaughterDay}T${String(int(r, 7, 11)).padStart(2, '0')}:${String(int(r, 10, 59))}:00+01:00`
+    media.push({ id: nid('med'), animalTag: a.tag, type: 'video', label: `Video sembelihan ${a.tag}`, uploadedBy: FIELD, createdAt: at, state: 'dimuat_naik' })
+    media.push({ id: nid('med'), animalTag: a.tag, type: 'photo', label: `Foto ${a.tag} sebelum sembelihan`, uploadedBy: FIELD, createdAt: at, state: 'dimuat_naik' })
+    media.push({ id: nid('med'), animalTag: a.tag, type: 'photo', label: `Foto ${a.tag} bersama tag`, uploadedBy: FIELD, createdAt: at, state: 'dimuat_naik' })
+    events.push({ id: nid('ev'), subjectType: 'animal', subjectId: a.tag, status: 'disembelih', at, by: FIELD })
+    events.push({ id: nid('ev'), subjectType: 'animal', subjectId: a.tag, status: 'diagihkan', at: iso(addHours(new Date(at), 6)), by: FIELD })
   }
 
   // Current season: animals still filling or full. Shares on "full" cows are waiting for Aidiladha.
-  for (const a of animals.filter((x) => x.programmeId !== 'prg-kh26')) {
+  for (const a of animals.filter((x) => x.programmeId !== 'prg-td26')) {
     if (a.type === 'lembu' && a.sharesFilled >= 7) a.status = 'penuh'
   }
 
   // --- Distribution reports ---
-  const kh26Tags = animals.filter((a) => a.programmeId === 'prg-kh26').map((a) => a.tag)
+  const td26Tags = animals.filter((a) => a.programmeId === 'prg-td26').map((a) => a.tag)
   const reports: DistributionReport[] = [
-    { id: 'rpt-1', clientUuid: 'seed-rpt-1', programmeId: 'prg-kh26', location: 'Kampung Chrouy Changvar, Kampong Cham', date: '2026-05-27', estFamilies: 420, meatPacks: 860, animalTags: kh26Tags.slice(0, Math.ceil(kh26Tags.length / 2)), photos: ['Agihan di dewan kampung', 'Barisan penerima dari jauh', 'Pek daging sedia diagih', 'Imam kampung bersama pelaksana'], submittedBy: 'imp-kh', submittedAt: '2026-05-28T18:00:00+07:00', queuedOffline: false, reviewed: true, reviewedAt: '2026-05-30T10:00:00+08:00' },
-    { id: 'rpt-2', clientUuid: 'seed-rpt-2', programmeId: 'prg-kh26', location: 'Kampung Trea, Tbong Khmum', date: '2026-05-28', estFamilies: 380, meatPacks: 740, animalTags: kh26Tags.slice(Math.ceil(kh26Tags.length / 2)), photos: ['Agihan di madrasah', 'Pek daging disusun', 'Penerima beratur dari jauh'], submittedBy: 'imp-kh', submittedAt: '2026-05-29T17:30:00+07:00', queuedOffline: true, reviewed: true, reviewedAt: '2026-05-31T09:15:00+08:00' },
-    { id: 'rpt-3', clientUuid: 'seed-rpt-3', programmeId: 'prg-kh26', location: 'Kampung Svay Khleang, Kampong Cham', date: '2026-05-29', estFamilies: 150, meatPacks: 300, animalTags: kh26Tags.slice(0, 2), photos: ['Agihan susulan di surau', 'Pek daging untuk warga emas', 'Suasana agihan dari jauh'], submittedBy: 'imp-kh', submittedAt: iso(addDays(now, -2)), queuedOffline: false, reviewed: false, reviewedAt: null },
+    { id: 'rpt-1', clientUuid: 'seed-rpt-1', programmeId: 'prg-td26', location: "Kampung Gaoui, N'Djamena", date: '2026-05-27', estFamilies: 420, meatPacks: 860, animalTags: td26Tags.slice(0, Math.ceil(td26Tags.length / 2)), photos: ['Agihan di dewan kampung', 'Barisan penerima dari jauh', 'Pek daging sedia diagih', 'Imam kampung bersama pelaksana'], submittedBy: 'imp-td', submittedAt: '2026-05-28T18:00:00+01:00', queuedOffline: false, reviewed: true, reviewedAt: '2026-05-30T10:00:00+08:00' },
+    { id: 'rpt-2', clientUuid: 'seed-rpt-2', programmeId: 'prg-td26', location: 'Kampung Linia, Chari-Baguirmi', date: '2026-05-28', estFamilies: 380, meatPacks: 740, animalTags: td26Tags.slice(Math.ceil(td26Tags.length / 2)), photos: ['Agihan di madrasah', 'Pek daging disusun', 'Penerima beratur dari jauh'], submittedBy: 'imp-td', submittedAt: '2026-05-29T17:30:00+01:00', queuedOffline: true, reviewed: true, reviewedAt: '2026-05-31T09:15:00+08:00' },
+    { id: 'rpt-3', clientUuid: 'seed-rpt-3', programmeId: 'prg-td26', location: 'Kampung Mandelia, Chari-Baguirmi', date: '2026-05-29', estFamilies: 150, meatPacks: 300, animalTags: td26Tags.slice(0, 2), photos: ['Agihan susulan di surau', 'Pek daging untuk warga emas', 'Suasana agihan dari jauh'], submittedBy: 'imp-td', submittedAt: iso(addDays(now, -2)), queuedOffline: false, reviewed: false, reviewedAt: null },
   ]
 
   // --- Referral link clicks: a few times the bookings each link started ---
   for (const l of links) {
-    const started = bookings.filter((b) => b.agentCode === l.agentCode && b.programmeId !== 'prg-kh26').length
-    const share = l.programmeSlug === null ? 0.5 : 0.5 / 3
+    const started = bookings.filter((b) => b.agentCode === l.agentCode && b.programmeId !== 'prg-td26').length
+    const share = l.programmeSlug === null ? 0.5 : 0.5
     l.clicks = Math.round(started * share * (3.2 + r() * 2.5)) + int(r, 3, 20)
   }
 
@@ -373,20 +383,19 @@ export function createSeed(now = new Date()): DB {
 
   // --- Audit ---
   const audit: AuditLog[] = [
-    { at: '2026-09-12T15:30:00+08:00', user: 'Farah Nadia binti Ismail', role: 'Platform Admin', action: 'Luluskan agen KGS01', detail: 'Koperasi Guru Selangor Berhad · kadar lalai 5%' },
-    { at: '2026-09-15T09:20:00+08:00', user: 'Farah Nadia binti Ismail', role: 'Platform Admin', action: 'Luluskan agen MAF03', detail: 'Qariah Masjid Al-Falah Shah Alam · kadar khas 6%' },
-    { at: opens, user: 'Hafiz bin Rahman', role: 'Penganjur', action: 'Terbitkan program Qurban Kemboja 2027', detail: 'Status: draf → dibuka' },
-    { at: opens, user: 'Hafiz bin Rahman', role: 'Penganjur', action: 'Terbitkan program Qurban Bangladesh 2027', detail: 'Status: draf → dibuka' },
-    { at: opens, user: 'Hafiz bin Rahman', role: 'Penganjur', action: 'Terbitkan program Qurban Tanzania 2027', detail: 'Status: draf → dibuka' },
-    { at: iso(addDays(now, -10)), user: 'Farah Nadia binti Ismail', role: 'Platform Admin', action: 'Gantung agen NGO05', detail: 'Aduan pelanggan: pautan dikongsi bersama arahan bayaran ke akaun pertubuhan' },
+    { at: '2026-09-12T15:30:00+08:00', user: 'Farah Nadia binti Ismail', role: 'Platform Admin', action: 'Luluskan ejen KGS01', detail: 'Koperasi Guru Selangor Berhad · kadar lalai 5%' },
+    { at: '2026-09-15T09:20:00+08:00', user: 'Farah Nadia binti Ismail', role: 'Platform Admin', action: 'Luluskan ejen MAF03', detail: 'Qariah Masjid Al-Falah Shah Alam · kadar khas 6%' },
+    { at: opens, user: 'Hafiz bin Rahman', role: 'Penganjur', action: 'Terbitkan program Qurban Chad 2027', detail: 'Status: draf → dibuka' },
+    { at: iso(addDays(now, -10)), user: 'Farah Nadia binti Ismail', role: 'Platform Admin', action: 'Gantung ejen NGO05', detail: 'Aduan pelanggan: pautan dikongsi bersama arahan bayaran ke akaun pertubuhan' },
     ...payouts.filter((p) => p.status === 'dibayar').map((p) => ({ at: p.paidAt!, user: 'Nurul Izzati binti Hamid', role: 'Penganjur', action: `Rekod bayaran komisen ${p.id}`, detail: `${p.agentCode} · rujukan bank ${p.bankRef}` })),
-    { at: iso(addDays(now, -2)), user: 'Ahmad Sokry', role: 'Pelaksana', action: 'Hantar laporan agihan', detail: 'Kampung Svay Khleang, Kampong Cham' },
+    { at: iso(addDays(now, -2)), user: FIELD, role: 'Pelaksana', action: 'Hantar laporan agihan', detail: 'Kampung Mandelia, Chari-Baguirmi' },
     ...(refundIdx >= 0 ? [{ at: bookings.find((b) => b.status === 'dipulangkan')!.refundedAt!, user: 'Hafiz bin Rahman', role: 'Penganjur', action: `Pulangan bayaran ${bookings.find((b) => b.status === 'dipulangkan')!.ref}`, detail: 'Komisen MAF03 ditarik balik' }] : []),
   ].map((a) => ({ ...a, id: nid('aud') })).sort((a, b) => b.at.localeCompare(a.at))
 
   return {
     version: SEED_VERSION, seededAt: nowIso, customers, programmes, animals, agents, links, bookings, payments, commissions, payouts,
     implementers, media, reports, events, users, audit, settings,
+    profile: defaultProfile(nowIso), closingKit: defaultClosingKit(nowIso),
     seq: { booking: seq + 40, payout: pSeq, id: idSeq }, otps: [],
   }
 }

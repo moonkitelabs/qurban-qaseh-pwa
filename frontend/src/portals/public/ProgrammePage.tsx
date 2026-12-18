@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { BadgeCheck, CalendarDays, Camera, Check, ChevronRight, Clock, Image as ImageIcon, MapPin, Package, ScrollText, Truck, Video } from 'lucide-react'
+import { BadgeCheck, CalendarDays, Check, ChevronRight, Clock, Handshake, Image as ImageIcon, MapPin, Package, ScrollText, Truck, Video } from 'lucide-react'
 import { api, type PackageType } from '@/api'
 import { useApi } from '@/app/query'
 import { useReferral } from '@/app/hooks'
 import { Seo } from '@/components/Seo'
 import { AntiScamNotice, OrganiserBlock } from '@/components/domain'
+import { IconBadge } from '@/components/ContentIcon'
+import { Photo } from '@/components/Photo'
 import { Button, ErrorState, Placeholder, ProgressBar, RadioCard, Skeleton } from '@/components/ui'
 import { fmtDate, fmtRange, money, packageLabel } from '@/lib/format'
 import NotFound from './NotFound'
@@ -45,7 +47,8 @@ export default function ProgrammePage() {
           <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-text-2"><MapPin className="size-4 text-forest" aria-hidden />{p.country} · Aidiladha {p.season}</p>
           <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{p.title}</h1>
           <p className="mt-1 text-text-2">{p.region}</p>
-          <Placeholder label={p.coverLabel} icon={<ImageIcon className="size-8" />} className="mt-6 aspect-[16/8]" />
+          {p.partnerNote && <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-plum-soft px-3 py-1.5 text-sm font-bold text-plum"><Handshake className="size-4" aria-hidden />{p.partnerNote}</p>}
+          {p.coverUrl ? <img src={p.coverUrl} alt={p.coverLabel} className="mt-6 aspect-[16/8] w-full rounded-xl object-cover" /> : <Placeholder label={p.coverLabel} icon={<ImageIcon className="size-8" />} className="mt-6 aspect-[16/8]" />}
           <p className="mt-6 leading-relaxed text-text-2">{p.description}</p>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -63,7 +66,7 @@ export default function ProgrammePage() {
 
           <h2 className="mt-10 text-xl font-extrabold">Perjalanan qurban anda</h2>
           <ol className="mt-4 grid gap-3 sm:grid-cols-2">
-            {[[BadgeCheck, 'Bayaran diterima', 'Resit dan pautan status peribadi dihantar ke e-mel anda.'], [ScrollText, 'Diagih ke haiwan', 'Bahagian anda diagihkan ke lembu bertag, contohnya K-012, sehingga 7 bahagian penuh.'], [Video, 'Disembelih', 'Pelaksana merakam video dengan nama peserta dibacakan semasa lafaz.'], [Truck, 'Diagihkan', 'Laporan agihan bersama foto dan sijil digital untuk setiap nama.']].map(([I, t, d], i) => {
+            {[[BadgeCheck, 'Bayaran diterima', 'Resit dan pautan status peribadi dihantar ke e-mel anda.'], [ScrollText, 'Diagih ke haiwan', `Bahagian anda diagihkan ke lembu bertag, contohnya ${p.tagPrefix}012, sehingga 7 bahagian penuh.`], [Video, 'Disembelih', 'Pelaksana merakam video dengan nama peserta dibacakan semasa lafaz.'], [Truck, 'Diagihkan', 'Laporan agihan bersama foto dan sijil digital untuk setiap nama.']].map(([I, t, d], i) => {
               const Icon = I as typeof Video
               return (
                 <li key={t as string} className="flex gap-3 rounded-card border border-line bg-white p-4">
@@ -74,10 +77,19 @@ export default function ProgrammePage() {
             })}
           </ol>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            <Placeholder label={`Video sembelihan musim lepas, ${p.country}`} icon={<Video className="size-6" />} className="aspect-video" />
-            <Placeholder label={`Foto agihan di ${p.region.split('&')[0].trim()}`} icon={<Camera className="size-6" />} className="aspect-video" />
-          </div>
+          {p.highlights.length > 0 && <>
+            <h2 className="mt-10 text-xl font-extrabold">Mengapa <span className="text-plum">{p.country}</span>?</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {p.highlights.map((h, i) => (
+                <li key={h.title} className="flex gap-3 rounded-card border border-line bg-white p-4">
+                  <IconBadge name={h.icon} tone={i % 2 ? 'plum' : 'forest'} />
+                  <div><p className="font-bold">{h.title}</p><p className="mt-0.5 text-sm text-text-2">{h.text}</p></div>
+                </li>
+              ))}
+            </ul>
+          </>}
+
+          {p.gallery.length > 0 && <div className="mt-8 grid gap-3 sm:grid-cols-2">{p.gallery.map((g) => <Photo key={g.id} item={g} className="aspect-video" />)}</div>}
 
           <OrganiserBlock className="mt-8" />
           <AntiScamNotice className="mt-4" />

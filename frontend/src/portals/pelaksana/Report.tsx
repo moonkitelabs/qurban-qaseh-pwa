@@ -42,7 +42,7 @@ export default function ReportPage() {
         <div className="flex gap-2 overflow-x-auto">{programmes.map(([id, title]) => <button key={id} type="button" aria-pressed={pid === id} onClick={() => { setProgrammeId(id); setTags([]) }} className={cx('min-h-10 shrink-0 rounded-full border px-4 text-sm font-bold', pid === id ? 'border-forest bg-forest text-white' : 'border-line bg-white')}>{title}</button>)}</div>
       )}
       <section className="space-y-4 rounded-card bg-white p-4 shadow-sm">
-        <TextField label={t('location')} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Kampung Svay Khleang, Kampong Cham" className="min-h-12 text-base" />
+        <TextField label={t('location')} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Kampung Gaoui, N'Djamena" className="min-h-12 text-base" />
         <TextField label={t('date')} type="date" value={date} onChange={(e) => setDate(e.target.value)} className="min-h-12 text-base" />
         <div className="grid grid-cols-2 gap-3">
           <TextField label={t('families')} inputMode="numeric" value={families} onChange={(e) => setFamilies(e.target.value.replace(/\D/g, ''))} className="min-h-12 text-base" />

@@ -9,7 +9,7 @@ import type { Role } from './types'
 export interface Session {
   token: string | null
   role: Role | null
-  /** customer email (pelanggan), agent code (agen), implementer id (pelaksana) */
+  /** customer email (pelanggan), agent code (role agen), implementer id (pelaksana) */
   subjectId: string | null
   name: string | null
   /** customers stay signed in to "Tempahan saya" for 30 days on this device */

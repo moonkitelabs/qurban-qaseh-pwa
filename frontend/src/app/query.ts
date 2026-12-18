@@ -30,3 +30,4 @@ export function useApi<T>(key: QueryKey, fn: () => Promise<T>, opts: { enabled?:
 }
 
 export const usePublicSettings = () => useApi(['public-settings'], api.settings.getPublicSettings, { staleTime: 30_000 })
+export const useOrganisationProfile = () => useApi(['organisation-profile'], api.content.getOrganisationProfile, { staleTime: 30_000 })

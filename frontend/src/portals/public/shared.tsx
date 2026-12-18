@@ -11,7 +11,7 @@ export function ProgrammeCard({ p }: { p: PC }) {
     <article className="group flex flex-col overflow-hidden rounded-card border border-line bg-white transition-shadow hover:shadow-lg">
       <Link to={`/p/${p.slug}`} className="flex flex-1 flex-col focus-visible:outline-offset-[-3px]">
         <div className="relative">
-          <Placeholder label={p.coverLabel} icon={<ImageIcon className="size-6" />} className="aspect-[16/9] rounded-none border-0 border-b" />
+          {p.coverUrl ? <img src={p.coverUrl} alt={p.coverLabel} loading="lazy" className="aspect-[16/9] w-full border-b border-line object-cover" /> : <Placeholder label={p.coverLabel} icon={<ImageIcon className="size-6" />} className="aspect-[16/9] rounded-none border-0 border-b" />}
           <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-sm"><MapPin className="size-3.5 text-forest" aria-hidden />{p.country}</span>
           {(p.isClosed || p.isFull) && <StatusChip status={p.isFull ? 'ditutup' : p.status} label={p.isFull ? 'Kuota penuh' : 'Tempahan ditutup'} className="absolute right-3 top-3" />}
         </div>
@@ -48,7 +48,7 @@ export function ProgrammeCard({ p }: { p: PC }) {
 export function SectionTitle({ eyebrow, title, sub, center, light }: { eyebrow?: string; title: string; sub?: string; center?: boolean; light?: boolean }) {
   return (
     <div className={cx('mb-8', center && 'mx-auto max-w-2xl text-center')}>
-      {eyebrow && <p className={cx('mb-2 text-xs font-bold uppercase tracking-wider', light ? 'text-gold' : 'text-forest-muted')}>{eyebrow}</p>}
+      {eyebrow && <p className={cx('mb-2 text-xs font-bold uppercase tracking-wider', light ? 'text-gold' : 'text-plum')}>{eyebrow}</p>}
       <h2 className={cx('text-2xl font-extrabold sm:text-3xl', light ? 'text-white' : 'text-ink')}>{title}</h2>
       {sub && <p className={cx('mt-2', light ? 'text-white/85' : 'text-text-2')}>{sub}</p>}
     </div>

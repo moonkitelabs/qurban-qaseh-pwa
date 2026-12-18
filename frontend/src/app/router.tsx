@@ -20,7 +20,7 @@ const Certificate = lazy(() => import('@/portals/public/Certificate'))
 const AgentApply = lazy(() => import('@/portals/public/AgentApply'))
 const Faq = lazy(() => import('@/portals/public/StaticPages').then((m) => ({ default: m.FaqPage })))
 const Policy = lazy(() => import('@/portals/public/StaticPages').then((m) => ({ default: m.PolicyPage })))
-const About = lazy(() => import('@/portals/public/StaticPages').then((m) => ({ default: m.AboutPage })))
+const About = lazy(() => import('@/portals/public/About'))
 const DemoGuide = lazy(() => import('@/demo/DemoGuide'))
 const EmailPreview = lazy(() => import('@/demo/EmailPreview'))
 

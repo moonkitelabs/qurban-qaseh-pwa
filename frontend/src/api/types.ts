@@ -133,6 +133,14 @@ export interface Programme {
   seoTitle: string
   seoDescription: string
   createdAt: string
+  /** Cover photo (uploaded); null shows the `coverLabel` placeholder. */
+  coverUrl: string | null
+  /** "Mengapa {country}" reasons shown on the programme page. */
+  highlights: ContentCard[]
+  /** Programme photos (field, market, distribution). Real photos only. */
+  gallery: GalleryItem[]
+  /** Short partner line, e.g. "Dengan kerjasama National Council for Islamic Affairs of Chad". */
+  partnerNote: string
 }
 
 export interface Animal {
@@ -348,7 +356,122 @@ export interface Settings {
     emailSender: { spf: boolean; dkim: boolean; dmarc: boolean }
   }
   organiser: Organiser
+  branding: Branding
 }
+
+// ---------- Branding & organisation content (admin / penganjur editable) ----------
+
+/** Platform look: three base colours (shades are derived) and uploaded logos. Admin only. */
+export interface Branding {
+  preset: 'ccg' | 'asal' | 'custom'
+  colors: { primary: string; accent: string; secondary: string }
+  /** Korban Kasih platform logo (header, portals). null = the built-in mark. */
+  platformLogoUrl: string | null
+  /** Platform logo for dark backgrounds (footer, sidebars, poster). */
+  platformLogoLightUrl: string | null
+  /** Logo of the organisation behind the platform (Cahaya Care Global). */
+  orgLogoUrl: string | null
+}
+
+/** Icon names the editors offer; mapped to lucide icons in components/ContentIcon.tsx. */
+export type ContentIconName =
+  | 'masjid' | 'syariah' | 'perisai' | 'tangan' | 'komuniti' | 'kamera' | 'dunia' | 'hati' | 'buku' | 'graduan'
+  | 'syiling' | 'lembu' | 'peta' | 'dokumen' | 'jabat' | 'megafon' | 'sokongan' | 'sasaran' | 'mata' | 'berlian'
+  | 'gear' | 'telinga' | 'tumbuh' | 'carta'
+
+export interface ContentCard { icon: ContentIconName; title: string; text: string }
+
+export interface GalleryItem {
+  id: string
+  /** Uploaded image URL; null shows a labelled placeholder until a real photo is uploaded. */
+  url: string | null
+  caption: string
+  /** Optional link, e.g. a video on YouTube or the full report. */
+  linkUrl?: string
+}
+
+export interface ProfilePerson {
+  id: string
+  name: string
+  /** Public name, e.g. "Ustaz Syamsul Debat". */
+  knownAs: string
+  role: string
+  photoUrl: string | null
+  summary: string
+  credentials: string[]
+  quote: string
+  /** Shown on the public profile only when true (needs the person's consent). */
+  public: boolean
+}
+
+export interface ProfileRepresentative {
+  id: string
+  name: string
+  country: string
+  region: string
+  continent: 'afrika' | 'asia' | 'lain'
+  photoUrl: string | null
+  /** false = public page shows the country only (default, for safety in some regions). */
+  showName: boolean
+}
+
+export interface ProfileCollaboration { id: string; partner: string; animals: number; public: boolean }
+
+export interface ProfileDocument {
+  id: string
+  title: string
+  issuer: string
+  date: string
+  summary: string
+  /** Uploaded file (PDF or image). Publish redacted copies only. */
+  fileUrl: string | null
+  public: boolean
+}
+
+export interface ProfileActivity { id: string; title: string; text: string; photos: GalleryItem[] }
+
+/** The organisation behind the platform: GET /organisation/profile (public), PUT /penganjur/organisation/profile. */
+export interface OrganisationProfile {
+  name: string
+  shortName: string
+  slogan: string
+  intro: string
+  focusAreas: ContentCard[]
+  objective: string
+  vision: string
+  mission: string[]
+  coreValues: ContentCard[]
+  whyUs: ContentCard[]
+  process: ContentCard[]
+  shariah: { advisorName: string; rulingTitle: string; rulingPoints: string[]; note: string }
+  people: ProfilePerson[]
+  representatives: ProfileRepresentative[]
+  collaborations: ProfileCollaboration[]
+  documents: ProfileDocument[]
+  activities: ProfileActivity[]
+  /** Home "Bukti" section: figures and real photos, all editable. */
+  proof: { title: string; note: string; stats: { value: string; label: string }[]; gallery: GalleryItem[] }
+  /** Benefits listed on "Jadi ejen" and the Home ejen section. */
+  agentBenefits: ContentCard[]
+  updatedAt: string
+  /** Public view only: totals over all collaborations, including partners whose names are private. */
+  collaborationTotals?: { partners: number; animals: number }
+}
+
+export interface ClosingObjection { id: string; objection: string; quote: string; answer: string }
+
+/** Sales kit for ejen: GET /agen/closing-kit, PUT /penganjur/closing-kit. */
+export interface ClosingKit {
+  intro: string
+  formula: ContentCard[]
+  objections: ClosingObjection[]
+  partnerFormula: string[]
+  pdfUrl: string | null
+  updatedAt: string
+}
+
+export type UploadPurpose = 'logo' | 'profile' | 'programme' | 'proof' | 'document'
+export interface UploadResult { url: string; name: string; sizeBytes: number; mime: string }
 
 // ---------- Request / response shapes ----------
 
@@ -531,7 +654,7 @@ export interface AgentSummary {
 }
 
 export interface AgentLinkView extends ReferralLink {
-  /** Public URL to share, e.g. https://korbankasih.com/p/kemboja-2027?ref=KGS01 */
+  /** Public URL to share, e.g. https://korbankasih.com/p/chad-2027?ref=KGS01 */
   url: string
   /** Same link as an in-app path (used by the demo to open it locally). */
   path: string
@@ -688,6 +811,10 @@ export interface ProgrammeInput {
   packages: { type: PackageType; priceSen: number; quota: number }[]
   seoTitle: string
   seoDescription: string
+  coverUrl: string | null
+  highlights: ContentCard[]
+  gallery: GalleryItem[]
+  partnerNote: string
   publish: boolean
 }
 

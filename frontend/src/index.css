@@ -1,20 +1,27 @@
 @import "tailwindcss";
 
-/* Green and gold theme. Calm, warm surfaces, no gradients. */
+/* Green, gold and plum theme (Cahaya Care Global preset). Calm, warm surfaces, no gradients.
+   These are build-time defaults. Admin → Tetapan → Jenama changes primary (forest*), accent (gold*)
+   and secondary (plum*) at runtime: app/theme.ts sets the same custom properties on <html>. */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Fraunces", ui-serif, Georgia, serif;
 
   /* Primary deep green */
-  --color-forest: #1F5135;
-  --color-forest-dark: #14361F; /* footer, portal sidebar */
-  --color-forest-hover: #123622;
-  --color-forest-muted: #4F7A60; /* secondary chart series, muted icons */
+  --color-forest: #085233;
+  --color-forest-dark: #04301E; /* footer, portal sidebar */
+  --color-forest-hover: #06402A;
+  --color-forest-muted: #4C7563; /* secondary chart series, muted icons */
 
   /* Accent gold (dark text #1C2B22 on it) */
-  --color-gold: #C9962E;
-  --color-gold-dark: #B3842A; /* hover */
-  --color-gold-light: #E9C77B; /* gold on green */
+  --color-gold: #C9A24A;
+  --color-gold-dark: #B18F41; /* hover */
+  --color-gold-light: #DFC792; /* gold on green */
+
+  /* Secondary plum: second heading line, number badges, eyebrows, Visi/Misi cards */
+  --color-plum: #5B2378;
+  --color-plum-dark: #441A5A;
+  --color-plum-soft: #EFE9F2;
 
   /* Text and surfaces */
   --color-ink: #1C2B22;
@@ -28,7 +35,7 @@
 
   /* Feedback */
   --color-ok-bg: #E3EFE6;
-  --color-ok: #1F5135;
+  --color-ok: #085233;
   --color-warn-bg: #F6EBD3;
   --color-warn: #7A5410;
   --color-bad-bg: #FBE9E7;
@@ -45,7 +52,7 @@
   html { -webkit-text-size-adjust: 100%; }
   body { @apply bg-bg text-ink font-sans antialiased; }
   h1, h2, h3, h4 { @apply font-display font-bold; letter-spacing: -0.01em; }
-  :focus-visible { outline: 3px solid #C9962E; outline-offset: 2px; border-radius: 6px; }
+  :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; border-radius: 6px; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   input, select, textarea { font: inherit; }

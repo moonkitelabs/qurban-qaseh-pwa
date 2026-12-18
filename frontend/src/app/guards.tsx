@@ -10,8 +10,8 @@ import { queryClient } from './query'
 const roleInfo: Record<Exclude<Role, 'pelanggan'>, { label: string; personas: { id: PersonaId; label: string }[] }> = {
   admin: { label: 'Platform Admin', personas: [{ id: 'admin', label: 'Masuk sebagai Platform Admin' }] },
   penganjur: { label: 'Penganjur', personas: [{ id: 'penganjur', label: 'Masuk sebagai Penganjur' }] },
-  agen: { label: 'Agen (organisasi)', personas: [{ id: 'agen-kgs01', label: 'Masuk sebagai Agen KGS01' }, { id: 'agen-maf03', label: 'Masuk sebagai Agen MAF03' }] },
-  pelaksana: { label: 'Pelaksana', personas: [{ id: 'pelaksana-kh', label: 'Sign in as Kemboja partner' }] },
+  agen: { label: 'Ejen (organisasi)', personas: [{ id: 'agen-kgs01', label: 'Masuk sebagai Ejen KGS01' }, { id: 'agen-maf03', label: 'Masuk sebagai Ejen MAF03' }] },
+  pelaksana: { label: 'Pelaksana', personas: [{ id: 'pelaksana-td', label: 'Sign in as Chad partner' }] },
 }
 
 export function RequireRole({ role, children }: { role: Exclude<Role, 'pelanggan'>; children: ReactNode }) {

@@ -21,7 +21,7 @@ export function requireRole(...roles: Role[]) {
 }
 
 export const actorName = () => getSession().name ?? 'Sistem'
-const roleLabel: Record<string, string> = { admin: 'Platform Admin', penganjur: 'Penganjur', agen: 'Agen', pelaksana: 'Pelaksana', pelanggan: 'Pelanggan' }
+const roleLabel: Record<string, string> = { admin: 'Platform Admin', penganjur: 'Penganjur', agen: 'Ejen', pelaksana: 'Pelaksana', pelanggan: 'Pelanggan' }
 
 export function audit(draft: DB, action: string, detail = '') {
   const s = getSession()

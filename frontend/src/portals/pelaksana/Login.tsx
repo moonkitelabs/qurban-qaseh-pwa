@@ -10,7 +10,7 @@ export default function LoginPage() {
   const { t } = useT()
   const { lang, setLang } = useLang()
   const nav = useNavigate()
-  const [email, setEmail] = useState('kemboja@pelaksana.korbankasih.com')
+  const [email, setEmail] = useState('chad@pelaksana.korbankasih.com')
   const [pw, setPw] = useState('')
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -30,7 +30,7 @@ export default function LoginPage() {
           {err && <Alert tone="bad">{err}</Alert>}
           <Button type="submit" className="w-full" size="lg" loading={busy}>{t('signIn')}</Button>
         </form>
-        <Button variant="accent" size="lg" className="mt-4 w-full" disabled={busy} onClick={() => go(() => api.demo.demoLogin('pelaksana-kh'))}>{t('demoSignIn')}</Button>
+        <Button variant="accent" size="lg" className="mt-4 w-full" disabled={busy} onClick={() => go(() => api.demo.demoLogin('pelaksana-td'))}>{t('demoSignIn')}</Button>
       </div>
     </div>
   )

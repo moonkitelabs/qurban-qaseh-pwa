@@ -1,24 +1,31 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Building, MessageCircle, ShieldAlert, ShieldCheck, X } from 'lucide-react'
-import { brand, waLink } from '@/brand'
+import { ArrowRight, Building, MessageCircle, ShieldAlert, ShieldCheck, X } from 'lucide-react'
+import { antiScamText, brand, waLink } from '@/brand'
 import { money, fmtDate, fmtDateTime } from '@/lib/format'
 import { usePublicSettings } from '@/app/query'
 import { useReferral } from '@/app/hooks'
 import { setReferralNotice } from '@/lib/referral'
 import { cx, btnClass } from './ui'
 
-/** Green circle with a gold heart; wordmark in Fraunces. The name comes from `brand.name` only. */
+/** Built-in mark (theme-coloured circle with a heart), used until a platform logo is uploaded. */
 export function LogoMark({ className = 'size-9', light }: { className?: string; light?: boolean }) {
   return (
     <svg viewBox="0 0 64 64" className={cx('shrink-0', className)} aria-hidden>
-      <circle cx="32" cy="32" r="32" fill={light ? '#FFFFFF' : brand.colors.forest} />
-      <path d="M32 47s-14.5-8.7-14.5-18.6c0-5.4 4-9.6 8.8-9.6 2.7 0 4.6 1.2 5.7 3.1 1.1-1.9 3-3.1 5.7-3.1 4.8 0 8.8 4.2 8.8 9.6C46.5 38.3 32 47 32 47z" fill={brand.colors.gold} />
+      <circle cx="32" cy="32" r="32" style={{ fill: light ? '#FFFFFF' : 'var(--color-forest)' }} />
+      <path d="M32 47s-14.5-8.7-14.5-18.6c0-5.4 4-9.6 8.8-9.6 2.7 0 4.6 1.2 5.7 3.1 1.1-1.9 3-3.1 5.7-3.1 4.8 0 8.8 4.2 8.8 9.6C46.5 38.3 32 47 32 47z" style={{ fill: 'var(--color-gold)' }} />
     </svg>
   )
 }
 
+/**
+ * The Korban Kasih platform logo. Uses the logo uploaded in Admin → Tetapan → Jenama (a light version on
+ * dark backgrounds), else the built-in mark with the wordmark from `brand.name`.
+ */
 export function Logo({ light, className, compact }: { light?: boolean; className?: string; compact?: boolean }) {
+  const b = usePublicSettings().data?.branding
+  const url = light ? (b?.platformLogoLightUrl ?? b?.platformLogoUrl) : b?.platformLogoUrl
+  if (url) return <span className={cx('inline-flex items-center', className)}><img src={url} alt={brand.name} className={cx('w-auto object-contain', compact ? 'h-8 max-w-28' : 'h-10 max-w-48')} /></span>
   return (
     <span className={cx('inline-flex items-center gap-2.5', className)}>
       <LogoMark light={light} />
@@ -27,20 +34,30 @@ export function Logo({ light, className, compact }: { light?: boolean; className
   )
 }
 
+/** Logo of the organisation behind the platform (Cahaya Care Global), from Admin → Tetapan → Jenama. */
+export function OrgLogo({ className = 'size-12' }: { className?: string }) {
+  const s = usePublicSettings()
+  const url = s.data?.branding.orgLogoUrl
+  const name = s.data?.organiser.name ?? brand.organiser.name
+  if (url) return <img src={url} alt={`Logo ${name}`} className={cx('shrink-0 rounded-xl bg-white object-contain', className)} />
+  const initials = name.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join('').slice(0, 3) || 'O'
+  return <span className={cx('grid shrink-0 place-items-center rounded-xl bg-plum font-display font-bold text-white', className)} aria-hidden>{initials}</span>
+}
+
 export const MoneyText = ({ sen, className }: { sen: number; className?: string }) => <span className={cx('tabular-nums', className)}>{money(sen)}</span>
 export const DateText = ({ value, time }: { value: string; time?: boolean }) => <time dateTime={value}>{time ? fmtDateTime(value) : fmtDate(value)}</time>
 
 export function VerifiedAgentChip({ className }: { className?: string }) {
   return (
     <span className={cx('inline-flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink', className)}>
-      <ShieldCheck className="size-3.5" aria-hidden /> Agen disahkan
+      <ShieldCheck className="size-3.5" aria-hidden /> {brand.agentLabel} disahkan
     </span>
   )
 }
 
 export function AntiScamNotice({ className, compact }: { className?: string; compact?: boolean }) {
   const s = usePublicSettings()
-  const text = s.data?.antiScamText ?? `${brand.name} tidak menerima bayaran ke akaun peribadi atau akaun agen. Bayar hanya melalui halaman bayaran rasmi atas nama ${brand.organiser.name}.`
+  const text = s.data?.antiScamText ?? antiScamText()
   return (
     <div className={cx('flex gap-3 rounded-xl border border-gold/50 bg-warn-bg p-3.5 text-warn', compact ? 'text-xs' : 'text-sm', className)} role="note">
       <ShieldAlert className="size-5 shrink-0" aria-hidden />
@@ -49,17 +66,18 @@ export function AntiScamNotice({ className, compact }: { className?: string; com
   )
 }
 
-export function OrganiserBlock({ className, compact }: { className?: string; compact?: boolean }) {
+export function OrganiserBlock({ className, compact, profileLink = true }: { className?: string; compact?: boolean; profileLink?: boolean }) {
   const s = usePublicSettings()
   const o = s.data?.organiser ?? { name: brand.organiser.name, registrationNo: brand.organiser.registrationNo, licenceNo: brand.organiser.licenceNo, address: brand.organiser.address }
   return (
     <div className={cx('flex gap-3 rounded-xl border border-line bg-white p-4 text-sm', className)}>
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-soft text-forest" aria-hidden><Building className="size-5" /></span>
-      <div>
+      {s.data ? <OrgLogo className="size-12" /> : <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-soft text-forest" aria-hidden><Building className="size-5" /></span>}
+      <div className="min-w-0">
         <p className="eyebrow">Penganjur</p>
         <p className="font-bold text-ink">{o.name}</p>
         <p className="text-text-2">No. pendaftaran {o.registrationNo} · Lesen kutipan {o.licenceNo}</p>
         {!compact && <p className="text-text-3">{o.address}</p>}
+        {profileLink && <Link to="/tentang-kami" className="mt-1 inline-flex min-h-9 items-center gap-1 font-bold text-forest hover:underline">Profil organisasi <ArrowRight className="size-4" aria-hidden /></Link>}
       </div>
     </div>
   )

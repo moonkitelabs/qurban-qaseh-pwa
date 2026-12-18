@@ -20,8 +20,8 @@ export default function AdminRoutes() {
   const apps = useApi(['applications'], api.agents.listApplications)
   const nav = [
     { to: '/admin', end: true, label: 'Papan pemuka', icon: <LayoutDashboard className="size-5" /> },
-    { to: '/admin/kelulusan', label: 'Kelulusan agen', icon: <ShieldCheck className="size-5" />, badge: apps.data?.length },
-    { to: '/admin/agen', label: 'Agen', icon: <Store className="size-5" /> },
+    { to: '/admin/kelulusan', label: 'Kelulusan ejen', icon: <ShieldCheck className="size-5" />, badge: apps.data?.length },
+    { to: '/admin/agen', label: 'Ejen', icon: <Store className="size-5" /> },
     { to: '/admin/komisen', label: 'Komisen', icon: <Percent className="size-5" /> },
     { to: '/admin/transaksi', label: 'Transaksi', icon: <Receipt className="size-5" /> },
     { to: '/admin/pelanggan', label: 'Pelanggan', icon: <Users className="size-5" /> },

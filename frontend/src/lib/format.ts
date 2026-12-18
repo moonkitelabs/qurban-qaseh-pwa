@@ -63,3 +63,9 @@ export const orgTypeLabel: Record<string, string> = {
   lain_lain: 'Lain-lain',
 }
 export const ORG_TYPES = Object.keys(orgTypeLabel) as ('yayasan' | 'koperasi' | 'ngo' | 'persatuan' | 'qariah_masjid' | 'lain_lain')[]
+
+/** "Chad", "Chad dan Nigeria", "Chad, Nigeria dan Tanzania" */
+export function joinList(items: string[]) {
+  const u = [...new Set(items.filter(Boolean))]
+  return u.length <= 1 ? (u[0] ?? '') : `${u.slice(0, -1).join(', ')} dan ${u[u.length - 1]}`
+}

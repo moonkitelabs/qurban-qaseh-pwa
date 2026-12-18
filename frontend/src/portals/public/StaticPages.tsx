@@ -1,17 +1,19 @@
 import { Link, useParams } from 'react-router'
-import { Building, HandHeart, ShieldCheck, Video } from 'lucide-react'
 import { Seo } from '@/components/Seo'
-import { Alert, ButtonLink } from '@/components/ui'
-import { OrganiserBlock, WhatsAppButton } from '@/components/domain'
+import { Alert } from '@/components/ui'
+import { WhatsAppButton } from '@/components/domain'
 import { brand } from '@/brand'
 import { FAQ } from './faq'
 import NotFound from './NotFound'
 
 const EXTRA_FAQ = [
-  { q: 'Bilakah haiwan disembelih?', a: 'Pada hari-hari tasyrik Aidiladha 1448H (dijangka 16 hingga 19 Mei 2027, tertakluk kepada pengumuman rasmi). Tarikh sebenar setiap program dipaparkan di halaman program.' },
+  { q: 'Bilakah haiwan disembelih?', a: 'Pada 10 hingga 13 Zulhijjah, iaitu Hari Raya Aidiladha dan hari-hari tasyrik (1448H dijangka 16 hingga 19 Mei 2027, tertakluk kepada pengumuman rasmi). Tarikh sebenar setiap program dipaparkan di halaman program.' },
+  { q: 'Siapa yang menerima daging korban?', a: 'Keluarga fakir, miskin, anak yatim, pelajar tahfiz, komuniti Islam dan masyarakat setempat di kawasan program, melalui kerjasama dengan pihak berautoriti Islam dan rangkaian tempatan.' },
+  { q: 'Apakah jenis haiwan korban?', a: 'Lembu dan kambing yang sihat, cukup umur dan memenuhi syarat syarak, dibeli dari pasaran ternakan tempatan di negara program.' },
+  { q: 'Apakah yang termasuk dalam harga?', a: 'Harga ditetapkan mengikut kos semasa di negara program dan meliputi pembelian haiwan, penyembelihan, agihan, logistik serta dokumentasi (video, foto, laporan dan sijil).' },
   { q: 'Bagaimana jika bayaran saya gagal?', a: 'Tiada wang dipotong jika bayaran gagal. Anda boleh cuba semula atau menukar kaedah bayaran dari halaman keputusan bayaran. Pautan bayaran sah selama 48 jam.' },
   { q: 'Bolehkah saya membatalkan tempahan?', a: 'Pembatalan dan bayaran balik tertakluk kepada polisi bayaran balik. Selepas haiwan disembelih, bayaran balik tidak boleh dibuat.' },
-  { q: 'Adakah data peribadi saya selamat?', a: 'Kami hanya mengumpul nama, e-mel dan nombor telefon pembayar serta nama peserta. Agen tidak sekali-kali melihat nama, e-mel atau nombor telefon anda. Pelaksana hanya menerima nama peserta untuk lafaz.' },
+  { q: 'Adakah data peribadi saya selamat?', a: 'Kami hanya mengumpul nama, e-mel dan nombor telefon pembayar serta nama peserta. Ejen tidak sekali-kali melihat nama, e-mel atau nombor telefon anda. Pelaksana hanya menerima nama peserta untuk lafaz.' },
 ]
 
 export function FaqPage() {
@@ -37,7 +39,7 @@ const POLICIES: Record<string, { title: string; sections: [string, string][] }> 
   privasi: { title: 'Notis privasi (PDPA)', sections: [
     ['Data yang dikumpul', 'Nama, e-mel dan nombor telefon pembayar, nama peserta qurban, persetujuan pemasaran dan rekod transaksi. Tiada nombor kad pengenalan dikumpul.'],
     ['Tujuan', 'Memproses tempahan dan bayaran, melaksanakan qurban, menghantar resit, status, video dan sijil, serta mematuhi keperluan undang-undang.'],
-    ['Pendedahan', 'Data dikongsi dengan gerbang bayaran berlesen dan rakan pelaksana (nama peserta sahaja). Agen tidak menerima data peribadi pelanggan.'],
+    ['Pendedahan', 'Data dikongsi dengan gerbang bayaran berlesen dan rakan pelaksana (nama peserta sahaja). Ejen tidak menerima data peribadi pelanggan.'],
     ['Keselamatan', 'Akses ke Tempahan saya dan semakan status dilindungi dengan kod sekali guna (OTP) ke e-mel anda. Akses kakitangan dikawal mengikut peranan dan direkodkan dalam log audit.'],
     ['Hak anda', 'Anda boleh meminta akses, pembetulan atau menarik balik persetujuan pemasaran dengan menghubungi kami. E-mel pemasaran hanya dihantar jika anda bersetuju semasa menempah.'],
   ] },
@@ -52,12 +54,12 @@ const POLICIES: Record<string, { title: string; sections: [string, string][] }> 
     ['Selepas sembelihan', 'Tiada bayaran balik selepas haiwan disembelih kerana ibadah telah dilaksanakan.'],
     ['Bayaran berganda', 'Jika anda tertempah dua kali, hubungi kami dengan kedua-dua rujukan tempahan.'],
   ] },
-  'terma-agen': { title: 'Terma agen', sections: [
-    ['Kelayakan', 'Agen mesti organisasi berdaftar: yayasan, koperasi, NGO, persatuan, qariah masjid atau organisasi lain yang sah, dengan akaun bank atas nama organisasi. Individu tidak layak.'],
-    ['Peranan', 'Agen hanya berkongsi pautan rujukan dan kod QR. Agen tidak menempah bagi pihak orang lain.'],
-    ['Larangan kutipan wang', 'Agen tidak sekali-kali boleh mengutip bayaran qurban daripada orang ramai. Pelanggaran akan menyebabkan penggantungan serta-merta.'],
-    ['Komisen', 'Komisen dikira sebagai peratusan daripada tempahan yang dibayar melalui pautan atau kod agen, dan dibayar setiap bulan ke akaun bank atas nama organisasi. Kadar lalai 5%; kadar khas boleh ditetapkan oleh Platform Admin. Komisen ditarik balik jika tempahan dipulangkan.'],
-    ['Privasi', 'Agen tidak akan menerima nama, e-mel, nombor telefon atau nama peserta pelanggan yang menempah.'],
+  'terma-agen': { title: 'Terma ejen', sections: [
+    ['Kelayakan', 'Ejen mesti organisasi berdaftar: yayasan, koperasi, NGO, persatuan, qariah masjid atau organisasi lain yang sah, dengan akaun bank atas nama organisasi. Individu tidak layak.'],
+    ['Peranan', 'Ejen hanya berkongsi pautan rujukan dan kod QR. Ejen tidak menempah bagi pihak orang lain.'],
+    ['Larangan kutipan wang', 'Ejen tidak sekali-kali boleh mengutip bayaran qurban daripada orang ramai. Pelanggaran akan menyebabkan penggantungan serta-merta.'],
+    ['Komisen', 'Komisen dikira sebagai peratusan daripada tempahan yang dibayar melalui pautan atau kod ejen, dan dibayar setiap bulan ke akaun bank atas nama organisasi. Kadar lalai 5%; kadar khas boleh ditetapkan oleh Platform Admin. Komisen ditarik balik jika tempahan dipulangkan.'],
+    ['Privasi', 'Ejen tidak akan menerima nama, e-mel, nombor telefon atau nama peserta pelanggan yang menempah.'],
   ] },
 }
 
@@ -77,25 +79,6 @@ export function PolicyPage() {
         {p.sections.map(([h, t]) => <section key={h}><h2 className="text-lg font-extrabold">{h}</h2><p className="mt-1 leading-relaxed text-text-2">{t}</p></section>)}
       </div>
       <p className="mt-8 text-sm text-text-3">Kemas kini terakhir: 1 Okt 2026 · {brand.organiser.name}</p>
-    </div>
-  )
-}
-
-export function AboutPage() {
-  return (
-    <div className="container-page max-w-4xl py-10">
-      <Seo title="Tentang kami" path="/tentang-kami" />
-      <h1 className="text-3xl font-extrabold">Tentang {brand.name}</h1>
-      <p className="mt-3 text-lg leading-relaxed text-text-2">{brand.name} ialah platform qurban luar negara untuk semua. Kami menghubungkan rakyat Malaysia dengan komuniti yang memerlukan di Kemboja, Bangladesh, Tanzania dan negara lain, dengan bukti yang jelas untuk setiap haiwan.</p>
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        {[[ShieldCheck, 'Bayaran terus kepada penganjur', 'Bayaran penuh melalui FPX dan DuitNow QR atas nama penganjur sahaja.'], [Video, 'Bukti setiap haiwan', 'Video sembelihan dengan nama dibacakan, foto dan laporan agihan.'], [HandHeart, 'Rakan tempatan', 'Pelaksana di setiap negara membeli haiwan dan mengagih daging secara terus.']].map(([I, t, d]) => {
-          const Icon = I as typeof Video
-          return <div key={t as string} className="rounded-card border border-line bg-white p-5"><Icon className="size-6 text-forest" aria-hidden /><p className="mt-3 font-extrabold">{t as string}</p><p className="mt-1 text-sm text-text-2">{d as string}</p></div>
-        })}
-      </div>
-      <h2 className="mt-10 flex items-center gap-2 text-xl font-extrabold"><Building className="size-5 text-forest" aria-hidden />Penganjur</h2>
-      <OrganiserBlock className="mt-3" />
-      <div className="mt-8 flex flex-wrap gap-3"><ButtonLink to="/program" variant="accent">Lihat program</ButtonLink><WhatsAppButton /></div>
     </div>
   )
 }

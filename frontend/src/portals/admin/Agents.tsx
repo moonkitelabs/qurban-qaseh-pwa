@@ -45,8 +45,8 @@ export function AgentsPage() {
   ]
   return (
     <>
-      <Seo title="Agen · Platform Admin" noindex />
-      <PageHeader title="Agen" subtitle="Organisasi berdaftar yang diluluskan sebagai agen. Klik baris untuk butiran." />
+      <Seo title="Ejen · Platform Admin" noindex />
+      <PageHeader title="Ejen" subtitle="Organisasi berdaftar yang diluluskan sebagai ejen. Klik baris untuk butiran." />
       <DataTable rowKey={(a) => a.code} columns={cols} rows={q.data?.filter((a) => !orgType || a.orgType === orgType)} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()} onRowClick={(a) => nav(`/admin/agen/${a.code}`)}
         toolbar={<FilterSelect label="Jenis organisasi" value={orgType} onChange={setOrgType} options={ORG_TYPE_OPTIONS} />} />
       {suspend && <SuspendModal code={suspend.code} name={suspend.orgName} onClose={() => setSuspend(null)} />}
@@ -65,11 +65,11 @@ export function AgentDetailPage() {
   const { agent: a, performance: p, links, transactions, payouts } = q.data
   return (
     <>
-      <Seo title={`${a.code} · Agen`} noindex />
-      <BackLink to="/admin/agen">Semua agen</BackLink>
+      <Seo title={`${a.code} · Ejen`} noindex />
+      <BackLink to="/admin/agen">Semua ejen</BackLink>
       <PageHeader eyebrow={<span className="font-mono">{a.code}</span>} title={a.orgName} subtitle={`${orgTypeLabel[a.orgType]} · ${a.registrationNo} · ${a.state} · diluluskan ${a.approvedAt ? fmtDate(a.approvedAt) : '-'} oleh ${a.approvedBy ?? '-'}`}
         actions={<><StatusChip status={a.status} className="self-center" />{a.status === 'aktif' ? <Button variant="danger" icon={<Ban className="size-4" />} onClick={() => setSuspend(true)}>Gantung serta-merta</Button> : a.status === 'digantung' && <Button icon={<Play className="size-4" />} loading={react.isPending} onClick={() => react.mutate(undefined)}>Aktifkan semula</Button>}</>} />
-      {a.status === 'digantung' && <Alert tone="bad" className="mb-5" title="Agen digantung">Pautan dan kod {a.code} tidak dikreditkan. Tempahan melalui pautan ini direkodkan sebagai carian terus.</Alert>}
+      {a.status === 'digantung' && <Alert tone="bad" className="mb-5" title="Ejen digantung">Pautan dan kod {a.code} tidak dikreditkan. Tempahan melalui pautan ini direkodkan sebagai carian terus.</Alert>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile tone="forest" label="Jualan dibayar" value={money(p.salesSen)} hint={`${p.paidBookings} tempahan · ${p.customers} pelanggan`} />
         <StatTile label="Klik → tempahan dimulakan" value={`${num(p.clicks)} → ${num(p.bookingsStarted)}`} hint={`Penukaran ${pct(p.conversionPct)} klik ke bayaran`} />

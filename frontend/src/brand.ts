@@ -1,27 +1,38 @@
-/** Brand, organiser and contact constants. Placeholders in [KURUNGAN] await client confirmation. */
+/**
+ * Brand, organiser and contact constants. The platform is Korban Kasih; the organisation behind it
+ * (the organiser) is Cahaya Care Global. These are only build-time defaults: the live values come from
+ * Admin → Tetapan (organiser, contact, branding) and Penganjur → Profil organisasi.
+ * Placeholders in [KURUNGAN] await client confirmation.
+ */
 export const brand = {
   name: 'Korban Kasih',
   domain: 'korbankasih.com',
   tagline: 'Program qurban luar negara untuk semua',
+  /** Display label for referral agents (organisations). Code, roles and routes keep `agen`. */
+  agentLabel: 'Ejen',
   season: 'Aidiladha 1448H',
   seasonCode: '1448H',
   organiser: {
-    name: '[NAMA PENGANJUR]',
+    /** [KURUNGAN] The registered entity that receives payments must be confirmed (see proposal §5). */
+    name: 'Cahaya Care Global',
     registrationNo: '[NO. PENDAFTARAN]',
     licenceNo: '[NO. LESEN KUTIPAN]',
-    address: '[ALAMAT PENGANJUR], Kuala Lumpur',
-    email: 'hubungi@korbankasih.com',
-    phone: '03-XXXX XXXX',
-    bankAccount: 'Maybank ·····-···-4821',
+    address: 'No 11-1F Pinggiran Mutiara Utama, Mutiara Gombak, KM 11 Jalan Gombak, 53100 Kuala Lumpur',
+    email: '[E-MEL PENGANJUR]',
+    phone: '019-277 1779',
+    bankAccount: '[AKAUN BANK PENGANJUR]',
   },
-  whatsappNumber: '60XXXXXXXXX',
+  /** [KURUNGAN] Confirm that 019-277 1779 is on WhatsApp. */
+  whatsappNumber: '60192771779',
+  /** Build-time defaults of the CCG theme preset; the live theme is set in Admin → Tetapan → Jenama. */
   colors: {
-    forest: '#1F5135',
-    forestDark: '#14361F',
-    forestHover: '#123622',
-    forestMuted: '#4F7A60',
-    gold: '#C9962E',
-    goldLight: '#E9C77B',
+    forest: '#085233',
+    forestDark: '#04301E',
+    forestHover: '#06402A',
+    forestMuted: '#4C7563',
+    gold: '#C9A24A',
+    goldLight: '#DFC792',
+    plum: '#5B2378',
     ink: '#1C2B22',
     bg: '#FBF8F1',
     card: '#FFFFFF',
@@ -35,7 +46,7 @@ export const brand = {
 } as const
 
 export const antiScamText = (organiserName: string = brand.organiser.name) =>
-  `Korban Kasih tidak menerima bayaran ke akaun peribadi atau akaun agen. Bayar hanya melalui halaman bayaran rasmi atas nama ${organiserName}.`
+  `${brand.name} tidak menerima bayaran ke akaun peribadi atau akaun ejen. Bayar hanya melalui halaman bayaran rasmi atas nama ${organiserName}.`
 
 export const waLink = (text?: string, number: string = brand.whatsappNumber) =>
   `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ''}`

@@ -21,7 +21,7 @@ export default function Audit() {
       <DataTable rowKey={(a) => a.id} columns={cols} rows={q.data?.data} total={q.data?.meta.total} page={t.page} perPage={25} onPage={t.setPage} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()}
         toolbar={<>
           <SearchInput className="min-w-60 flex-1" value={t.searchInput} onChange={t.setSearchInput} placeholder="Cari tindakan, butiran atau pengguna" />
-          <FilterSelect label="Peranan" value={t.filters.role} onChange={(v) => t.setFilter('role', v)} options={[{ value: '', label: 'Semua peranan' }, { value: 'Platform Admin', label: 'Platform Admin' }, { value: 'Penganjur', label: 'Penganjur' }, { value: 'Pelaksana', label: 'Pelaksana' }, { value: 'Agen', label: 'Agen' }]} />
+          <FilterSelect label="Peranan" value={t.filters.role} onChange={(v) => t.setFilter('role', v)} options={[{ value: '', label: 'Semua peranan' }, { value: 'Platform Admin', label: 'Platform Admin' }, { value: 'Penganjur', label: 'Penganjur' }, { value: 'Pelaksana', label: 'Pelaksana' }, { value: 'Ejen', label: 'Ejen' }]} />
         </>} />
     </>
   )

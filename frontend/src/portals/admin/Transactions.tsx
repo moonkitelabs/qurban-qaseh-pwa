@@ -13,8 +13,8 @@ export function TransactionFiltersBar({ t, programmes }: { t: ReturnType<typeof 
     <>
       <FilterSelect label="Program" value={t.filters.programmeId} onChange={(v) => t.setFilter('programmeId', v)} options={[{ value: '', label: 'Semua program' }, ...programmes.map((p) => ({ value: p.id, label: p.title }))]} />
       <FilterSelect label="Kaedah" value={t.filters.method} onChange={(v) => t.setFilter('method', v)} options={[{ value: '', label: 'Semua kaedah' }, { value: 'FPX', label: 'FPX' }, { value: 'DuitNow QR', label: 'DuitNow QR' }]} />
-      <FilterSelect label="Sumber" value={t.filters.source} onChange={(v) => t.setFilter('source', v)} options={[{ value: '', label: 'Semua sumber' }, { value: 'carian_terus', label: 'Carian / terus' }, { value: 'rujukan_agen', label: 'Rujukan agen' }]} />
-      <FilterSelect label="Agen" value={t.filters.agentCode} onChange={(v) => t.setFilter('agentCode', v)} options={[{ value: '', label: 'Semua agen' }, ...['KGS01', 'KKS02', 'KJM03', 'KPK04', 'KPF05'].map((c) => ({ value: c, label: c }))]} />
+      <FilterSelect label="Sumber" value={t.filters.source} onChange={(v) => t.setFilter('source', v)} options={[{ value: '', label: 'Semua sumber' }, { value: 'carian_terus', label: 'Carian / terus' }, { value: 'rujukan_agen', label: 'Rujukan ejen' }]} />
+      <FilterSelect label="Ejen" value={t.filters.agentCode} onChange={(v) => t.setFilter('agentCode', v)} options={[{ value: '', label: 'Semua ejen' }, ...['KGS01', 'KKS02', 'KJM03', 'KPK04', 'KPF05'].map((c) => ({ value: c, label: c }))]} />
       <input type="date" aria-label="Dari tarikh" className="field w-auto text-sm" value={t.filters.from} onChange={(e) => t.setFilter('from', e.target.value)} />
       <input type="date" aria-label="Hingga tarikh" className="field w-auto text-sm" value={t.filters.to} onChange={(e) => t.setFilter('to', e.target.value)} />
     </>

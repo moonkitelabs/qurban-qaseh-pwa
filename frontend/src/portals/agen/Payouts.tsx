@@ -22,7 +22,7 @@ export default function PayoutsPage() {
   ]
   return (
     <>
-      <Seo title="Bayaran komisen · Agen" noindex />
+      <Seo title="Bayaran komisen · Ejen" noindex />
       <PageHeader title="Bayaran komisen" subtitle="Komisen dikira apabila tempahan dibayar dan dibayar secara bulanan pada 25hb. Baki di bawah RM 100 dibawa ke bulan berikutnya." />
       <div className="mb-5 grid gap-4 sm:grid-cols-3">
         <StatTile tone="gold" label="Belum dibayar" value={money(s.data?.unpaidSen ?? 0)} />

@@ -8,10 +8,10 @@ import { StatusChip } from '@/components/StatusChip'
 import { Button, Card, CardHeader, Modal, PageHeader, SelectField, TextField, Tabs } from '@/components/ui'
 import { relTime } from '@/lib/format'
 
-const ROLE_LABEL: Record<string, string> = { admin: 'Platform Admin', penganjur: 'Penganjur', agen: 'Agen', pelaksana: 'Pelaksana' }
+const ROLE_LABEL: Record<string, string> = { admin: 'Platform Admin', penganjur: 'Penganjur', agen: 'Ejen', pelaksana: 'Pelaksana' }
 const MATRIX: [string, boolean, boolean, boolean, boolean][] = [
   ['Lihat papan pemuka platform', true, false, false, false],
-  ['Lulus / tolak / gantung agen', true, false, false, false],
+  ['Lulus / tolak / gantung ejen', true, false, false, false],
   ['Tetapan bayaran & komisen', true, false, false, false],
   ['Urus program & haiwan', false, true, false, false],
   ['Lihat tempahan & data pelanggan', true, true, false, false],
@@ -43,7 +43,7 @@ export default function UsersPage() {
   return (
     <>
       <Seo title="Pengguna & peranan · Platform Admin" noindex />
-      <PageHeader title="Pengguna & peranan" subtitle="Akaun kakitangan untuk Penganjur, Agen dan Pelaksana. Pelanggan tidak mempunyai akaun atau kata laluan; mereka membuka Tempahan saya dengan OTP." actions={<Button icon={<UserPlus className="size-4" />} onClick={() => setInvite(true)}>Jemput pengguna</Button>} />
+      <PageHeader title="Pengguna & peranan" subtitle="Akaun kakitangan untuk Penganjur, Ejen dan Pelaksana. Pelanggan tidak mempunyai akaun atau kata laluan; mereka membuka Tempahan saya dengan OTP." actions={<Button icon={<UserPlus className="size-4" />} onClick={() => setInvite(true)}>Jemput pengguna</Button>} />
       <Tabs className="mb-5" value={tab} onChange={setTab} tabs={[{ id: 'pengguna', label: 'Pengguna', count: q.data?.length }, { id: 'peranan', label: 'Matriks kebenaran' }]} />
       {tab === 'pengguna' ? <DataTable rowKey={(u) => u.id} columns={cols} rows={q.data} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()} /> : (
         <Card><CardHeader title="Matriks kebenaran" subtitle="Baca sahaja. Dikuatkuasakan oleh API." />
@@ -56,9 +56,9 @@ export default function UsersPage() {
           <TextField label="Nama" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <TextField label="E-mel" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           <SelectField label="Peranan" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as User['role'] })}>
-            <option value="penganjur">Penganjur</option><option value="agen">Agen</option><option value="pelaksana">Pelaksana</option>
+            <option value="penganjur">Penganjur</option><option value="agen">Ejen</option><option value="pelaksana">Pelaksana</option>
           </SelectField>
-          {form.role !== 'penganjur' && <TextField label={form.role === 'agen' ? 'Kod agen' : 'ID pelaksana'} value={form.linkedId} onChange={(e) => setForm({ ...form, linkedId: e.target.value })} placeholder={form.role === 'agen' ? 'KGS01' : 'imp-kh'} />}
+          {form.role !== 'penganjur' && <TextField label={form.role === 'agen' ? 'Kod ejen' : 'ID pelaksana'} value={form.linkedId} onChange={(e) => setForm({ ...form, linkedId: e.target.value })} placeholder={form.role === 'agen' ? 'KGS01' : 'imp-kh'} />}
         </div>
       </Modal>
     </>

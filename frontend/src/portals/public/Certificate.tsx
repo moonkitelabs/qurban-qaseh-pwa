@@ -3,7 +3,7 @@ import { Printer } from 'lucide-react'
 import { api } from '@/api'
 import { useApi } from '@/app/query'
 import { Seo } from '@/components/Seo'
-import { Logo } from '@/components/domain'
+import { Logo, OrgLogo } from '@/components/domain'
 import { QrCode } from '@/components/QrCode'
 import { Alert, Button, ButtonLink, Spinner } from '@/components/ui'
 import { siteUrl } from '@/brand'
@@ -29,6 +29,7 @@ export default function Certificate() {
           <div className="pointer-events-none absolute inset-2 border border-gold" aria-hidden />
           <div className="flex items-start justify-between">
             <Logo />
+            <OrgLogo className="size-14" />
             <p className="text-right text-xs text-text-3">No. rujukan<br /><span className="font-mono text-sm font-bold text-ink">{c.ref}-{c.n}</span></p>
           </div>
           <p className="mt-[2%] font-serif text-2xl text-forest sm:text-3xl" lang="ar" dir="rtl">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>

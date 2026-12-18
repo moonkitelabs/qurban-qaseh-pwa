@@ -9,7 +9,7 @@ import { StatusChip } from './StatusChip'
 import { Button, ErrorState, SkeletonPage } from './ui'
 import { fmtDate, money } from '@/lib/format'
 
-/** Printable commission statement, shared by Penganjur and Agen. Route param :id. */
+/** Printable commission statement, shared by Penganjur and Ejen. Route param :id. */
 export function PayoutStatementPage({ back }: { back: string }) {
   const { id = '' } = useParams()
   const q = useApi(['payout-statement', id], () => api.commissions.getPayoutStatement(id))
@@ -27,7 +27,7 @@ export function PayoutStatementPage({ back }: { back: string }) {
           <div className="text-right"><p className="eyebrow">Penyata komisen</p><p className="font-mono text-xl font-extrabold">{p.id}</p><StatusChip status={p.status} className="mt-1" /></div>
         </header>
         <section className="grid gap-4 py-5 text-sm sm:grid-cols-2">
-          <div><p className="text-xs text-text-3">Kepada</p><p className="font-bold">{p.orgName}</p><p>Kod agen <span className="font-mono">{p.agentCode}</span></p><p>{p.bankName} {p.bankAccountMasked}</p></div>
+          <div><p className="text-xs text-text-3">Kepada</p><p className="font-bold">{p.orgName}</p><p>Kod ejen <span className="font-mono">{p.agentCode}</span></p><p>{p.bankName} {p.bankAccountMasked}</p></div>
           <div className="sm:text-right"><p className="text-xs text-text-3">Tempoh</p><p className="font-bold">{fmtDate(p.periodStart)} – {fmtDate(p.periodEnd)}</p>
             <p className="mt-1">{p.status === 'dibayar' ? <>Dibayar {fmtDate(p.paidAt!)} · rujukan bank <span className="font-mono">{p.bankRef}</span></> : <>Dijadualkan {fmtDate(p.scheduledFor)}</>}</p></div>
         </section>

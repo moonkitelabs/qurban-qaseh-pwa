@@ -56,22 +56,22 @@ Copy `frontend/.env.example` to `frontend/.env` to change settings:
 | OTP (Tempahan saya, status lookup) | `123456` |
 | Payment-settings confirmation code | `123456` |
 | Returning customer, bookings in 1447H and 1448H | `siti.aminah@gmail.com` (Siti Aminah binti Omar), phone `012-3456789`, ref `KK27-0158` |
-| Active agents | `KGS01` (Koperasi), `YIK02` (Yayasan), `MAF03` (Qariah Masjid, special rate 6%), `PPM04` (Persatuan) |
-| Suspended agent | `NGO05` (NGO) |
+| Active ejen (agents) | `KGS01` (Koperasi), `YIK02` (Yayasan), `MAF03` (Qariah Masjid, special rate 6%), `PPM04` (Persatuan) |
+| Suspended ejen | `NGO05` (NGO) |
 | Pending applications | Persatuan Bekas Polis Negeri Johor, Qariah Masjid Ar-Rahman Bangi |
 | Payment | The simulated gateway page has **Berjaya** / **Gagal** buttons for FPX banks and DuitNow QR |
-| Pelaksana login | Any password, or "Sign in as Kemboja partner (demo)" |
+| Pelaksana login | Any password, or "Sign in as Chad partner (demo)" |
 
 ### The 9 demo scripts
 
-1. **Search customer**: Home → Qurban Kemboja → 2 shares as a guest (one name with "(arwah)") → FPX (Maybank2u → Berjaya) → success page → status link.
-2. **Referred customer**: `/p/tanzania-2027?ref=MAF03` → banner → whole cow (7 names) → DuitNow QR → Berjaya → Agen MAF03 sees the commission at 6% and no personal data.
+1. **Search customer**: Home → Qurban Chad 2027 → 2 shares as a guest (one name with "(arwah)") → FPX (Maybank2u → Berjaya) → success page → status link.
+2. **Referred customer**: `/p/chad-2027?ref=MAF03` → banner → whole cow (7 names) → DuitNow QR → Berjaya → Ejen MAF03 sees the commission at 6% and no personal data.
 3. **Implementer to customer**: Pelaksana marks the animal slaughtered, records media, submits a report offline then goes online → Penganjur reviews → the status page shows video, photos, report and certificate.
 4. **Returning customer**: Tempahan saya with `siti.aminah@gmail.com` + OTP → past bookings by season → "Tempah semula dengan nama yang sama".
 5. **Status lookup**: `/semak-status` with ref `KK27-0158` + phone `012-3456789` → OTP → status page.
 6. **Agent onboarding**: apply as "Persatuan Penduduk Taman Melati" (Persatuan, PTM06) → Platform Admin approves at 5% → `?ref=PTM06` shows the banner.
 7. **Suspension**: Platform Admin suspends PPM04 → a PPM04 link shows the notice and the booking is recorded as search/direct.
-8. **Organiser operations**: publish Qurban Somalia 2027, update an animal status, print a lafaz sheet, view and export customers, record the KGS01 payout.
+8. **Organiser operations**: publish the draft "Qurban Chad 2027 · Wilayah Ouaddaï", update an animal status, print a lafaz sheet, view and export customers, record the KGS01 payout.
 9. **Payment failure**: DuitNow QR → Gagal → retry with FPX → success.
 
 Email previews (OTP, receipt, allocation, slaughter, report and certificate) are at `/demo/emel/otp` and the other links on `/demo`.

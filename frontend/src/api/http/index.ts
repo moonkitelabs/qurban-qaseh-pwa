@@ -149,4 +149,21 @@ const demo: Api['demo'] = {
   resetDemo: () => http.post('/demo/reset'),
 }
 
-export const httpApi: Api = { auth, customers, programmes, bookings, payments, status, agents, commissions, animals, media, reports, admin, settings, penganjur, exports: exportsApi, demo }
+const content: Api['content'] = {
+  getOrganisationProfile: () => http.get('/organisation/profile'),
+  getOrganisationProfileForEdit: () => http.get('/penganjur/organisation/profile'),
+  updateOrganisationProfile: (i) => http.put('/penganjur/organisation/profile', i),
+  getClosingKit: () => http.get('/agen/closing-kit'),
+  updateClosingKit: (i) => http.put('/penganjur/closing-kit', i),
+}
+
+const uploads: Api['uploads'] = {
+  uploadFile: (file, purpose) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    fd.append('purpose', purpose)
+    return http.post('/uploads', fd)
+  },
+}
+
+export const httpApi: Api = { auth, customers, programmes, bookings, payments, status, agents, commissions, animals, media, reports, admin, settings, penganjur, exports: exportsApi, demo, content, uploads }

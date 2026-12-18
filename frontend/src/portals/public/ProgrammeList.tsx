@@ -3,6 +3,7 @@ import { api } from '@/api'
 import { useApi } from '@/app/query'
 import { Seo } from '@/components/Seo'
 import { ErrorState, FilterChips, Skeleton, EmptyState } from '@/components/ui'
+import { joinList } from '@/lib/format'
 import { ProgrammeCard } from './shared'
 
 export default function ProgrammeList() {
@@ -11,7 +12,7 @@ export default function ProgrammeList() {
   const list = progs.data?.filter((p) => filter === 'semua' || p.packages.some((pk) => (filter === 'kambing' ? pk.type === 'kambing' : pk.type !== 'kambing')))
   return (
     <div className="container-page py-10">
-      <Seo title="Program qurban luar negara · Aidiladha 1448H" description="Senarai program qurban luar negara yang dibuka untuk semua: Kemboja, Bangladesh, Tanzania dan lain-lain." path="/program" />
+      <Seo title="Program qurban luar negara · Aidiladha 1448H" description={`Senarai program qurban luar negara yang dibuka untuk semua${progs.data?.length ? `: ${joinList(progs.data.map((p) => p.country))}` : ''}.`} path="/program" />
       <p className="eyebrow">Aidiladha 1448H</p>
       <h1 className="mt-1 text-3xl font-extrabold">Program qurban</h1>
       <p className="mt-2 max-w-2xl text-text-2">Semua program dilaksanakan di luar negara oleh rakan pelaksana tempatan. Pilih program untuk melihat pakej, harga dan tarikh sembelihan.</p>
