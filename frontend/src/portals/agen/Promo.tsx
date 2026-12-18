@@ -6,7 +6,14 @@ import { brand, waShare } from '@/brand'
 import { Seo } from '@/components/Seo'
 import { QrCode } from '@/components/QrCode'
 import { Logo } from '@/components/domain'
-import { Button, Card, CardHeader, PageHeader, btnClass, useCopy } from '@/components/ui'
+import { Button, Card, CardHeader, ErrorState, PageHeader, Skeleton, btnClass, useCopy } from '@/components/ui'
+
+function printPoster() {
+  const root = document.documentElement
+  root.classList.add('print-poster')
+  window.addEventListener('afterprint', () => root.classList.remove('print-poster'), { once: true })
+  window.print()
+}
 
 export default function PromoPage() {
   const prof = useApi(['agent-profile'], api.agents.getAgentProfile)
@@ -17,14 +24,31 @@ export default function PromoPage() {
   const url = main?.url ?? ''
   const progs = useApi(['programmes'], api.programmes.listProgrammes)
   const pr = useOrganisationProfile().data
+  // Only the approved (live) page content goes on the poster and in the texts, never an unreviewed draft.
+  const myPage = useApi(['my-agent-page'], api.agentPages.getMyAgentPage)
+  const live = myPage.data?.page
+  const pub = live && live.status !== 'diturunkan' ? live.published : null
+  const logoUrl = pub?.logoUrl ?? null
+  const tagline = pub?.tagline.trim() ?? ''
   const countries = joinList(progs.data?.map((p) => p.country) ?? [])
   const closes = progs.data?.length ? fmtDate(progs.data.map((p) => p.closesAt).sort()[0]) : ''
   const texts = [
     { id: 'umum', title: 'Pengumuman umum', text: `Assalamualaikum.\n\n${brand.name} membuka tempahan qurban luar negara untuk Aidiladha 1448H, terbuka kepada semua.${countries ? ` Program: ${countries}.` : ''}${pr ? ` Dikendalikan oleh ${pr.name}.` : ''}\n\n✔ Tiada akaun diperlukan\n✔ Bayar penuh melalui FPX / DuitNow QR\n✔ Video sembelihan & sijil digital\n\nTempah di: ${url}\nKod rujukan: ${code}` },
     { id: 'peringatan', title: 'Peringatan tarikh tutup', text: `Peringatan: tempahan qurban ${brand.name} ditutup ${closes || 'tidak lama lagi'}. Bahagian lembu terhad.\n\nTempah sekarang: ${url}` },
     { id: 'arwah', title: 'Qurban untuk arwah', text: `Qurban boleh dibuat atas nama ahli keluarga, termasuk arwah ibu bapa. Satu nama bagi setiap bahagian lembu.\n\nTempah melalui pautan ini: ${url}\nKod rujukan: ${code}` },
+    ...(tagline ? [{ id: 'halaman', title: `Halaman ${brand.agentLabel.toLowerCase()} kami`, text: `${prof.data?.orgName ?? ''}: ${tagline}\n\nKenali kami dan program qurban yang kami sokong di halaman kami:\n${url}\n\nBayaran hanya di laman rasmi ${brand.name} (FPX / DuitNow QR). Kami tidak menerima wang.` }] : []),
     ...(pr?.whyUs.length ? [{ id: 'kenapa', title: `Kenapa ${pr.shortName || pr.name}`, text: `Kenapa korban bersama ${pr.name}?\n\n${pr.whyUs.map((w) => `✔ ${w.title}: ${w.text}`).join('\n')}\n\nTempah sendiri di laman rasmi: ${url}\nKod rujukan: ${code}` }] : []),
   ]
+  // Wait for the code, link and page: never offer a text or poster with a blank link.
+  if (!prof.data || !links.data || !myPage.data) {
+    return (
+      <>
+        <Seo title="Bahan promosi · Ejen" noindex />
+        <PageHeader title="Bahan promosi" />
+        {prof.error || links.error || myPage.error ? <ErrorState error={prof.error ?? links.error ?? myPage.error} onRetry={() => { void prof.refetch(); void links.refetch(); void myPage.refetch() }} /> : <div className="grid gap-4 xl:grid-cols-[1fr_420px]"><Skeleton className="h-96" /><Skeleton className="h-[30rem]" /></div>}
+      </>
+    )
+  }
   return (
     <>
       <Seo title="Bahan promosi · Ejen" noindex />
@@ -50,13 +74,22 @@ export default function PromoPage() {
               <p className="mt-3 text-sm text-white/80">{countries ? `${countries}. ` : ''}Video sembelihan, laporan agihan dan sijil digital.</p>
               {pr?.slogan && <p className="mt-4 font-display text-lg italic text-gold-light">{pr.slogan}</p>}
             </div>
-            <div className="flex items-center gap-4 bg-white p-5 text-ink">
-              {url && <QrCode value={url} size={110} label="Kod QR poster" />}
-              <div><p className="text-xs text-text-3">Imbas atau taip kod</p><p className="font-mono text-3xl font-extrabold text-forest">{code}</p><p className="mt-1 text-xs text-text-2">{prof.data?.orgName}</p></div>
+            <div className="bg-white p-5 text-ink">
+              {(logoUrl || tagline) && (
+                <div className="mb-4 flex items-center gap-3 border-b border-line pb-4">
+                  {logoUrl && <img src={logoUrl} alt={`Logo ${prof.data?.orgName ?? ''}`} className="size-14 shrink-0 rounded-xl border border-line bg-white object-contain p-1" />}
+                  <div className="min-w-0"><p className="text-xs text-text-3">Dikongsi oleh</p><p className="font-bold leading-snug">{prof.data?.orgName}</p>{tagline && <p className="mt-0.5 text-xs italic text-text-2">{tagline}</p>}</div>
+                </div>
+              )}
+              <div className="flex items-center gap-4">
+                {url && <QrCode value={url} size={110} label="Kod QR poster" />}
+                <div><p className="text-xs text-text-3">Imbas atau taip kod</p><p className="font-mono text-3xl font-extrabold text-forest">{code}</p>{!(logoUrl || tagline) && <p className="mt-1 text-xs text-text-2">{prof.data?.orgName}</p>}</div>
+              </div>
             </div>
             <p className="bg-gold px-5 py-2 text-center text-xs font-bold text-ink">Bayaran hanya di laman {brand.name}. Jangan bayar kepada individu.</p>
           </div>
-          <Button variant="outline" className="mt-3 w-full" icon={<Printer className="size-4" />} onClick={() => window.print()}>Cetak poster A4</Button>
+          {!logoUrl && <p className="mt-3 text-xs text-text-3">Logo organisasi anda akan dipaparkan pada poster selepas halaman {brand.agentLabel.toLowerCase()} anda diluluskan (menu Halaman saya).</p>}
+          <Button variant="outline" className="mt-3 w-full" icon={<Printer className="size-4" />} onClick={printPoster}>Cetak poster A4</Button>
         </div>
       </div>
     </>

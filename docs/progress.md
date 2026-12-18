@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-19: Halaman ejen, phase 3 (sharing and promotion)
+
+- **Share card:** `/e/{CODE}` and `/e/{CODE}/{slug}` are rewritten (`frontend/vercel.json`) to the Vercel function `frontend/api/e.ts`. It serves `index.html` with the ejen's `<title>`, description, `og:title`, `og:description`, `og:url`, `og:image` and `twitter:card`, so WhatsApp and Facebook previews show the organisation. Data comes from the public `GET /api/agents/{code}/page` (2.5 s timeout); the CDN keeps the result for 5 minutes. In mock mode, for inactive ejen, or when the API fails, the plain `index.html` is served, so the link always works. The image is the first absolute raster URL of the cover, the featured programme cover and the logo (data: URLs and SVG are skipped, as WhatsApp ignores them).
+- **Poster:** Ejen → Bahan promosi shows the logo and tagline from the **approved** page ("Dikongsi oleh"), adds a "Halaman ejen kami" WhatsApp text when there is a tagline, and "Cetak poster A4" now prints only the poster, with its colours. The page now waits for the code, links and page before showing texts (before, a text could be copied with a blank link while loading).
+- **Demo script 10:** ejen edit → admin approval → poster → guest books via `/e/KGS01/chad-2027` → commission. README script 6 wording fixed.
+- Checks: share-function tests (mock fallback, featured title, escaping, image choice, inactive, invalid code, API down); script 10 end to end in headless Chromium (16 checks, including print mode, the booking's +1 for KGS01 and no customer data in the ejen portal); phase 1 and 2 checks rerun; Bahan promosi at 375 px without overflow.
+
+Open: the share card needs the real API (`VITE_API_MODE=http`) to show per-ejen data; a 1200×630 raster share image per ejen (generated from logo and cover) could follow if previews look too plain with square logos.
+
 ## 2026-12-19: Halaman ejen, phase 2 (editing and review)
 
 - Shared rules in `frontend/src/lib/agentPage.ts`: limits, `validatePageContent` (logo and tagline required; lengths; ≤ 6 photos; social links on https with Facebook/Instagram/TikTok hosts checked; mobile number for WhatsApp), `pageFlags` (payment wording, `RM` prices, links and phone numbers in text, bank-account-like digits, outside websites), `changedKeys`, `resolveProgrammes`.

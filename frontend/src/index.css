@@ -71,4 +71,8 @@
   .no-print { display: none !important; }
   body { background: #fff !important; }
   @page { margin: 12mm; }
+  /* Ejen → Bahan promosi: print only the poster, with its colours. */
+  html.print-poster body * { visibility: hidden !important; }
+  html.print-poster #poster, html.print-poster #poster * { visibility: visible !important; }
+  html.print-poster #poster { position: absolute; left: 0; top: 0; width: 100%; max-width: 160mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

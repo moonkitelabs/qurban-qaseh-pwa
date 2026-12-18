@@ -53,6 +53,12 @@ export const SCRIPTS: Script[] = [
   { n: 9, title: 'Bayaran gagal', persona: 'pelanggan-tetamu', start: '/p/chad-2027', steps: [
     'Tempah dan bayar dengan DuitNow QR → Gagal → halaman gagal.',
     'Cuba semula dengan FPX → Berjaya.'] },
+  { n: 10, title: 'Halaman ejen: suntingan hingga komisen', persona: 'agen-kgs01', start: '/agen/halaman', steps: [
+    'Sebagai Ejen KGS01, buka Halaman saya: tukar slogan dan tambah nota pada Qurban Chad 2027, tekan Pratonton, kemudian Hantar untuk semakan. Halaman awam masih memaparkan versi lama.',
+    'Tukar ke Platform Admin → Halaman ejen: bahagian yang berubah ditandakan; bandingkan draf dengan versi semasa, kemudian Luluskan.',
+    'Tukar ke Ejen KGS01 → Bahan promosi: poster kini memaparkan logo dan slogan baharu; salin teks "Halaman ejen kami".',
+    'Sebagai tetamu, buka /e/KGS01/chad-2027: slogan dan nota baharu dipaparkan. Tempah 1 bahagian dan bayar dengan FPX → Berjaya.',
+    'Tukar ke Ejen KGS01: tempahan dan komisen 5% dipaparkan tanpa maklumat peribadi pelanggan.'] },
 ]
 
 const SAMPLES: [string, string][] = [

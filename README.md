@@ -47,7 +47,7 @@ Copy `frontend/.env.example` to `frontend/.env` to change settings:
 
 - The **Mod demo** pill (bottom-left; an icon on phones) switches persona: Pelanggan (tetamu), Pelanggan (berulang: Siti Aminah), Platform Admin, Penganjur, Agen KGS01, Agen MAF03, Pelaksana. Opening a portal without the right persona also shows one-click persona buttons.
 - **Reset data demo** in the same menu restores the seed. Data is stored in the browser (`localStorage` and IndexedDB), so each browser has its own copy.
-- `/demo` lists the **9 demo scripts** with a "Mulakan" button each.
+- `/demo` lists the **10 demo scripts** with a "Mulakan" button each.
 
 ### Test data
 
@@ -62,17 +62,18 @@ Copy `frontend/.env.example` to `frontend/.env` to change settings:
 | Payment | The simulated gateway page has **Berjaya** / **Gagal** buttons for FPX banks and DuitNow QR |
 | Pelaksana login | Any password, or "Sign in as Chad partner (demo)" |
 
-### The 9 demo scripts
+### The 10 demo scripts
 
 1. **Search customer**: Home → Qurban Chad 2027 → 2 shares as a guest (one name with "(arwah)") → FPX (Maybank2u → Berjaya) → success page → status link.
 2. **Referred customer**: `/e/MAF03/chad-2027` (ejen page; the old `/p/chad-2027?ref=MAF03` still works) → programme → whole cow (7 names) → DuitNow QR → Berjaya → Ejen MAF03 sees the commission at 6% and no personal data.
 3. **Implementer to customer**: Pelaksana marks the animal slaughtered, records media, submits a report offline then goes online → Penganjur reviews → the status page shows video, photos, report and certificate.
 4. **Returning customer**: Tempahan saya with `siti.aminah@gmail.com` + OTP → past bookings by season → "Tempah semula dengan nama yang sama".
 5. **Status lookup**: `/semak-status` with ref `KK27-0158` + phone `012-3456789` → OTP → status page.
-6. **Agent onboarding**: apply as "Persatuan Penduduk Taman Melati" (Persatuan, PTM06) → Platform Admin approves at 5% with the "Halaman ejen" step (logo, tagline, message) → Platform Admin previews the page and approves at 5% → `/e/PTM06` shows the published page. Admin → Halaman ejen also has YIK02's pending edit with three review flags.
+6. **Agent onboarding**: apply as "Persatuan Penduduk Taman Melati" (Persatuan, PTM06) with the "Halaman ejen" step (logo, tagline, message) → Platform Admin previews the page and approves at 5% → `/e/PTM06` shows the published page. Admin → Halaman ejen also has YIK02's pending edit with three review flags.
 7. **Suspension**: Platform Admin suspends PPM04 → a PPM04 link shows the notice and the booking is recorded as search/direct.
 8. **Organiser operations**: publish the draft "Qurban Chad 2027 · Wilayah Ouaddaï", update an animal status, print a lafaz sheet, view and export customers, record the KGS01 payout.
 9. **Payment failure**: DuitNow QR → Gagal → retry with FPX → success.
+10. **Ejen page, edit to commission**: Ejen KGS01 edits the tagline and a programme note in Halaman saya and submits → Platform Admin → Halaman ejen compares and approves → Bahan promosi shows the logo and new tagline on the poster → a guest opens `/e/KGS01/chad-2027` and books 1 share with FPX → Ejen KGS01 sees the booking and 5% commission without customer details.
 
 Email previews (OTP, receipt, allocation, slaughter, report and certificate) are at `/demo/emel/otp` and the other links on `/demo`.
 
@@ -112,11 +113,11 @@ VITE_API_MODE=http VITE_API_BASE_URL=https://api.staging.korbankasih.com npm run
 
 ## Deploy to Vercel
 
-The front end is a static SPA; the Laravel API deploys separately.
+The front end is a static SPA plus one small function for ejen link previews; the Laravel API deploys separately.
 
 1. Import the repo in Vercel and set **Root Directory** to `frontend`. `frontend/vercel.json` sets the Vite preset, `npm run build` and output `dist`.
 2. Add the environment variables `VITE_API_MODE` (`mock` for the demo, `http` for the API), `VITE_API_BASE_URL` and `VITE_SITE_URL` (the deployed origin, so share and status links point at it).
-3. Deploy. `vercel.json` rewrites every route to `index.html`, so deep links such as `/tempahan-saya` or `/s/KK27-0158-…` work on refresh. Hashed files under `/assets/` are cached for a year (`immutable`); `index.html` and `sw.js` are always revalidated so new releases reach users.
+3. Deploy. `vercel.json` rewrites every route to `index.html`, so deep links such as `/tempahan-saya` or `/s/KK27-0158-…` work on refresh. Hashed files under `/assets/` are cached for a year (`immutable`); `index.html` and `sw.js` are always revalidated so new releases reach users. `/e/*` (ejen links) goes to the function `frontend/api/e.ts` instead, which adds the ejen's name, tagline and image to the link preview when `VITE_API_MODE=http`; otherwise it serves the plain `index.html`.
 4. Point `korbankasih.com` at the project in Vercel → Domains.
 
 For Netlify or Cloudflare Pages, `frontend/public/_redirects` does the same rewrite. The PWA manifest starts at `/pelaksana` so partners can install the field app to their home screen.
