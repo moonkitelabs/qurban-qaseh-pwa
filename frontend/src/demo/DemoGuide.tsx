@@ -16,8 +16,9 @@ export const SCRIPTS: Script[] = [
     'Pilih 2 bahagian; isi dua nama, satu dengan "(arwah)".',
     'Isi maklumat pembayar (nama, telefon, e-mel dua kali), kemudian bayar dengan FPX (Maybank2u → Berjaya).',
     'Lihat halaman berjaya, kemudian buka pautan status.'] },
-  { n: 2, title: 'Pelanggan dirujuk ejen', persona: 'pelanggan-tetamu', start: '/p/chad-2027?ref=MAF03', steps: [
-    'Buka /p/chad-2027?ref=MAF03 dan lihat banner rujukan.',
+  { n: 2, title: 'Pelanggan dirujuk ejen', persona: 'pelanggan-tetamu', start: '/e/MAF03/chad-2027', steps: [
+    'Buka /e/MAF03/chad-2027: halaman ejen Qariah Masjid Al-Falah dengan mesej, nota program dan butang tempah. (Pautan lama /p/chad-2027?ref=MAF03 masih berfungsi.)',
+    'Buka program; banner rujukan dipaparkan dengan pautan kembali ke halaman ejen.',
     'Tempah seekor lembu (7 nama); kod MAF03 dikunci pada langkah pembayar.',
     'Bayar dengan DuitNow QR → Berjaya.',
     'Tukar ke Ejen MAF03: tempahan dan komisen pada kadar 6% dipaparkan, tanpa nama, e-mel atau telefon pelanggan.'] },
@@ -37,10 +38,10 @@ export const SCRIPTS: Script[] = [
   { n: 6, title: 'Pendaftaran ejen', persona: 'pelanggan-tetamu', start: '/agen/daftar', steps: [
     'Sebagai tetamu, mohon sebagai agen: Persatuan → "Persatuan Penduduk Taman Melati", kod PTM06 (atau tekan "Isi contoh").',
     'Tukar ke Platform Admin, semak jenis organisasi, no. pendaftaran dan dokumen, kemudian luluskan pada 5%.',
-    'Buka /p/chad-2027?ref=PTM06 dan banner menunjukkan ejen baharu.'] },
+    'Buka /e/PTM06: halaman permulaan dijana daripada nama, jenis dan negeri organisasi sehingga ejen mengisi halamannya sendiri.'] },
   { n: 7, title: 'Penggantungan', persona: 'admin', start: '/admin/agen', steps: [
     'Sebagai Platform Admin, gantung PPM04.',
-    'Buka pautan PPM04 (/p/chad-2027?ref=PPM04): notis dipaparkan dan tempahan direkodkan sebagai carian terus.'] },
+    'Buka /e/PPM04: halaman ejen tidak aktif dipaparkan, dan tempahan direkodkan sebagai carian terus. Pautan lama /p/chad-2027?ref=PPM04 menunjukkan notis yang sama.'] },
   { n: 8, title: 'Operasi penganjur', persona: 'penganjur', start: '/penganjur/program', steps: [
     'Sebagai Penganjur, sunting dan terbitkan "Qurban Chad 2027 · Wilayah Ouaddaï"; ia dipaparkan di laman utama.',
     'Kemas kini status haiwan daripada senarai pilihan.',

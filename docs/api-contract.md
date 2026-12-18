@@ -76,6 +76,7 @@ The OTP email covers both Tempahan saya and status lookup. There is no customer 
 | `agents.checkReferral` | `GET /referrals/{code}?programme={slug}` | none | `ReferralCheck` `{ valid, code, org_name }`. Records a click. Rate-limited. |
 | `agents.validateReferralCode` | `GET /referrals/{code}?validate_only=1` | none | `ReferralCheck` (no click recorded; used when a customer types a code) |
 | `settings.getPublicSettings` | `GET /settings/public` | none | `PublicSettings` `{ organiser, whatsapp_number, anti_scam_text, …, branding }`. `branding` = `{ preset, colors: { primary, accent, secondary }, platform_logo_url, platform_logo_light_url, org_logo_url }`; the front end derives every shade and applies it at runtime. |
+| `agentPages.getPublicAgentPage` | `GET /agents/{code}/page?programme={slug}` | none | `AgentPublicPage`. `{ active: false, code }` when the code is unknown, the agent is not `aktif`, or the page status is `diturunkan`. Otherwise `{ active: true, code, org_name, org_type, state, starter, content, programmes[{ programme: ProgrammeCard, note }], featured_slug, featured_closed }`. `content` is the **published** `AgentPageContent`; with none, a generated starter (`starter: true`, see `frontend/src/data/agentPages.ts`). Contact values are blank unless opted in (`show_whatsapp`, `show_email`); gallery items without a URL are dropped. `programmes` = chosen open programmes in order (all open ones when none chosen or all chosen have closed); an open `programme` slug is placed first and added if not chosen. Does **not** record a click: the page calls `GET /referrals/{code}?programme={slug}` once per open. Cacheable (60 s). Never returns bank, registration or contact-person data. |
 | `content.getOrganisationProfile` | `GET /organisation/profile` | none | `OrganisationProfile`, **public view**: people with `public=false`, collaborations with `public=false` and documents with `public=false` are removed; representatives with `show_name=false` have `name` blanked and `photo_url` null. Adds `collaboration_totals: { partners, animals }` over **all** collaborations. Cacheable (60 s). |
 
 ### 3.4 Booking and payment
@@ -115,7 +116,7 @@ Agents are registered organisations, never individuals. `org_type` is one of `ya
 | Function | Method & path | Request | Response |
 | --- | --- | --- | --- |
 | `agents.getAgentSummary` | `GET /agen/summary` | none | `AgentSummary` (funnel: `clicks` → `bookings_started` → `paid_bookings`) |
-| `agents.listAgentLinks` | `GET /agen/links` | none | `AgentLinkView[]` (all-programmes link + one per open programme; clicks, bookings started, paid) |
+| `agents.listAgentLinks` | `GET /agen/links` | none | `AgentLinkView[]` (all-programmes link + one per open programme; clicks, bookings started, paid). `path` is the ejen page: `/e/{code}` and `/e/{code}/{slug}`. The older `/p/{slug}?ref={code}` and `/?ref={code}` forms stay valid for printed links. |
 | `agents.listReferredTransactions` | `GET /agen/transactions` | `AgentTransactionFilters` (`status`, `programme_id`, paging) | `Paginated<AgentTransaction>`; CSV via `?format=csv`. **No personal data.** |
 | `agents.listAgentPayouts` | `GET /agen/payouts` | none | `CommissionPayout[]` |
 | `commissions.getPayoutStatement` | `GET /penganjur/payouts/{id}/statement` | none | `PayoutStatement`. Also allowed for the owning agent. |

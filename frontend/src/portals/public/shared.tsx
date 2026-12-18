@@ -1,9 +1,17 @@
 import { Link } from 'react-router'
-import { CalendarDays, Image as ImageIcon, MapPin } from 'lucide-react'
+import { CalendarDays, Camera, Image as ImageIcon, ListChecks, MapPin, Users, Wallet } from 'lucide-react'
 import type { ProgrammeCard as PC } from '@/api/types'
 import { fmtDate, money } from '@/lib/format'
 import { Placeholder, ProgressBar, cx } from '@/components/ui'
 import { StatusChip } from '@/components/StatusChip'
+
+/** The four booking steps, shown on Home and the ejen page. */
+export const howItWorks = (countries: string) => [
+  { icon: ListChecks, title: 'Pilih program', text: `${countries ? `${countries}. ` : ''}Bahagian lembu, seekor lembu atau kambing.` },
+  { icon: Users, title: 'Isi nama peserta', text: 'Satu nama bagi setiap bahagian. Boleh untuk diri sendiri, keluarga dan arwah. Tiada akaun diperlukan.' },
+  { icon: Wallet, title: 'Bayar (FPX / DuitNow QR)', text: 'FPX atau DuitNow QR di halaman bayaran rasmi atas nama penganjur.' },
+  { icon: Camera, title: 'Terima bukti', text: 'Video sembelihan, foto, laporan agihan dan sijil digital untuk setiap nama.' },
+]
 
 export function ProgrammeCard({ p }: { p: PC }) {
   const share = p.packages.find((x) => x.type === 'bahagian_lembu')

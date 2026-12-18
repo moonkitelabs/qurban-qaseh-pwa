@@ -9,6 +9,17 @@ import { clearReferral, getReferral, setReferral, setReferralNotice } from '@/li
  * any earlier referral: an invalid or suspended code clears it, so the booking is recorded as direct.
  * The param is then removed from the address bar.
  */
+/**
+ * Validate a code (the API records a click) and make it the active referral. A code that is invalid or
+ * no longer active clears any earlier referral; `notice` also shows the "invalid code" banner.
+ */
+export async function captureReferral(code: string, programmeSlug: string | null, notice = true) {
+  const r = await api.agents.checkReferral(code, programmeSlug)
+  if (r.valid && r.orgName) setReferral(r.code, r.orgName)
+  else { clearReferral(); if (notice) setReferralNotice(r.code) }
+  return r
+}
+
 export function ReferralCapture() {
   const loc = useLocation()
   const nav = useNavigate()
@@ -19,10 +30,8 @@ export function ReferralCapture() {
     const slug = /^\/p\/([^/]+)/.exec(loc.pathname)?.[1] ?? null
     params.delete('ref')
     let cancelled = false
-    api.agents.checkReferral(code, slug).then((r) => {
+    captureReferral(code, slug).then(() => {
       if (cancelled) return
-      if (r.valid && r.orgName) setReferral(r.code, r.orgName)
-      else { clearReferral(); setReferralNotice(r.code) }
       const qs = params.toString()
       nav({ pathname: loc.pathname, search: qs ? `?${qs}` : '' }, { replace: true })
     }).catch(() => undefined)

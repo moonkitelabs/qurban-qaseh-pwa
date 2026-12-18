@@ -41,7 +41,8 @@ function linkViews(d: DB, code: string): AgentLinkView[] {
       const p = l.programmeSlug ? d.programmes.find((x) => x.slug === l.programmeSlug) : null
       const started = d.bookings.filter((b) => b.agentCode === code && season.has(b.programmeId) && (!p || b.programmeId === p.id))
       const paid = started.filter((b) => b.status === 'dibayar')
-      const path = `${p ? `/p/${p.slug}` : '/'}?ref=${code}`
+      // The ejen page is the landing page; /p/{slug}?ref=CODE and /?ref=CODE keep working for printed links.
+      const path = p ? `/e/${code}/${p.slug}` : `/e/${code}`
       return {
         ...l, path, url: siteUrl(path), programmeTitle: p?.title ?? null,
         bookingsStarted: started.length,

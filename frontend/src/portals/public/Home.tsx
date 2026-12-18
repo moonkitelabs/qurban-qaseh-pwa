@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, Camera, Check, ClipboardCheck, ListChecks, ShieldCheck, Users, Video, Wallet } from 'lucide-react'
+import { ArrowRight, Check, ClipboardCheck, ShieldCheck, Video } from 'lucide-react'
 import { api, type ProgrammeCard as PC } from '@/api'
 import { useApi, useOrganisationProfile } from '@/app/query'
 import { Seo } from '@/components/Seo'
@@ -10,7 +10,7 @@ import { Photo } from '@/components/Photo'
 import { ButtonLink, FilterChips, Placeholder, Skeleton, ErrorState } from '@/components/ui'
 import { brand } from '@/brand'
 import { joinList } from '@/lib/format'
-import { ProgrammeCard, SectionTitle } from './shared'
+import { ProgrammeCard, SectionTitle, howItWorks } from './shared'
 import { FAQ } from './faq'
 
 function HeroStatusCard({ p }: { p?: PC }) {
@@ -36,12 +36,6 @@ function HeroStatusCard({ p }: { p?: PC }) {
   )
 }
 
-const steps = (countries: string) => [
-  { icon: ListChecks, title: 'Pilih program', text: `${countries ? `${countries}. ` : ''}Bahagian lembu, seekor lembu atau kambing.` },
-  { icon: Users, title: 'Isi nama peserta', text: 'Satu nama bagi setiap bahagian. Boleh untuk diri sendiri, keluarga dan arwah. Tiada akaun diperlukan.' },
-  { icon: Wallet, title: 'Bayar (FPX / DuitNow QR)', text: 'FPX atau DuitNow QR di halaman bayaran rasmi atas nama penganjur.' },
-  { icon: Camera, title: 'Terima bukti', text: 'Video sembelihan, foto, laporan agihan dan sijil digital untuk setiap nama.' },
-]
 
 export default function Home() {
   const progs = useApi(['programmes'], api.programmes.listProgrammes)
@@ -49,7 +43,7 @@ export default function Home() {
   const prof = useOrganisationProfile()
   const pr = prof.data
   const countries = joinList(progs.data?.map((p) => p.country) ?? [])
-  const STEPS = steps(countries)
+  const STEPS = howItWorks(countries)
   const list = progs.data?.filter((p) => filter === 'semua' || p.packages.some((pk) => (filter === 'kambing' ? pk.type === 'kambing' : pk.type !== 'kambing') && pk.quota - pk.sold - pk.held > 0))
   return (
     <>

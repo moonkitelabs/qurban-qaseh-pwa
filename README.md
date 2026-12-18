@@ -65,11 +65,11 @@ Copy `frontend/.env.example` to `frontend/.env` to change settings:
 ### The 9 demo scripts
 
 1. **Search customer**: Home → Qurban Chad 2027 → 2 shares as a guest (one name with "(arwah)") → FPX (Maybank2u → Berjaya) → success page → status link.
-2. **Referred customer**: `/p/chad-2027?ref=MAF03` → banner → whole cow (7 names) → DuitNow QR → Berjaya → Ejen MAF03 sees the commission at 6% and no personal data.
+2. **Referred customer**: `/e/MAF03/chad-2027` (ejen page; the old `/p/chad-2027?ref=MAF03` still works) → programme → whole cow (7 names) → DuitNow QR → Berjaya → Ejen MAF03 sees the commission at 6% and no personal data.
 3. **Implementer to customer**: Pelaksana marks the animal slaughtered, records media, submits a report offline then goes online → Penganjur reviews → the status page shows video, photos, report and certificate.
 4. **Returning customer**: Tempahan saya with `siti.aminah@gmail.com` + OTP → past bookings by season → "Tempah semula dengan nama yang sama".
 5. **Status lookup**: `/semak-status` with ref `KK27-0158` + phone `012-3456789` → OTP → status page.
-6. **Agent onboarding**: apply as "Persatuan Penduduk Taman Melati" (Persatuan, PTM06) → Platform Admin approves at 5% → `?ref=PTM06` shows the banner.
+6. **Agent onboarding**: apply as "Persatuan Penduduk Taman Melati" (Persatuan, PTM06) → Platform Admin approves at 5% → `/e/PTM06` shows the generated starter page.
 7. **Suspension**: Platform Admin suspends PPM04 → a PPM04 link shows the notice and the booking is recorded as search/direct.
 8. **Organiser operations**: publish the draft "Qurban Chad 2027 · Wilayah Ouaddaï", update an animal status, print a lafaz sheet, view and export customers, record the KGS01 payout.
 9. **Payment failure**: DuitNow QR → Gagal → retry with FPX → success.

@@ -1,5 +1,27 @@
 # Progress
 
+## 2026-12-19: Halaman ejen, phase 1 (public page and links)
+
+Plan and decisions: `docs/agent-page-proposal.md` (client accepted every recommendation: `/e/{CODE}` links, review before publishing, opt-in WhatsApp, images and text on the platform theme, ejen choose programmes, logo and tagline required).
+
+- New `AgentPage` / `AgentPageContent` / `AgentPublicPage` types; `DB.agentPages`; `SEED_VERSION` 6. Seed: KGS01, YIK02 and MAF03 have published pages (MAF03 shows WhatsApp); PPM04 uses the generated starter page; NGO05 is published but suspended; PBPJ and MARB have pages awaiting review.
+- `/e/:code` and `/e/:code/:slug` (`portals/public/AgentPage.tsx`): hero with logo, cover, verified chip and tagline; message with signatory; the organiser trust card; programme cards with ejen notes (the linked programme first; an alert when it has closed); community photos; booking steps; opt-in contact with the anti-scam notice. An inactive code shows a notice and clears the referral.
+- Attribution: opening the page calls `captureReferral` once per link (`GET /referrals/{code}` records the click); the page data itself (`GET /agents/{code}/page`) is cacheable and records nothing.
+- The referral banner links back to the ejen page and is hidden on it. Pautan & QR, Bahan promosi and the QR codes now use `/e/...`; `/p/{slug}?ref=` and `/?ref=` still work.
+- Demo scripts 2, 6 and 7 and the README use the new links. The booking steps moved to `portals/public/shared.tsx` (`howItWorks`) for reuse.
+
+Checks: build passes with zero TypeScript errors; lint has no errors; the ANGKASA/keahlian/membership search finds nothing. Headless Chromium at 1440 and 375 px:
+- `/e/MAF03/chad-2027` sets the referral, records exactly one click per open, and shows the note and the WhatsApp link;
+- the programme page banner links back to the ejen page;
+- the old `?ref=` link still replaces the referral;
+- `/e/PPM04` shows the starter page;
+- a closed slug shows the alert;
+- `/e/ngo05` is inactive and clears the referral;
+- Pautan & QR shows the `/e/` links;
+- no console errors and no horizontal overflow.
+
+Next (phase 2): "Halaman ejen" step in the application, "Halaman saya" editor with draft and published versions, Admin review queue with flags and takedown, uploads for ejen and applicants.
+
 ## 2026-12-18: Cahaya Care Global profile sync (frontend + contract)
 
 Source: `docs/profiles/*.pdf` (company profile and Closing Kit Agent). Proposal and decisions: `docs/ccg-profile-sync-proposal.md`.

@@ -21,6 +21,7 @@ const AgentApply = lazy(() => import('@/portals/public/AgentApply'))
 const Faq = lazy(() => import('@/portals/public/StaticPages').then((m) => ({ default: m.FaqPage })))
 const Policy = lazy(() => import('@/portals/public/StaticPages').then((m) => ({ default: m.PolicyPage })))
 const About = lazy(() => import('@/portals/public/About'))
+const AgentPage = lazy(() => import('@/portals/public/AgentPage'))
 const DemoGuide = lazy(() => import('@/demo/DemoGuide'))
 const EmailPreview = lazy(() => import('@/demo/EmailPreview'))
 
@@ -50,6 +51,8 @@ export function AppRouter() {
           <Route path="polisi/:doc" element={<S><Policy /></S>} />
           <Route path="polisi" element={<Navigate to="/polisi/privasi" replace />} />
           <Route path="tentang-kami" element={<S><About /></S>} />
+          <Route path="e/:code" element={<S><AgentPage /></S>} />
+          <Route path="e/:code/:slug" element={<S><AgentPage /></S>} />
           <Route path="demo" element={<S><DemoGuide /></S>} />
           <Route path="*" element={<NotFound />} />
         </Route>

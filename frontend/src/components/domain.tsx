@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { ArrowRight, Building, MessageCircle, ShieldAlert, ShieldCheck, X } from 'lucide-react'
 import { antiScamText, brand, waLink } from '@/brand'
 import { money, fmtDate, fmtDateTime } from '@/lib/format'
@@ -95,6 +95,7 @@ export function WhatsAppButton({ text, label = 'WhatsApp kami', className, varia
 /** Slim banner when a valid referral code is active, or a notice when the code was invalid. */
 export function ReferralBanner() {
   const { referral, notice } = useReferral()
+  const onAgentPage = useLocation().pathname.toLowerCase().startsWith(`/e/${referral?.code.toLowerCase()}`)
   if (notice) {
     return (
       <div className="border-b border-bad-line bg-bad-bg text-bad">
@@ -105,12 +106,14 @@ export function ReferralBanner() {
       </div>
     )
   }
-  if (!referral) return null
+  // The ejen page already shows who the customer came through.
+  if (!referral || onAgentPage) return null
   return (
     <div className="border-b border-gold/40 bg-warn-bg text-ink">
       <div className="container-page flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
         <VerifiedAgentChip />
         <p>Anda menyertai melalui pautan rujukan <strong>{referral.orgName}</strong> · kod <strong className="font-mono">{referral.code}</strong></p>
+        <Link to={`/e/${referral.code}`} className="font-bold text-forest underline-offset-2 hover:underline">Lihat halaman {brand.agentLabel.toLowerCase()} →</Link>
       </div>
     </div>
   )

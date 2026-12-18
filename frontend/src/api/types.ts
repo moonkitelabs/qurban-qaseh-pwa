@@ -192,6 +192,61 @@ export interface Agent {
   rejectionReason: string | null
 }
 
+// --- Halaman ejen (agent landing page) ---
+
+export type AgentPageStatus = 'draf' | 'menunggu_semakan' | 'diterbitkan' | 'ditolak' | 'diturunkan'
+export type AgentSocialKind = 'facebook' | 'instagram' | 'tiktok' | 'website'
+
+/** What an ejen fills into the fixed page template. Name, type and state come from the approved application. */
+export interface AgentPageContent {
+  logoUrl: string | null
+  coverUrl: string | null
+  /** max 120 characters */
+  tagline: string
+  /** "Mesej daripada kami", max 600 characters */
+  message: string
+  signatory: { name: string; position: string } | null
+  /** Programmes promoted, in order. Empty = every open programme. */
+  programmes: { programmeId: string; note: string }[]
+  /** max 6 */
+  gallery: GalleryItem[]
+  /** Opt-in contact for questions only. */
+  contact: { showWhatsapp: boolean; whatsapp: string; showEmail: boolean; email: string }
+  socials: { kind: AgentSocialKind; url: string }[]
+}
+
+export interface AgentPage {
+  agentCode: string
+  status: AgentPageStatus
+  /** What customers see. */
+  published: AgentPageContent | null
+  /** Pending changes awaiting review (phase 2). */
+  draft: AgentPageContent | null
+  reviewNote: string | null
+  submittedAt: string | null
+  publishedAt: string | null
+  reviewedBy: string | null
+}
+
+/** GET /agents/{code}/page — the public view. Never carries bank, registration or unpublished contact data. */
+export type AgentPublicPage =
+  | { active: false; code: string }
+  | {
+      active: true
+      code: string
+      orgName: string
+      orgType: OrgType
+      state: string
+      /** true when the ejen has not published their own page yet (generated starter content) */
+      starter: boolean
+      content: AgentPageContent
+      programmes: { programme: ProgrammeCard; note: string }[]
+      /** The programme from /e/{code}/{slug}, when it is open; also first in `programmes`. */
+      featuredSlug: string | null
+      /** The slug was given but that programme is closed or unknown. */
+      featuredClosed: boolean
+    }
+
 export interface ReferralLink {
   id: string
   agentCode: string
@@ -654,7 +709,7 @@ export interface AgentSummary {
 }
 
 export interface AgentLinkView extends ReferralLink {
-  /** Public URL to share, e.g. https://korbankasih.com/p/chad-2027?ref=KGS01 */
+  /** Public URL to share: the ejen page, e.g. https://korbankasih.com/e/KGS01/chad-2027 */
   url: string
   /** Same link as an in-app path (used by the demo to open it locally). */
   path: string

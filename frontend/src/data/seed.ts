@@ -6,8 +6,9 @@
 import { brand, antiScamText } from '@/brand'
 import { THEME_PRESETS } from '@/lib/color'
 import { CHAD_HIGHLIGHTS, defaultClosingKit, defaultProfile } from './content'
+import { seedAgentPages } from './agentPages'
 import type {
-  Agent, Animal, AuditLog, Booking, BookingStatus, ClosingKit, Commission, CommissionPayout, Customer, DistributionReport, OrganisationProfile,
+  Agent, AgentPage, Animal, AuditLog, Booking, BookingStatus, ClosingKit, Commission, CommissionPayout, Customer, DistributionReport, OrganisationProfile,
   Implementer, MediaItem, OrgType, PackageType, Payment, PaymentMethod, Programme, ReferralLink,
   Settings, StatusEvent, User,
 } from '@/api/types'
@@ -16,7 +17,7 @@ import { computeCommissionSen } from '@/lib/commission'
 import { bookingRef, payoutId, randomToken } from '@/lib/ids'
 import { chance, int, mulberry32, pick, weighted, type Rand } from '@/lib/rng'
 
-export const SEED_VERSION = 5
+export const SEED_VERSION = 6
 
 export interface DB {
   version: number
@@ -41,6 +42,8 @@ export interface DB {
   profile: OrganisationProfile
   /** Ejen sales kit. */
   closingKit: ClosingKit
+  /** Halaman ejen: one per agent that has submitted one; others get a generated starter page. */
+  agentPages: AgentPage[]
   seq: { booking: number; payout: number; id: number }
   /** Pending OTP challenges (mock only; real API hashes them server-side). */
   otps: { purpose: 'customer_login' | 'status_lookup'; subject: string; expiresAt: string; ref?: string }[]
@@ -395,7 +398,7 @@ export function createSeed(now = new Date()): DB {
   return {
     version: SEED_VERSION, seededAt: nowIso, customers, programmes, animals, agents, links, bookings, payments, commissions, payouts,
     implementers, media, reports, events, users, audit, settings,
-    profile: defaultProfile(nowIso), closingKit: defaultClosingKit(nowIso),
+    profile: defaultProfile(nowIso), closingKit: defaultClosingKit(nowIso), agentPages: seedAgentPages(nowIso),
     seq: { booking: seq + 40, payout: pSeq, id: idSeq }, otps: [],
   }
 }

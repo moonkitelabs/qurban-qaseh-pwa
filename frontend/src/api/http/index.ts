@@ -166,4 +166,8 @@ const uploads: Api['uploads'] = {
   },
 }
 
-export const httpApi: Api = { auth, customers, programmes, bookings, payments, status, agents, commissions, animals, media, reports, admin, settings, penganjur, exports: exportsApi, demo, content, uploads }
+const agentPages: Api['agentPages'] = {
+  getPublicAgentPage: (code, programmeSlug) => http.get(`/agents/${enc(code)}/page`, { programme: programmeSlug ?? undefined }),
+}
+
+export const httpApi: Api = { agentPages, auth, customers, programmes, bookings, payments, status, agents, commissions, animals, media, reports, admin, settings, penganjur, exports: exportsApi, demo, content, uploads }
