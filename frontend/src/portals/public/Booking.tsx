@@ -9,6 +9,7 @@ import { AntiScamNotice, VerifiedAgentChip } from '@/components/domain'
 import { OtpInput } from '@/components/inputs'
 import { Alert, Button, Checkbox, DefinitionList, ErrorState, Modal, RadioCard, Skeleton, Stepper, TextField, toast } from '@/components/ui'
 import { money, packageLabel } from '@/lib/format'
+import { pickPackage } from '@/lib/packages'
 import { namesFor } from '@/lib/allocation'
 import { EMAIL_RE, nameValid, normaliseEmail, phoneValid, spellingHint } from '@/lib/validators'
 import { clearReferral, setReferralNotice } from '@/lib/referral'
@@ -70,7 +71,7 @@ export default function Booking() {
   const { referral } = useReferral()
 
   const [step, setStep] = useState(0)
-  const [pkg, setPkg] = useState<PackageType>((params.get('pakej') as PackageType) || 'bahagian_lembu')
+  const [want, setPkg] = useState<PackageType>((params.get('pakej') as PackageType) || 'bahagian_lembu')
   const [qty, setQty] = useState(1)
   const [names, setNames] = useState<string[]>([''])
   const [showErrors, setShowErrors] = useState(false)
@@ -98,6 +99,8 @@ export default function Booking() {
   }, [rebookRef, customer.signedIn])
   useEffect(() => { if (customer.signedIn && customer.name && customer.name !== customer.email) setPayer((p) => (p.name ? p : { ...p, name: customer.name! })) }, [customer.signedIn, customer.name, customer.email])
 
+  // Only a package the programme offers: an old ?pakej=kambing link or a rebook falls back to its first package.
+  const pkg: PackageType = (prog.data && pickPackage(prog.data, want)) || want
   const needed = namesFor(pkg, qty)
   useEffect(() => { setNames((n) => (n.length === needed ? n : Array.from({ length: needed }, (_, i) => n[i] ?? ''))) }, [needed])
 
@@ -121,7 +124,7 @@ export default function Booking() {
 
   if (prog.isLoading) return <div className="container-page py-10"><Skeleton className="h-10 w-80" /><Skeleton className="mt-6 h-96" /></div>
   if (prog.error || !p) return <ErrorState error={prog.error} onRetry={() => prog.refetch()} />
-  if (p.isClosed || p.isFull) return (
+  if (p.isClosed || p.isFull || !p.packages.length) return (
     <div className="container-page max-w-xl py-12"><Alert tone="bad" title={p.isFull ? 'Kuota penuh' : 'Tempahan ditutup'}>{p.title} tidak lagi menerima tempahan.</Alert><Button className="mt-4" onClick={() => nav('/program')}>Lihat program lain</Button></div>
   )
 

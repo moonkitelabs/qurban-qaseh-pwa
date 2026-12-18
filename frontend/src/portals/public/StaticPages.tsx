@@ -4,12 +4,17 @@ import { Alert } from '@/components/ui'
 import { WhatsAppButton } from '@/components/domain'
 import { brand } from '@/brand'
 import { FAQ } from './faq'
+import { api, type PackageType } from '@/api'
+import { useApi } from '@/app/query'
+import { animalsWord, offeredTypes } from '@/lib/packages'
 import NotFound from './NotFound'
+
+/** The animals answer follows the open programmes' packages (e.g. lembu only this season). */
+const animalsFaq = (types: PackageType[]) => ({ q: 'Apakah jenis haiwan korban?', a: `${animalsWord(types)} yang sihat, cukup umur dan memenuhi syarat syarak, dibeli dari pasaran ternakan tempatan di negara program.` })
 
 const EXTRA_FAQ = [
   { q: 'Bilakah haiwan disembelih?', a: 'Pada 10 hingga 13 Zulhijjah, iaitu Hari Raya Aidiladha dan hari-hari tasyrik (1448H dijangka 16 hingga 19 Mei 2027, tertakluk kepada pengumuman rasmi). Tarikh sebenar setiap program dipaparkan di halaman program.' },
   { q: 'Siapa yang menerima daging korban?', a: 'Keluarga fakir, miskin, anak yatim, pelajar tahfiz, komuniti Islam dan masyarakat setempat di kawasan program, melalui kerjasama dengan pihak berautoriti Islam dan rangkaian tempatan.' },
-  { q: 'Apakah jenis haiwan korban?', a: 'Lembu dan kambing yang sihat, cukup umur dan memenuhi syarat syarak, dibeli dari pasaran ternakan tempatan di negara program.' },
   { q: 'Apakah yang termasuk dalam harga?', a: 'Harga ditetapkan mengikut kos semasa di negara program dan meliputi pembelian haiwan, penyembelihan, agihan, logistik serta dokumentasi (video, foto, laporan dan sijil).' },
   { q: 'Bagaimana jika bayaran saya gagal?', a: 'Tiada wang dipotong jika bayaran gagal. Anda boleh cuba semula atau menukar kaedah bayaran dari halaman keputusan bayaran. Pautan bayaran sah selama 48 jam.' },
   { q: 'Bolehkah saya membatalkan tempahan?', a: 'Pembatalan dan bayaran balik tertakluk kepada polisi bayaran balik. Selepas haiwan disembelih, bayaran balik tidak boleh dibuat.' },
@@ -17,13 +22,15 @@ const EXTRA_FAQ = [
 ]
 
 export function FaqPage() {
+  const types = offeredTypes(useApi(['programmes'], api.programmes.listProgrammes).data)
+  const extra = [...EXTRA_FAQ.slice(0, 2), animalsFaq(types), ...EXTRA_FAQ.slice(2)]
   return (
     <div className="container-page max-w-3xl py-10">
       <Seo title="Soalan lazim" description={`Jawapan kepada soalan lazim tentang program qurban luar negara ${brand.name}: hukum, siapa boleh sertai, bayaran, bukti dan qurban untuk arwah.`} path="/soalan-lazim" />
       <h1 className="text-3xl font-extrabold">Soalan lazim</h1>
       <p className="mt-2 text-text-2">Tidak menemui jawapan anda? Hubungi kami melalui WhatsApp.</p>
       <div className="mt-6 space-y-3">
-        {[...FAQ, ...EXTRA_FAQ].map((f) => (
+        {[...FAQ, ...extra].map((f) => (
           <details key={f.q} className="group rounded-card border border-line bg-white">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 font-bold">{f.q}<span className="text-xl text-forest transition-transform group-open:rotate-45" aria-hidden>+</span></summary>
             <p className="px-5 pb-5 text-sm leading-relaxed text-text-2">{f.a}</p>

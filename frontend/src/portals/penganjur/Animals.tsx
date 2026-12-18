@@ -25,14 +25,17 @@ function StatusSelect({ a }: { a: AnimalRow }) {
 function NewAnimalModal({ onClose }: { onClose: () => void }) {
   const progs = useApi(['all-programmes'], api.programmes.listAllProgrammes)
   const [programmeId, setP] = useState('')
-  const [type, setType] = useState<AnimalType>('lembu')
+  const [want, setType] = useState<AnimalType>('lembu')
   const [cost, setCost] = useState('')
+  // Kambing only for a programme that offers a Kambing package.
+  const goat = !!progs.data?.find((p) => p.id === programmeId)?.packages.some((k) => k.type === 'kambing')
+  const type: AnimalType = goat ? want : 'lembu'
   const m = useApiMutation(() => api.animals.createAnimal({ programmeId, type, localCost: cost ? Number(cost) : null }), { success: (a) => `Haiwan ${a.tag} ditambah`, onSuccess: onClose })
   return (
     <Modal open onClose={onClose} title="Tambah haiwan" footer={<><Button variant="ghost" onClick={onClose}>Batal</Button><Button disabled={!programmeId} loading={m.isPending} onClick={() => m.mutate(undefined)}>Tambah</Button></>}>
       <div className="space-y-4">
         <SelectField label="Program" value={programmeId} onChange={(e) => setP(e.target.value)}><option value="">Pilih program</option>{progs.data?.filter((p) => p.status !== 'selesai').map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</SelectField>
-        <div className="grid grid-cols-2 gap-2"><RadioCard name="t" checked={type === 'lembu'} onSelect={() => setType('lembu')} title="Lembu" description="7 bahagian" /><RadioCard name="t" checked={type === 'kambing'} onSelect={() => setType('kambing')} title="Kambing" description="1 nama" /></div>
+        {goat && <div className="grid grid-cols-2 gap-2"><RadioCard name="t" checked={type === 'lembu'} onSelect={() => setType('lembu')} title="Lembu" description="7 bahagian" /><RadioCard name="t" checked={type === 'kambing'} onSelect={() => setType('kambing')} title="Kambing" description="1 nama" /></div>}
         <TextField label="Kos tempatan (pilihan)" type="number" value={cost} onChange={(e) => setCost(e.target.value)} hint="Untuk rekod dalaman sahaja" />
         <Alert>Tag dijana secara automatik mengikut awalan program. Haiwan biasanya dicipta automatik apabila tempahan dibayar.</Alert>
       </div>

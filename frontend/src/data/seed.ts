@@ -17,7 +17,7 @@ import { computeCommissionSen } from '@/lib/commission'
 import { bookingRef, payoutId, randomToken } from '@/lib/ids'
 import { chance, int, mulberry32, pick, weighted, type Rand } from '@/lib/rng'
 
-export const SEED_VERSION = 7
+export const SEED_VERSION = 8
 
 export interface DB {
   version: number
@@ -133,18 +133,19 @@ export function createSeed(now = new Date()): DB {
     packages: [
       { type: 'bahagian_lembu', priceSen: prices[0] * 100, quota: quotas[0], sold: 0, held: 0 },
       { type: 'seekor_lembu', priceSen: prices[0] * 700, quota: quotas[1], sold: 0, held: 0 },
-      { type: 'kambing', priceSen: prices[2] * 100, quota: quotas[2], sold: 0, held: 0 },
+      // Kambing only when given a quota: the client offers lembu only in 1448H.
+      ...(quotas[2] > 0 ? [{ type: 'kambing' as const, priceSen: prices[2] * 100, quota: quotas[2], sold: 0, held: 0 }] : []),
     ],
   })
   // 1448H: Chad only (client decision, Dec 2026). Prices are demo values until the organiser sets them.
   const programmes: Programme[] = [
     mk({ id: 'prg-td27', slug: 'chad-2027', title: 'Qurban Chad 2027', country: 'Chad', region: "N'Djamena, Chari-Baguirmi, Hadjer-Lamis & Mayo-Kebbi", implementerId: 'imp-td', tagPrefix: 'C-', localCostPerCow: 210000, localCurrency: 'XAF',
-      description: 'Daging qurban diagihkan kepada keluarga fakir, miskin, anak yatim dan pelajar tahfiz di lebih 100 lokasi kampung dan bandar dalam 4 wilayah di Chad, Afrika Tengah. Program dilaksanakan bersama majlis hal ehwal Islam Chad dan rangkaian tempatan yang dipercayai. Setiap haiwan bertag dan disembelih dengan nama peserta dibacakan.' }, [320, 2240, 650], [1050, 25, 150]),
+      description: 'Daging qurban diagihkan kepada keluarga fakir, miskin, anak yatim dan pelajar tahfiz di lebih 100 lokasi kampung dan bandar dalam 4 wilayah di Chad, Afrika Tengah. Program dilaksanakan bersama majlis hal ehwal Islam Chad dan rangkaian tempatan yang dipercayai. Setiap haiwan bertag dan disembelih dengan nama peserta dibacakan.' }, [320, 2240, 650], [1050, 25, 0]),
     mk({ id: 'prg-td27b', slug: 'chad-2027-ouaddai', title: 'Qurban Chad 2027 · Wilayah Ouaddaï', country: 'Chad', region: 'Abéché & kawasan sekitar, Ouaddaï', implementerId: 'imp-td', tagPrefix: 'CO-', status: 'draf',
-      description: 'Fasa kedua program Chad untuk komuniti di wilayah timur Ouaddaï, termasuk keluarga pelarian di sekitar Abéché. Program masih dalam penyediaan.' }, [340, 2380, 680], [210, 5, 40]),
+      description: 'Fasa kedua program Chad untuk komuniti di wilayah timur Ouaddaï, termasuk keluarga pelarian di sekitar Abéché. Program masih dalam penyediaan.' }, [340, 2380, 680], [210, 5, 0]),
     mk({ id: 'prg-td26', slug: 'chad-2026', title: 'Qurban Chad 2026', country: 'Chad', region: "N'Djamena & Chari-Baguirmi", implementerId: 'imp-td', tagPrefix: 'CM-', status: 'selesai', season: '1447H',
       slaughterStart: '2026-05-27', slaughterEnd: '2026-05-30', opensAt: '2026-01-10T00:00:00+08:00', closesAt: '2026-05-15T23:59:00+08:00', createdAt: '2026-01-05T00:00:00+08:00',
-      description: 'Program musim lepas. Daging qurban diagihkan kepada keluarga Muslim di sekitar N\'Djamena dan Chari-Baguirmi.' }, [300, 2100, 620], [140, 4, 30]),
+      description: 'Program musim lepas. Daging qurban diagihkan kepada keluarga Muslim di sekitar N\'Djamena dan Chari-Baguirmi.' }, [300, 2100, 620], [140, 4, 0]),
   ]
   const prgById = Object.fromEntries(programmes.map((p) => [p.id, p]))
 
@@ -235,8 +236,10 @@ export function createSeed(now = new Date()): DB {
       agentCode = weighted(r, [['KGS01', 30], ['YIK02', 20], ['MAF03', 26], ['PPM04', 18], ['NGO05', 6]] as [string, number][])
       if (agentCode === 'NGO05' && age < 10) agentCode = 'KGS01' // suspended 10 days ago
     }
-    const pkg = weighted(r, [['bahagian_lembu', 86], ['seekor_lembu', 4], ['kambing', 10]] as [PackageType, number][])
-    const qty = pkg === 'bahagian_lembu' ? weighted(r, [[1, 64], [2, 22], [3, 8], [4, 3], [5, 2], [6, 1]] as [number, number][]) : 1
+    // Same draw as before (keeps the PRNG sequence and sample refs); a former kambing draw becomes 1 share.
+    const drawn = weighted(r, [['bahagian_lembu', 86], ['seekor_lembu', 4], ['kambing', 10]] as [PackageType, number][])
+    const pkg: PackageType = drawn === 'kambing' ? 'bahagian_lembu' : drawn
+    const qty = drawn === 'bahagian_lembu' ? weighted(r, [[1, 64], [2, 22], [3, 8], [4, 3], [5, 2], [6, 1]] as [number, number][]) : 1
     let status: BookingStatus = weighted(r, [['dibayar', 85], ['gagal', 5], ['tamat_tempoh', 6], ['dibatalkan', 1]] as [BookingStatus, number][])
     if (age < 1.7 && chance(r, 0.45)) status = 'menunggu_bayaran'
     if (status === 'tamat_tempoh' && age < 2) status = 'dibayar'

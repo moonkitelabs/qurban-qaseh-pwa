@@ -11,6 +11,7 @@ import { Photo } from '@/components/Photo'
 import { AntiScamNotice, OrgLogo, VerifiedAgentChip } from '@/components/domain'
 import { Alert, ButtonLink, ErrorState, Skeleton, btnClass, cx } from '@/components/ui'
 import { joinList, orgTypeLabel } from '@/lib/format'
+import { offeredTypes } from '@/lib/packages'
 import { ProgrammeCard, SectionTitle, howItWorks } from './shared'
 
 /** Malaysian number as typed by the ejen → wa.me format (60…). */
@@ -157,7 +158,7 @@ export function ActivePage({ p, preview }: { p: Extract<AgentPublicPage, { activ
         <div className="container-page">
           <SectionTitle eyebrow="Cara menempah" title="Empat langkah mudah" center />
           <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {howItWorks(countries).map((s, i) => (
+            {howItWorks(countries, offeredTypes(p.programmes.map((x) => x.programme))).map((s, i) => (
               <li key={s.title} className="rounded-card border border-line bg-white p-5">
                 <span className="grid size-10 place-items-center rounded-xl bg-forest text-gold" aria-hidden><s.icon className="size-5" /></span>
                 <h3 className="mt-3 font-extrabold">{i + 1}. {s.title}</h3>

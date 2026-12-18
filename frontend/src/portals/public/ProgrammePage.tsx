@@ -10,7 +10,14 @@ import { IconBadge } from '@/components/ContentIcon'
 import { Photo } from '@/components/Photo'
 import { Button, ErrorState, Placeholder, ProgressBar, RadioCard, Skeleton } from '@/components/ui'
 import { fmtDate, fmtRange, money, packageLabel } from '@/lib/format'
+import { pickPackage } from '@/lib/packages'
 import NotFound from './NotFound'
+
+/** "20 lembu · 50 kambing", leaving out an animal the programme does not offer. */
+function quotaText(p: { cattleQuota: number; goatQuota: number; packages: { type: PackageType }[] }) {
+  const cattle = p.packages.some((x) => x.type !== 'kambing'), goat = p.packages.some((x) => x.type === 'kambing')
+  return [cattle && `${p.cattleQuota} lembu`, goat && `${p.goatQuota} kambing`].filter(Boolean).join(' · ') || '-'
+}
 
 const INCLUDED: Record<PackageType, string[]> = {
   bahagian_lembu: ['1 nama peserta bagi setiap bahagian', 'Video sembelihan lembu anda', 'Laporan agihan & sijil digital'],
@@ -23,15 +30,17 @@ export default function ProgrammePage() {
   const q = useApi(['programme', slug], () => api.programmes.getProgramme(slug))
   const { referral } = useReferral()
   const nav = useNavigate()
-  const [pkg, setPkg] = useState<PackageType>('bahagian_lembu')
+  const [want, setPkg] = useState<PackageType>('bahagian_lembu')
 
   if (q.isLoading) return <div className="container-page py-10"><Skeleton className="h-8 w-72" /><Skeleton className="mt-6 h-96" /></div>
   if (q.error && (q.error as { code?: string }).code === 'NOT_FOUND') return <NotFound />
   if (q.error || !q.data) return <ErrorState error={q.error} onRetry={() => q.refetch()} />
   const p = q.data
-  const closed = p.isClosed
-  const full = p.isFull
-  const selected = p.packages.find((x) => x.type === pkg)!
+  // Only the packages the programme offers (e.g. no Kambing this season); fall back to its first one.
+  const pkg = pickPackage(p, want) ?? 'bahagian_lembu'
+  const selected = p.packages.find((x) => x.type === pkg)
+  const closed = p.isClosed || !selected
+  const full = p.isFull && !!selected
   const bookHref = `/tempah/${p.slug}?pakej=${pkg}`
 
   return (
@@ -52,7 +61,7 @@ export default function ProgrammePage() {
           <p className="mt-6 leading-relaxed text-text-2">{p.description}</p>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            {[[CalendarDays, 'Tarikh sembelihan', fmtRange(p.slaughterStart, p.slaughterEnd)], [Clock, 'Tempahan ditutup', fmtDate(p.closesAt)], [Package, 'Kuota', `${p.cattleQuota} lembu · ${p.goatQuota} kambing`]].map(([I, l, v]) => {
+            {[[CalendarDays, 'Tarikh sembelihan', fmtRange(p.slaughterStart, p.slaughterEnd)], [Clock, 'Tempahan ditutup', fmtDate(p.closesAt)], [Package, 'Kuota', quotaText(p)]].map(([I, l, v]) => {
               const Icon = I as typeof Clock
               return (
                 <div key={l as string} className="rounded-card border border-line bg-white p-4">
@@ -119,8 +128,8 @@ export default function ProgrammePage() {
                   })}
                 </fieldset>
                 <div className="mt-4">
-                  <div className="mb-1.5 flex justify-between text-xs font-semibold text-text-2"><span>{selected.sold} ditempah</span><span>Kuota {selected.quota}</span></div>
-                  <ProgressBar value={selected.sold + selected.held} max={selected.quota} label="Kuota pakej" />
+                  <div className="mb-1.5 flex justify-between text-xs font-semibold text-text-2"><span>{selected!.sold} ditempah</span><span>Kuota {selected!.quota}</span></div>
+                  <ProgressBar value={selected!.sold + selected!.held} max={selected!.quota} label="Kuota pakej" />
                 </div>
                 <ul className="mt-4 space-y-1.5 text-sm text-text-2">
                   {INCLUDED[pkg].map((i) => <li key={i} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />{i}</li>)}
@@ -137,7 +146,7 @@ export default function ProgrammePage() {
       {!closed && !full && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(26,24,64,0.08)] backdrop-blur lg:hidden">
           <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
-            <div className="min-w-0"><p className="text-xs text-text-3">{packageLabel[pkg]}</p><p className="text-lg font-extrabold text-forest">{money(selected.priceSen)}</p></div>
+            <div className="min-w-0"><p className="text-xs text-text-3">{packageLabel[pkg]}</p><p className="text-lg font-extrabold text-forest">{money(selected!.priceSen)}</p></div>
             <Button variant="accent" onClick={() => document.getElementById('tempah')?.scrollIntoView({ behavior: 'smooth' })}>Tempah</Button>
           </div>
         </div>

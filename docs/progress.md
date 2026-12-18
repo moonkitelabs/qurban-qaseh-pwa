@@ -1,5 +1,19 @@
 # Progress
 
+## 2026-12-19: Lembu only (packages follow the programme)
+
+The client sells lembu only in 1448H. Kambing stays in the code; the organiser offers it again by giving the Kambing package a price.
+
+- `frontend/src/lib/packages.ts`: `pickPackage`, `offeredTypes`, `packagesPhrase`, `animalsWord`. Screens use the programme's own `packages` and never assume a type.
+- Public: the Lembu/Kambing filter (Home, /program) appears only when open programmes offer both; the quota line leaves out an animal not offered; the card's "Harga dari" caption follows the cheapest package; how-it-works (Home, ejen page) and the FAQ animal answer follow the offered packages.
+- Fixed crashes: `/tempah/{slug}?pakej=kambing` (old link or rebook) and a programme without Bahagian lembu now fall back to the first offered package.
+- Penganjur: Kambing price hint ("Kosongkan harga…"), "Kuota kambing" shown only when Kambing is priced (saved as 0 otherwise); "Tambah haiwan" offers Kambing only for a programme that sells it; the dashboard tile reads "Bahagian lembu dijual" when no goat is offered or sold. A package with bookings cannot be dropped (422; close it with quota = booked).
+- Seed v8: Chad programmes (1447H, 1448H, Ouaddaï draft) without Kambing; former goat bookings become single shares (same PRNG sequence, so sample refs are unchanged).
+- Contract: "Packages offered" note (§3.3) and the `saveProgramme` rule.
+- Checks: 26 browser checks at 1440 and 375 px (lembu-only views, the fallback link, re-offering and removing Kambing, the drop guard); script 10, phase 1 and 2 suites rerun.
+
+Note: the Chad programme highlight "Chad terkenal dengan penternakan lembu, kambing…" is editable programme content and still mentions kambing as a fact about the country.
+
 ## 2026-12-19: Halaman ejen, phase 3 (sharing and promotion)
 
 - **Share card:** `/e/{CODE}` and `/e/{CODE}/{slug}` are rewritten (`frontend/vercel.json`) to the Vercel function `frontend/api/e.ts`. It serves `index.html` with the ejen's `<title>`, description, `og:title`, `og:description`, `og:url`, `og:image` and `twitter:card`, so WhatsApp and Facebook previews show the organisation. Data comes from the public `GET /api/agents/{code}/page` (2.5 s timeout); the CDN keeps the result for 5 minutes. In mock mode, for inactive ejen, or when the API fails, the plain `index.html` is served, so the link always works. The image is the first absolute raster URL of the cover, the featured programme cover and the logo (data: URLs and SVG are skipped, as WhatsApp ignores them).

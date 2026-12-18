@@ -1,6 +1,7 @@
 import { db, tx, nextId } from '@/store/db'
 import type { Programme, ProgrammeCard, ProgrammeInput, ProgrammeStatus } from '../types'
 import { audit, delay, fail, programmeCard, requireRole } from './_util'
+import { packageLabel } from '@/lib/format'
 
 /** GET /api/programmes — only `dibuka` programmes. */
 export async function listProgrammes(): Promise<ProgrammeCard[]> {
@@ -51,6 +52,9 @@ export async function saveProgramme(id: string | null, input: ProgrammeInput): P
       d.programmes.push(p)
       audit(d, `Cipta program ${p.title}`, publish ? 'Diterbitkan terus' : 'Disimpan sebagai draf')
     } else {
+      // A package with bookings cannot be dropped (its bookings and animals refer to it): close it by setting quota = sold.
+      const dropped = p.packages.find((o) => o.sold + o.held > 0 && !packages.some((pk) => pk.type === o.type))
+      if (dropped) fail('VALIDATION_ERROR', `${packageLabel[dropped.type]} sudah ditempah dan tidak boleh dibuang. Tetapkan kuota sama dengan jumlah ditempah (${dropped.sold + dropped.held}) untuk menutupnya.`, 422, { packages: `${packageLabel[dropped.type]} sudah ditempah` })
       const before = p.status
       Object.assign(p, rest)
       p.packages = packages.map((pk) => {

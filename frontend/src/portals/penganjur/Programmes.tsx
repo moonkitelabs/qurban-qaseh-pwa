@@ -61,7 +61,8 @@ export function ProgrammeForm() {
     if (!p) return
     setF({ ...p, slaughterStart: dateOnly(p.slaughterStart), slaughterEnd: dateOnly(p.slaughterEnd), opensAt: dateOnly(p.opensAt), closesAt: dateOnly(p.closesAt), packages: (['bahagian_lembu', 'seekor_lembu', 'kambing'] as PackageType[]).map((t) => { const k = p.packages.find((x) => x.type === t); return { type: t, priceSen: k?.priceSen ?? 0, quota: k?.quota ?? 0 } }), publish: p.status !== 'draf' })
   }, [existing.data])
-  const save = useApiMutation((publish: boolean) => api.programmes.saveProgramme(id ?? null, { ...f, publish, packages: f.packages.filter((k) => k.priceSen > 0) }), {
+  const goatOffered = f.packages.some((k) => k.type === 'kambing' && k.priceSen > 0)
+  const save = useApiMutation((publish: boolean) => api.programmes.saveProgramme(id ?? null, { ...f, publish, goatQuota: goatOffered ? f.goatQuota : 0, packages: f.packages.filter((k) => k.priceSen > 0) }), {
     success: (p) => p.status === 'dibuka' ? `${p.title} diterbitkan dan kini dipaparkan di laman awam` : `${p.title} disimpan sebagai draf`,
     onSuccess: () => nav('/penganjur/program'),
   })
@@ -119,10 +120,10 @@ export function ProgrammeForm() {
               <TextField label="Sembelihan tamat" type="date" value={f.slaughterEnd} onChange={(e) => set('slaughterEnd', e.target.value)} />
             </div>
           </Card>
-          <Card><CardHeader title="Pakej & kuota" subtitle="Kosongkan harga untuk tidak menawarkan pakej. Kuota dalam unit: bahagian, lembu atau kambing." />
+          <Card><CardHeader title="Pakej & kuota" subtitle="Kosongkan harga untuk tidak menawarkan pakej: pakej itu tidak dipaparkan kepada pelanggan. Kuota dalam unit: bahagian, lembu atau kambing." />
             <div className="divide-y divide-line">{f.packages.map((k, i) => (
               <div key={k.type} className="grid gap-3 p-5 sm:grid-cols-[1fr_160px_120px] sm:items-end">
-                <p className="font-bold sm:pb-2.5">{packageLabel[k.type]}</p>
+                <div className="sm:pb-2.5"><p className="font-bold">{packageLabel[k.type]}</p>{k.type === 'kambing' && <p className="text-xs text-text-3">Kosongkan harga jika kambing tidak ditawarkan musim ini.</p>}</div>
                 <TextField label="Harga (RM)" type="number" min={0} value={k.priceSen ? k.priceSen / 100 : ''} onChange={(e) => setPkg(i, { priceSen: Math.round(Number(e.target.value) * 100) })} />
                 <TextField label="Kuota" type="number" min={0} value={k.quota || ''} onChange={(e) => setPkg(i, { quota: Number(e.target.value) })} />
               </div>
@@ -132,7 +133,7 @@ export function ProgrammeForm() {
           <Card><CardHeader title="Operasi & SEO" />
             <div className="grid gap-4 p-5 md:grid-cols-2">
               <TextField label="Kuota lembu" type="number" value={f.cattleQuota || ''} onChange={(e) => set('cattleQuota', Number(e.target.value))} />
-              <TextField label="Kuota kambing" type="number" value={f.goatQuota || ''} onChange={(e) => set('goatQuota', Number(e.target.value))} />
+              {goatOffered && <TextField label="Kuota kambing" type="number" value={f.goatQuota || ''} onChange={(e) => set('goatQuota', Number(e.target.value))} />}
               <TextField label="Awalan tag haiwan" value={f.tagPrefix} error={err.tagPrefix} onChange={(e) => set('tagPrefix', e.target.value.toUpperCase())} hint="cth. SM menjadi SM-001" className="font-mono" maxLength={3} />
               <TextField label="Kos tempatan seekor lembu (dalaman)" type="number" value={f.localCostPerCow ?? ''} onChange={(e) => set('localCostPerCow', e.target.value ? Number(e.target.value) : null)} hint={f.localCurrency ?? 'Mata wang tempatan'} />
               <TextField label="Tajuk SEO" value={f.seoTitle} onChange={(e) => set('seoTitle', e.target.value)} />

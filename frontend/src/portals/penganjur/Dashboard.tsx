@@ -12,16 +12,21 @@ const ACTION_ICON = { animal_ready: <Beef className="size-5" />, payment_failed:
 
 export default function Dashboard() {
   const q = useApi(['penganjur-summary'], api.penganjur.getPenganjurSummary)
+  const progs = useApi(['all-programmes'], api.programmes.listAllProgrammes)
   if (q.isLoading) return <SkeletonPage />
   if (q.error || !q.data) return <ErrorState error={q.error} onRetry={() => q.refetch()} />
   const s = q.data
+  // Show kambing only when a current programme offers it or some were sold.
+  const goat = s.goatsSold > 0 || !!progs.data?.some((p) => p.status !== 'selesai' && p.packages.some((k) => k.type === 'kambing'))
   return (
     <>
       <Seo title="Papan pemuka · Penganjur" noindex />
       <PageHeader eyebrow="Penganjur · Aidiladha 1448H" title="Papan pemuka" subtitle="Kutipan, haiwan, ejen dan tindakan yang perlu diambil musim ini." />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile tone="forest" label="Jumlah kutipan" value={money(s.collectedSen)} hint={`${s.awaitingPayment} tempahan menunggu bayaran`} icon={<CircleDollarSign className="size-5" />} />
-        <StatTile label="Bahagian & kambing dijual" value={`${num(s.sharesSold)} · ${num(s.goatsSold)}`} hint="Bahagian lembu · kambing" icon={<Beef className="size-5" />} />
+        {goat
+          ? <StatTile label="Bahagian & kambing dijual" value={`${num(s.sharesSold)} · ${num(s.goatsSold)}`} hint="Bahagian lembu · kambing" icon={<Beef className="size-5" />} />
+          : <StatTile label="Bahagian lembu dijual" value={num(s.sharesSold)} hint="Termasuk seekor lembu (7 bahagian)" icon={<Beef className="size-5" />} />}
         <StatTile label="Pelanggan unik" value={num(s.uniqueCustomers)} hint="Pembayar musim ini, mengikut e-mel" icon={<Users className="size-5" />} />
         <StatTile label="Melalui ejen" value={money(s.agentShareSen)} hint={`${pct(s.agentSharePct)} daripada kutipan`} icon={<Store className="size-5" />} />
         <StatTile label="Komisen terkumpul" value={money(s.commissionAccruedSen)} hint="Semua ejen, musim ini" icon={<HandCoins className="size-5" />} />

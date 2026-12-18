@@ -10,6 +10,7 @@ import { Photo } from '@/components/Photo'
 import { ButtonLink, FilterChips, Placeholder, Skeleton, ErrorState } from '@/components/ui'
 import { brand } from '@/brand'
 import { joinList } from '@/lib/format'
+import { offeredTypes, offersCattle, offersGoat } from '@/lib/packages'
 import { ProgrammeCard, SectionTitle, howItWorks } from './shared'
 import { FAQ } from './faq'
 
@@ -43,8 +44,11 @@ export default function Home() {
   const prof = useOrganisationProfile()
   const pr = prof.data
   const countries = joinList(progs.data?.map((p) => p.country) ?? [])
-  const STEPS = howItWorks(countries)
-  const list = progs.data?.filter((p) => filter === 'semua' || p.packages.some((pk) => (filter === 'kambing' ? pk.type === 'kambing' : pk.type !== 'kambing') && pk.quota - pk.sold - pk.held > 0))
+  const types = offeredTypes(progs.data)
+  const STEPS = howItWorks(countries, types)
+  // The animal filter only makes sense when open programmes offer both lembu and kambing.
+  const showFilter = offersCattle(types) && offersGoat(types)
+  const list = progs.data?.filter((p) => !showFilter || filter === 'semua' || p.packages.some((pk) => (filter === 'kambing' ? pk.type === 'kambing' : pk.type !== 'kambing') && pk.quota - pk.sold - pk.held > 0))
   return (
     <>
       <Seo title={`Qurban luar negara 2027${countries ? ` · ${countries}` : ''}`} description={`${brand.tagline}${pr ? ` oleh ${pr.name}` : ''}. Qurban${countries ? ` di ${countries}` : ' luar negara'} untuk Aidiladha 1448H. Tiada akaun diperlukan, bayar penuh dengan FPX atau DuitNow QR, dan terima video, laporan agihan serta sijil digital.`} path="/" />
@@ -76,7 +80,7 @@ export default function Home() {
             <p className="mb-2 text-xs font-bold uppercase tracking-wider text-forest-muted">Aidiladha 1448H</p>
             <h2 id="program-title" className="text-2xl font-extrabold sm:text-3xl">Program dibuka</h2>
           </div>
-          <FilterChips label="Tapis jenis haiwan" value={filter} onChange={setFilter} options={[{ id: 'semua', label: 'Semua' }, { id: 'lembu', label: 'Lembu' }, { id: 'kambing', label: 'Kambing' }]} />
+          {showFilter && <FilterChips label="Tapis jenis haiwan" value={filter} onChange={setFilter} options={[{ id: 'semua', label: 'Semua' }, { id: 'lembu', label: 'Lembu' }, { id: 'kambing', label: 'Kambing' }]} />}
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {progs.isLoading && Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-96" />)}

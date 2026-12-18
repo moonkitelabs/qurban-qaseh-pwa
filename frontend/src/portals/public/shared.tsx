@@ -1,20 +1,24 @@
 import { Link } from 'react-router'
 import { CalendarDays, Camera, Image as ImageIcon, ListChecks, MapPin, Users, Wallet } from 'lucide-react'
-import type { ProgrammeCard as PC } from '@/api/types'
+import type { PackageType, ProgrammeCard as PC } from '@/api/types'
+import { packagesPhrase } from '@/lib/packages'
 import { fmtDate, money } from '@/lib/format'
 import { Placeholder, ProgressBar, cx } from '@/components/ui'
 import { StatusChip } from '@/components/StatusChip'
 
 /** The four booking steps, shown on Home and the ejen page. */
-export const howItWorks = (countries: string) => [
-  { icon: ListChecks, title: 'Pilih program', text: `${countries ? `${countries}. ` : ''}Bahagian lembu, seekor lembu atau kambing.` },
+export const howItWorks = (countries: string, types: PackageType[]) => [
+  { icon: ListChecks, title: 'Pilih program', text: `${countries ? `${countries}. ` : ''}${packagesPhrase(types)}`.trim() },
   { icon: Users, title: 'Isi nama peserta', text: 'Satu nama bagi setiap bahagian. Boleh untuk diri sendiri, keluarga dan arwah. Tiada akaun diperlukan.' },
   { icon: Wallet, title: 'Bayar (FPX / DuitNow QR)', text: 'FPX atau DuitNow QR di halaman bayaran rasmi atas nama penganjur.' },
   { icon: Camera, title: 'Terima bukti', text: 'Video sembelihan, foto, laporan agihan dan sijil digital untuk setiap nama.' },
 ]
 
+const FROM_UNIT: Record<PackageType, string> = { bahagian_lembu: 'sebahagian lembu (1/7)', seekor_lembu: 'seekor lembu', kambing: 'seekor kambing' }
+
 export function ProgrammeCard({ p }: { p: PC }) {
   const share = p.packages.find((x) => x.type === 'bahagian_lembu')
+  const cheapest = p.packages.reduce<PC['packages'][number] | null>((m, x) => (!m || x.priceSen < m.priceSen ? x : m), null)
   return (
     <article className="group flex flex-col overflow-hidden rounded-card border border-line bg-white transition-shadow hover:shadow-lg">
       <Link to={`/p/${p.slug}`} className="flex flex-1 flex-col focus-visible:outline-offset-[-3px]">
@@ -30,7 +34,7 @@ export function ProgrammeCard({ p }: { p: PC }) {
             <div>
               <p className="text-xs text-text-3">Harga dari</p>
               <p className="text-xl font-extrabold text-forest">{money(p.priceFromSen)}</p>
-              <p className="text-xs text-text-3">sebahagian lembu (1/7)</p>
+              {cheapest && <p className="text-xs text-text-3">{FROM_UNIT[cheapest.type]}</p>}
             </div>
             <p className="flex items-center gap-1 text-xs font-semibold text-text-2"><CalendarDays className="size-3.5" aria-hidden /> Tutup {fmtDate(p.closesAt)}</p>
           </div>
