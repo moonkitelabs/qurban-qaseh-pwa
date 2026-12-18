@@ -1,5 +1,27 @@
 # Progress
 
+## 2026-12-19: Halaman ejen, phase 2 (editing and review)
+
+- Shared rules in `frontend/src/lib/agentPage.ts`: limits, `validatePageContent` (logo and tagline required; lengths; ≤ 6 photos; social links on https with Facebook/Instagram/TikTok hosts checked; mobile number for WhatsApp), `pageFlags` (payment wording, `RM` prices, links and phone numbers in text, bank-account-like digits, outside websites), `changedKeys`, `resolveProgrammes`.
+- Application: new step 3 "Halaman ejen" (`components/AgentPageEditor.tsx`) with live flags and a full preview. Images go to `POST /applications/uploads` (unauthenticated; `UploaderContext` in `components/editors.tsx`). The page is stored `menunggu_semakan`, published when the application is approved (also when Admin changes the code), and marked `ditolak` when it is rejected.
+- Ejen portal → **Halaman saya** (`/agen/halaman`): edit, save draft, submit, withdraw, discard. The published version stays live during review. Taken-down pages are read-only. Starter-page ejen must upload a logo before the first submission.
+- Admin → **Halaman ejen** (`/admin/halaman-ejen`), with a nav badge: tabs by status, flags, changed fields, a draft/published switch in the preview; approve, reject (note), take down (note), restore. Kelulusan ejen shows the applicant's page with a preview and flags.
+- Uploads: purposes `agent_logo`, `agent_cover`, `agent_gallery`; role `agen` may upload those. `DELETE` helper added to the HTTP client.
+- Seed (`SEED_VERSION` 7): monogram logos on the demo pages; YIK02 has a pending edit with three flags; PBPJ and MARB applications carry pages.
+- Contract: `GET /agen/page`, `PUT`/`DELETE /agen/page/draft`, `POST /agen/page/submit` · `/withdraw`, `GET /admin/agent-pages`, `POST /admin/agent-pages/{code}/approve` · `/reject` · `/takedown` · `/restore`, `POST /applications/uploads`, `page` in `POST /agent-applications`, page effects of approve and reject.
+
+Checks:
+- Build passes with zero TypeScript errors; lint has no errors; the ANGKASA/keahlian/membership search finds nothing.
+- Headless Chromium, 25 checks:
+  - the ejen edits, saves and submits; the preview shows the draft and the live page is unchanged;
+  - Admin sees the flags, a rejection needs a note, rejecting keeps the published version, and approving publishes;
+  - takedown makes `/e/MAF03` inactive and restore brings it back;
+  - the application requires a logo, the applicant page preview shows in Kelulusan ejen, and approving publishes `/e/PTM06`;
+  - no overflow at 375 px and no console errors.
+- The phase 1 checks still pass.
+
+Next (phase 3): share-card meta for `/e/*` (Vercel function), promo poster with the ejen logo, demo script 10.
+
 ## 2026-12-19: Halaman ejen, phase 1 (public page and links)
 
 Plan and decisions: `docs/agent-page-proposal.md` (client accepted every recommendation: `/e/{CODE}` links, review before publishing, opt-in WhatsApp, images and text on the platform theme, ejen choose programmes, logo and tagline required).

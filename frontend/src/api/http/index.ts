@@ -164,10 +164,25 @@ const uploads: Api['uploads'] = {
     fd.append('purpose', purpose)
     return http.post('/uploads', fd)
   },
+  uploadApplicationFile: (file, purpose) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    fd.append('purpose', purpose)
+    return http.post('/applications/uploads', fd)
+  },
 }
+
+const REVIEW_PATH = { lulus: 'approve', tolak: 'reject', turunkan: 'takedown', pulihkan: 'restore' } as const
 
 const agentPages: Api['agentPages'] = {
   getPublicAgentPage: (code, programmeSlug) => http.get(`/agents/${enc(code)}/page`, { programme: programmeSlug ?? undefined }),
+  getMyAgentPage: () => http.get('/agen/page'),
+  saveAgentPageDraft: (content) => http.put('/agen/page/draft', content),
+  submitAgentPage: () => http.post('/agen/page/submit'),
+  withdrawAgentPage: () => http.post('/agen/page/withdraw'),
+  discardAgentPageDraft: () => http.del('/agen/page/draft'),
+  listAgentPagesForReview: (status) => http.get('/admin/agent-pages', { status }),
+  reviewAgentPage: (code, action, note) => http.post(`/admin/agent-pages/${enc(code)}/${REVIEW_PATH[action]}`, { note }),
 }
 
 export const httpApi: Api = { agentPages, auth, customers, programmes, bookings, payments, status, agents, commissions, animals, media, reports, admin, settings, penganjur, exports: exportsApi, demo, content, uploads }

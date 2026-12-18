@@ -228,6 +228,41 @@ export interface AgentPage {
   reviewedBy: string | null
 }
 
+/** Something a reviewer should look at (payment instructions, phone numbers, outside links…). Not an error. */
+export interface AgentPageFlag {
+  field: string
+  /** Where it was found, e.g. "Mesej" */
+  label: string
+  reason: string
+  excerpt: string
+}
+
+/** GET /agen/page */
+export interface MyAgentPage {
+  code: string
+  orgName: string
+  orgType: OrgType
+  state: string
+  /** null until the ejen saves or submits one (customers see `starter` meanwhile) */
+  page: AgentPage | null
+  starter: AgentPageContent
+}
+
+/** GET /admin/agent-pages */
+export interface AgentPageReview {
+  page: AgentPage
+  orgName: string
+  orgType: OrgType
+  state: string
+  agentStatus: AgentStatus
+  /** Flags in the content under review (the draft, else the published version). */
+  flags: AgentPageFlag[]
+  /** Content keys that differ between draft and published. */
+  changed: (keyof AgentPageContent)[]
+}
+
+export type AgentPageReviewAction = 'lulus' | 'tolak' | 'turunkan' | 'pulihkan'
+
 /** GET /agents/{code}/page — the public view. Never carries bank, registration or unpublished contact data. */
 export type AgentPublicPage =
   | { active: false; code: string }
@@ -525,7 +560,7 @@ export interface ClosingKit {
   updatedAt: string
 }
 
-export type UploadPurpose = 'logo' | 'profile' | 'programme' | 'proof' | 'document'
+export type UploadPurpose = 'logo' | 'profile' | 'programme' | 'proof' | 'document' | 'agent_logo' | 'agent_cover' | 'agent_gallery'
 export interface UploadResult { url: string; name: string; sizeBytes: number; mime: string }
 
 // ---------- Request / response shapes ----------
@@ -691,6 +726,8 @@ export interface AgentApplicationInput {
   bankAccountHolder: string
   documents: { type: AgentDocType; fileName: string }[]
   termsAccepted: boolean
+  /** Halaman ejen content, reviewed with the application. Logo and tagline required. */
+  page: AgentPageContent
 }
 
 // --- Agent portal ---

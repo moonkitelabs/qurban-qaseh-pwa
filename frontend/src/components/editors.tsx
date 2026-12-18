@@ -1,11 +1,15 @@
 /** Building blocks for the admin / penganjur content editors: uploads, icon picker and repeatable lists. */
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useId, useRef, useState, type ReactNode } from 'react'
 import { ArrowDown, ArrowUp, FileText, ImagePlus, Plus, Trash2, Upload, X } from 'lucide-react'
-import { api, type ContentCard, type ContentIconName, type GalleryItem, type UploadPurpose } from '@/api'
+import { api, type ContentCard, type ContentIconName, type GalleryItem, type UploadPurpose, type UploadResult } from '@/api'
 import { CONTENT_ICONS, ContentIcon } from './ContentIcon'
 import { Button, Field, TextArea, TextField, cx } from './ui'
 
+/** Which upload endpoint the fields below use: signed-in staff and ejen by default; the ejen application form swaps in the applicant endpoint. */
+export const UploaderContext = createContext<(file: File, purpose: UploadPurpose) => Promise<UploadResult>>((f, p) => api.uploads.uploadFile(f, p))
+
 function useUpload(purpose: UploadPurpose, onDone: (url: string, name: string) => void) {
+  const upload = useContext(UploaderContext)
   const ref = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -13,7 +17,7 @@ function useUpload(purpose: UploadPurpose, onDone: (url: string, name: string) =
   const onFile = async (f: File | undefined) => {
     if (!f) return
     setBusy(true); setErr(null)
-    try { const r = await api.uploads.uploadFile(f, purpose); onDone(r.url, r.name) } catch (e) { setErr(e instanceof Error ? e.message : 'Muat naik gagal') } finally {
+    try { const r = await upload(f, purpose); onDone(r.url, r.name) } catch (e) { setErr(e instanceof Error ? e.message : 'Muat naik gagal') } finally {
       setBusy(false)
       if (ref.current) ref.current.value = ''
     }
@@ -134,7 +138,7 @@ let gid = 0
 const newGalleryId = () => `img-${Date.now().toString(36)}-${(gid++).toString(36)}`
 
 /** Photo gallery: upload, caption and optional link per photo. Empty slots show a labelled placeholder publicly. */
-export function GalleryEditor({ items, onChange, purpose, max = 12 }: { items: GalleryItem[]; onChange: (v: GalleryItem[]) => void; purpose: UploadPurpose; max?: number }) {
+export function GalleryEditor({ items, onChange, purpose, max = 12, links = true }: { items: GalleryItem[]; onChange: (v: GalleryItem[]) => void; purpose: UploadPurpose; max?: number; links?: boolean }) {
   return (
     <ListEditor items={items} onChange={onChange} max={max} addLabel="Tambah foto" newItem={() => ({ id: newGalleryId(), url: null, caption: '' })}
       title={(g) => <>{g.caption || 'Foto'}{!g.url && <span className="ml-2 rounded-full bg-warn-bg px-2 py-0.5 text-xs font-bold text-warn">belum dimuat naik</span>}</>}
@@ -143,7 +147,7 @@ export function GalleryEditor({ items, onChange, purpose, max = 12 }: { items: G
           <ImageField label="Foto" value={g.url} onChange={(url) => set({ url })} purpose={purpose} />
           <div className="space-y-3">
             <TextField label="Kapsyen" value={g.caption} onChange={(e) => set({ caption: e.target.value })} />
-            <TextField label="Pautan (pilihan)" value={g.linkUrl ?? ''} onChange={(e) => set({ linkUrl: e.target.value || undefined })} hint="cth. video di YouTube atau laporan penuh" />
+            {links && <TextField label="Pautan (pilihan)" value={g.linkUrl ?? ''} onChange={(e) => set({ linkUrl: e.target.value || undefined })} hint="cth. video di YouTube atau laporan penuh" />}
           </div>
         </div>
       )} />

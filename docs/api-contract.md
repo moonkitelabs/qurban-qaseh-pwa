@@ -107,7 +107,7 @@ Rules: `payer.email` must equal `payer.email_confirmation` (case-insensitive) an
 
 | Function | Method & path | Request | Response |
 | --- | --- | --- | --- |
-| `agents.applyAsAgent` | `POST /agent-applications` | `AgentApplicationInput` `{ org_type, org_name, registration_no, state, est_members, suggested_code, contact, bank_name, bank_account, bank_account_holder, documents[], terms_accepted }` (multipart in production: documents as files; the prototype sends `{ type, file_name }`) | `{ id, code }` |
+| `agents.applyAsAgent` | `POST /agent-applications` | `AgentApplicationInput` `{ org_type, org_name, registration_no, state, est_members, suggested_code, contact, bank_name, bank_account, bank_account_holder, documents[], terms_accepted, page: AgentPageContent }` (multipart in production: documents as files; the prototype sends `{ type, file_name }`; page images are URLs from `POST /applications/uploads`) | `{ id, code }`. `page` is validated like `PUT /agen/page/draft` (field errors share its keys) and stored as an `AgentPage` with `status = menunggu_semakan`. |
 
 Agents are registered organisations, never individuals. `org_type` is one of `yayasan`, `koperasi`, `ngo`, `persatuan`, `qariah_masjid`, `lain_lain`. `registration_no` is the SSM, ROS or SKM number, or the mosque appointment letter number. `bank_account_holder` must be the organisation. Document types: `registration_cert` (required), `bank_statement`, `authority_letter` (letter of authority or meeting resolution). Terms include never collecting qurban payments from the public. `suggested_code` must match `^[A-Z0-9]{4,8}$` and be unique. Status is `menunggu` until approved.
 
@@ -122,6 +122,11 @@ Agents are registered organisations, never individuals. `org_type` is one of `ya
 | `commissions.getPayoutStatement` | `GET /penganjur/payouts/{id}/statement` | none | `PayoutStatement`. Also allowed for the owning agent. |
 | `agents.getAgentProfile` | `GET /agen/profile` | none | `Agent` (bank account masked) |
 | `content.getClosingKit` | `GET /agen/closing-kit` | none | `ClosingKit` `{ intro, formula[], objections[{ id, objection, quote, answer }], partner_formula[], pdf_url, updated_at }`. Also allowed for `penganjur` (editor). |
+| `agentPages.getMyAgentPage` | `GET /agen/page` | none | `MyAgentPage` `{ code, org_name, org_type, state, page: AgentPage \| null, starter: AgentPageContent }` |
+| `agentPages.saveAgentPageDraft` | `PUT /agen/page/draft` | `AgentPageContent` | `MyAgentPage`. Validated (422 with `fields`: `logo_url`, `tagline`, `message`, `signatory`, `programmes`, `gallery`, `whatsapp`, `email`, `socials`; rules in `frontend/src/lib/agentPage.ts`: logo and tagline required, tagline ≤ 120, message ≤ 600, note ≤ 140, caption ≤ 80, ≤ 6 photos, ≤ 4 socials on `https://` with Facebook/Instagram/TikTok hosts checked, mobile number when WhatsApp shown). Sets `status = draf`; saving while `menunggu_semakan` takes it out of review. 403 when `diturunkan`. |
+| `agentPages.submitAgentPage` | `POST /agen/page/submit` | none | `MyAgentPage`. Needs a draft; validates again; `status = menunggu_semakan`, `submitted_at`. Audited. The published version stays live. |
+| `agentPages.withdrawAgentPage` | `POST /agen/page/withdraw` | none | `MyAgentPage`. `menunggu_semakan` → `draf`. |
+| `agentPages.discardAgentPageDraft` | `DELETE /agen/page/draft` | none | `MyAgentPage`. Drops the draft; status back to `diterbitkan` (or `draf` when nothing is published). |
 | `agents.updateAgentProfile` | `PATCH /agen/profile` | `{ contact?, bank_change_request?: { bank_name, bank_account } }` | `Agent`. A bank change creates a request for admin approval; it does not change the account. |
 
 Suspended agents can still sign in and see history; their links stop crediting. Pending or rejected agents see only their application status.
@@ -137,7 +142,8 @@ Suspended agents can still sign in and see history; their links stop crediting. 
 | `content.getOrganisationProfileForEdit` | `GET /penganjur/organisation/profile` | none | `OrganisationProfile` (full, including private items) |
 | `content.updateOrganisationProfile` | `PUT /penganjur/organisation/profile` | `OrganisationProfile` (whole document; `collaboration_totals` ignored) | `OrganisationProfile`. 422 with `fields` (`name`, `intro`, `people`, `representatives`, `documents`). Audited. |
 | `content.updateClosingKit` | `PUT /penganjur/closing-kit` | `ClosingKit` | `ClosingKit`. 422 if an objection lacks `objection` or `answer`. Audited. |
-| `uploads.uploadFile` | `POST /uploads` (multipart: `file`, `purpose` = `logo` \| `profile` \| `programme` \| `proof` \| `document`) | form data | `{ url, name, size_bytes, mime }`. Roles `admin` and `penganjur`. JPEG/PNG/WebP for every purpose; SVG only for `logo` (sanitise server-side); PDF only for `document`; max 10 MB. Stored on DO Spaces; the URL is public. |
+| `uploads.uploadFile` | `POST /uploads` (multipart: `file`, `purpose` = `logo` \| `profile` \| `programme` \| `proof` \| `document` \| `agent_logo` \| `agent_cover` \| `agent_gallery`) | form data | `{ url, name, size_bytes, mime }`. Roles `admin` and `penganjur`; role `agen` only for the three `agent_*` purposes. SVG also for `agent_logo`. JPEG/PNG/WebP for every purpose; SVG only for `logo` (sanitise server-side); PDF only for `document`; max 10 MB. Stored on DO Spaces; the URL is public. |
+| `uploads.uploadApplicationFile` | `POST /applications/uploads` (multipart: `file`, `purpose` = `agent_logo` \| `agent_cover` \| `agent_gallery`) | form data | `{ url, name, size_bytes, mime }`. **Unauthenticated** (ejen applicants). Rate-limited per IP, images only, max 5 MB. Files stay private (signed URLs) until the application is approved; files no application references are deleted after 30 days. |
 | `programmes.setProgrammeStatus` | `POST /penganjur/programmes/{id}/publish` · `/close` · `/status` | `{ status }` | `Programme` |
 | `animals.listAnimals` | `GET /penganjur/animals` | `programme_id`, `status`, `search`, paging | `Paginated<AnimalRow>` |
 | `animals.createAnimal` | `POST /penganjur/animals` | `{ programme_id, type, local_cost \| null }` | `Animal` (tag generated from the programme prefix) |
@@ -166,8 +172,8 @@ Suspended agents can still sign in and see history; their links stop crediting. 
 | `admin.getAdminSummary` | `GET /admin/summary` | none | `AdminSummary` (incl. `unique_customers`, `returning_customers`, collections by source and month, system health) |
 | `customers.listCustomersAdmin` | `GET /admin/customers` | same as `/penganjur/customers` | `Paginated<CustomerRow>` (read-only copy) |
 | `agents.listApplications` | `GET /admin/agent-applications` | none | `Agent[]` (status `menunggu`; with `org_type` and `registration_no`) |
-| `agents.approveAgent` | `POST /admin/agent-applications/{id}/approve` | `ApproveAgentInput` `{ code, special_rate \| null }` | `Agent` (links active immediately, approval email sent) |
-| `agents.rejectAgent` | `POST /admin/agent-applications/{id}/reject` | `{ reason }` | `Agent` |
+| `agents.approveAgent` | `POST /admin/agent-applications/{id}/approve` | `ApproveAgentInput` `{ code, special_rate \| null }` | `Agent` (links active immediately, approval email sent). The application's page draft is published (`diterbitkan`) and moves to the approved code. |
+| `agents.rejectAgent` | `POST /admin/agent-applications/{id}/reject` | `{ reason }` | `Agent`. The page becomes `ditolak` with the reason as its note. |
 | `agents.listAgents` | `GET /admin/agents` | none | `AgentPerformance[]` (with `org_type`; the front end filters by "Jenis organisasi") |
 | `agents.getAgentDetail` | `GET /admin/agents/{code}` | none | `AgentDetail` (agent, performance, links, transactions, payouts) |
 | `agents.suspendAgent` | `POST /admin/agents/{code}/suspend` | `{ reason }` | `Agent` (takes effect at once) |
@@ -180,6 +186,8 @@ Suspended agents can still sign in and see history; their links stop crediting. 
 | `admin.inviteUser` | `POST /admin/users` | `{ name, email, role, linked_id \| null }` | `User` |
 | `admin.setUserActive` | `POST /admin/users/{id}/activate` · `/deactivate` | none | `User` |
 | `admin.resetUserAccess` | `POST /admin/users/{id}/reset` | none | `{ sent_to }` |
+| `agentPages.listAgentPagesForReview` | `GET /admin/agent-pages?status=` | none | `AgentPageReview[]` `{ page, org_name, org_type, state, agent_status, flags[{ field, label, reason, excerpt }], changed[] }`, newest submission first. Includes pages of pending applications (`agent_status = menunggu`); those are approved with the application. `flags` are computed on the draft (else the published version) with `pageFlags()` in `frontend/src/lib/agentPage.ts`: payment wording, prices (`RM…`), links and phone numbers in text, bank-account-like digit runs, outside websites. Flags never block. |
+| `agentPages.reviewAgentPage` | `POST /admin/agent-pages/{code}/approve` · `/reject` · `/takedown` · `/restore` | `{ note }` (required for reject and takedown; shown to the ejen) | `AgentPageReview`. approve: draft → published, `diterbitkan` (422 for a pending application). reject: `ditolak`, draft kept. takedown: `diturunkan`, the public page and referral link go inactive. restore: back to `diterbitkan` (or `draf` when a draft exists). All audited. |
 | `settings.getSettings` | `GET /admin/settings` | none | `Settings` (groups: `payment`, `commission`, `organiser`, `contact`, `platform`, `branding`) |
 | `settings.updateSettings` | `PUT /admin/settings/{group}` | `{ values, confirm_code? }` | `Settings`. The `payment` group needs `confirm_code` (emailed to the admin; demo `123456`), else `CONFIRMATION_REQUIRED`. The `branding` group is refused with 422 unless white on `primary`, `#1C2B22` on `accent` and white on `secondary` all reach a WCAG contrast of 4.5:1 (`fields` keyed by colour); see `frontend/src/lib/color.ts`. |
 | `admin.listAuditLogs` | `GET /admin/audit-logs` | `search`, `role`, paging | `Paginated<AuditLog>` |

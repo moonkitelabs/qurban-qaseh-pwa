@@ -1,5 +1,6 @@
 import type { Agent, AgentPage, AgentPageContent } from '@/api/types'
 import { orgTypeLabel } from '@/lib/format'
+import { monogramLogo } from '@/lib/agentPage'
 
 const empty = (): Omit<AgentPageContent, 'tagline' | 'message'> => ({
   logoUrl: null, coverUrl: null, signatory: null, programmes: [], gallery: [],
@@ -15,14 +16,27 @@ export function starterContent(a: Pick<Agent, 'orgName' | 'orgType' | 'state'>):
   }
 }
 
+/** Demo logos: plain monograms (real ejen upload their own). */
+const LOGO: Record<string, [string, string]> = { KGS01: ['KGS', '#1F5135'], YIK02: ['YIK', '#7A4B12'], MAF03: ['MAF', '#085233'], NGO05: ['PIP', '#4F3A6B'] }
+
 const published = (agentCode: string, content: AgentPageContent, at: string): AgentPage => ({
-  agentCode, status: 'diterbitkan', published: content, draft: null, reviewNote: null,
+  agentCode, status: 'diterbitkan', published: { ...content, logoUrl: content.logoUrl ?? (LOGO[agentCode] ? monogramLogo(...LOGO[agentCode]) : null) }, draft: null, reviewNote: null,
   submittedAt: at, publishedAt: at, reviewedBy: 'Farah Nadia binti Ismail',
 })
 
-/** Demo pages: three active ejen with their own page, PPM04 on the starter page, NGO05 published but suspended, two applications pending. */
+/**
+ * Demo pages: KGS01 and MAF03 published; YIK02 published with a pending edit that the review flags catch;
+ * PPM04 on the starter page; NGO05 published but suspended; two applications pending with their pages.
+ */
 export function seedAgentPages(nowIso: string): AgentPage[] {
   const approved = '2026-09-12T15:30:00+08:00'
+  const yesterday = new Date(new Date(nowIso).getTime() - 26 * 3600 * 1000).toISOString()
+  const yik: AgentPageContent = {
+    ...empty(),
+    tagline: 'Yayasan kebajikan di Kuala Lumpur: daging qurban untuk keluarga yang benar-benar memerlukan.',
+    message: 'Yayasan Ikhlas Kebajikan menyokong program qurban luar negara kerana di Chad, ramai keluarga hanya merasai daging setahun sekali. Kongsikan pautan ini kepada keluarga dan rakan.',
+    programmes: [],
+  }
   return [
     published('KGS01', {
       ...empty(),
@@ -31,12 +45,16 @@ export function seedAgentPages(nowIso: string): AgentPage[] {
       signatory: { name: 'Rosmah binti Ali', position: 'Pengurus Besar' },
       programmes: [{ programmeId: 'prg-td27', note: 'Pilihan ramai ahli: satu bahagian lembu untuk diri sendiri atau ibu bapa.' }],
     }, approved),
-    published('YIK02', {
-      ...empty(),
-      tagline: 'Yayasan kebajikan di Kuala Lumpur: daging qurban untuk keluarga yang benar-benar memerlukan.',
-      message: 'Yayasan Ikhlas Kebajikan menyokong program qurban luar negara kerana di Chad, ramai keluarga hanya merasai daging setahun sekali. Kongsikan pautan ini kepada keluarga dan rakan.',
-      programmes: [],
-    }, approved),
+    {
+      ...published('YIK02', yik, approved),
+      status: 'menunggu_semakan', submittedAt: yesterday,
+      draft: {
+        ...yik, logoUrl: monogramLogo(...LOGO.YIK02),
+        tagline: 'Yayasan kebajikan di Kuala Lumpur: qurban untuk anak yatim dan keluarga asnaf di Chad.',
+        message: `${yik.message}\n\nAhli yang mahu kami uruskan tempahan boleh bank in ke akaun yayasan atau hubungi 012-555 0102.`,
+        programmes: [{ programmeId: 'prg-td27', note: 'Sebahagian lembu dari RM320 sahaja.' }],
+      },
+    },
     published('MAF03', {
       ...empty(),
       tagline: 'Qurban bersama jemaah dan keluarga, untuk ummah yang memerlukan di Chad.',
@@ -54,6 +72,7 @@ export function seedAgentPages(nowIso: string): AgentPage[] {
       agentCode, status: 'menunggu_semakan', published: null, reviewNote: null, submittedAt: nowIso, publishedAt: null, reviewedBy: null,
       draft: {
         ...empty(),
+        logoUrl: monogramLogo(agentCode === 'PBPJ' ? 'PBP' : 'MAR', agentCode === 'PBPJ' ? '#1F3A5F' : '#085233'),
         tagline: agentCode === 'PBPJ' ? 'Persatuan bekas anggota polis Johor: berbakti hingga ke Chad.' : 'Qariah Masjid Ar-Rahman Bangi: qurban bersama jemaah.',
         message: 'Kami berkongsi program qurban luar negara kepada ahli dan keluarga. Tempah sendiri di laman rasmi.',
       },

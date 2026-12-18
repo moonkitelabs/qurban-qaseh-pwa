@@ -37,8 +37,10 @@ export const SCRIPTS: Script[] = [
     'Cuba juga "Hantar semula pautan status ke e-mel saya" dengan e-mel tempahan.'] },
   { n: 6, title: 'Pendaftaran ejen', persona: 'pelanggan-tetamu', start: '/agen/daftar', steps: [
     'Sebagai tetamu, mohon sebagai agen: Persatuan → "Persatuan Penduduk Taman Melati", kod PTM06 (atau tekan "Isi contoh").',
-    'Tukar ke Platform Admin, semak jenis organisasi, no. pendaftaran dan dokumen, kemudian luluskan pada 5%.',
-    'Buka /e/PTM06: halaman permulaan dijana daripada nama, jenis dan negeri organisasi sehingga ejen mengisi halamannya sendiri.'] },
+    'Langkah "Halaman ejen" sudah berisi logo, slogan dan mesej; tekan Pratonton.',
+    'Tukar ke Platform Admin, semak jenis organisasi, no. pendaftaran, dokumen dan pratonton halaman, kemudian luluskan pada 5%.',
+    'Buka /e/PTM06: halaman yang dihantar bersama permohonan kini diterbitkan.',
+    'Sebagai Platform Admin, buka Halaman ejen: YIK02 menunggu semakan dengan 3 perkara ditanda (arahan bayaran, nombor telefon, harga). Tolak dengan catatan, atau luluskan perubahan KGS01 selepas Ejen KGS01 menghantar suntingan di Halaman saya.'] },
   { n: 7, title: 'Penggantungan', persona: 'admin', start: '/admin/agen', steps: [
     'Sebagai Platform Admin, gantung PPM04.',
     'Buka /e/PPM04: halaman ejen tidak aktif dipaparkan, dan tempahan direkodkan sebagai carian terus. Pautan lama /p/chad-2027?ref=PPM04 menunjukkan notis yang sama.'] },

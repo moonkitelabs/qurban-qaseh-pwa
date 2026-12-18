@@ -24,7 +24,7 @@ const MAP: Record<string, [string, Tone]> = {
   // uploads & docs
   dimuat_naik: ['Dimuat naik', 'ok'], menunggu_internet: ['Menunggu internet', 'warn'], memuat_naik: ['Memuat naik', 'forest'], disemak: ['Disemak', 'ok'],
   // reports
-  belum_disemak: ['Perlu disemak', 'warn'], diterbitkan: ['Diterbitkan', 'ok'],
+  belum_disemak: ['Perlu disemak', 'warn'], diterbitkan: ['Diterbitkan', 'ok'], menunggu_semakan: ['Menunggu semakan', 'warn'], diturunkan: ['Diturunkan', 'bad'],
 }
 const EN: Record<string, string> = {
   mengisi: 'Filling', penuh: 'Ready', disembelih: 'Slaughtered', diagihkan: 'Distributed', dimuat_naik: 'Uploaded', menunggu_internet: 'Waiting for internet', memuat_naik: 'Uploading',

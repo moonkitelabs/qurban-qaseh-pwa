@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Building, Check, FileText, Mail, Phone, ShieldCheck, Users, X } from 'lucide-react'
-import { api, type Agent } from '@/api'
+import { AlertTriangle, Building, Check, Eye, FileText, Mail, Phone, ShieldCheck, Users, X } from 'lucide-react'
+import { api, type Agent, type AgentPageReview } from '@/api'
+import { AgentPagePreview, PageFlags } from '@/components/AgentPageEditor'
 import { useApi, useApiMutation } from '@/app/query'
 import { Seo } from '@/components/Seo'
 import { StatusChip } from '@/components/StatusChip'
@@ -23,7 +24,7 @@ function ApproveModal({ a, onClose }: { a: Agent; onClose: () => void }) {
           <div><p className="text-text-3">Jenis organisasi</p><p className="font-bold">{orgTypeLabel[a.orgType]}</p></div>
           <div><p className="text-text-3">No. pendaftaran</p><p className="font-mono font-bold">{a.registrationNo}</p></div>
         </div>
-        <TextField label="Kod ejen" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} hint="4–8 huruf dan nombor. Digunakan dalam pautan rujukan (?ref=)" className="font-mono" maxLength={8} />
+        <TextField label="Kod ejen" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} hint="4–8 huruf dan nombor. Digunakan dalam pautan ejen (/e/KOD) dan semasa menempah" className="font-mono" maxLength={8} />
         <fieldset className="space-y-2"><legend className="field-label">Kadar komisen</legend>
           <RadioCard name="rate" checked={!special} onSelect={() => setSpecial(false)} title={`Kadar lalai (${settings.data?.defaultRate ?? 5}%)`} />
           <RadioCard name="rate" checked={special} onSelect={() => setSpecial(true)} title="Kadar khas" right={special && <span className="flex items-center gap-1"><input aria-label="Kadar khas" className="field w-20" type="number" min={0} max={30} step={0.5} value={rate} onChange={(e) => setRate(e.target.value)} />%</span>} />
@@ -63,6 +64,9 @@ export default function Approvals() {
   const [approve, setApprove] = useState<Agent | null>(null)
   const [reject, setReject] = useState<Agent | null>(null)
   const [docs, setDocs] = useState<Agent | null>(null)
+  const pages = useApi(['agent-page-reviews'], () => api.agentPages.listAgentPagesForReview('menunggu_semakan'))
+  const progs = useApi(['programmes'], api.programmes.listProgrammes)
+  const [preview, setPreview] = useState<{ a: Agent; r: AgentPageReview } | null>(null)
   return (
     <>
       <Seo title="Kelulusan ejen · Platform Admin" noindex />
@@ -71,6 +75,8 @@ export default function Approvals() {
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {q.data.map((a) => {
             const have = new Set(a.documents.map((d) => d.type))
+            const pr = pages.data?.find((r) => r.page.agentCode === a.code)
+            const content = pr?.page.draft ?? null
             return (
               <Card key={a.id} className="flex flex-col p-5">
                 <div className="flex items-start justify-between gap-3">
@@ -90,6 +96,15 @@ export default function Approvals() {
                   <p className="mb-2 text-xs font-bold uppercase text-text-3">Senarai semak dokumen</p>
                   <ul className="space-y-1 text-sm">{REQUIRED.map((t) => <li key={t} className="flex items-center gap-2">{have.has(t as never) ? <Check className="size-4 text-ok" /> : <X className="size-4 text-bad" />}<span className={have.has(t as never) ? '' : 'text-bad'}>{DOC_LABEL[t]}{!have.has(t as never) && ' (tiada)'}</span></li>)}</ul>
                 </div>
+                <div className="mt-3 flex items-center gap-3 rounded-xl border border-line p-3">
+                  {content?.logoUrl ? <img src={content.logoUrl} alt="" className="size-11 shrink-0 rounded-lg border border-line bg-white object-contain" /> : <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-soft text-xs font-bold text-text-3">Tiada logo</span>}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold uppercase text-text-3">Halaman ejen · /e/{a.code}</p>
+                    <p className="truncate text-sm">{content?.tagline || <span className="text-text-3">Tiada kandungan halaman</span>}</p>
+                    {!!pr?.flags.length && <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-bold text-warn"><AlertTriangle className="size-3.5" aria-hidden />{pr.flags.length} perkara untuk disemak</p>}
+                  </div>
+                  {pr && content && <Button variant="outline" size="sm" icon={<Eye className="size-4" />} onClick={() => setPreview({ a, r: pr })}>Pratonton</Button>}
+                </div>
                 <div className="mt-4 flex flex-wrap gap-2 pt-1">
                   <Button variant="outline" size="sm" icon={<FileText className="size-4" />} onClick={() => setDocs(a)}>Lihat dokumen</Button>
                   <span className="flex-1" />
@@ -104,6 +119,12 @@ export default function Approvals() {
       {approve && <ApproveModal a={approve} onClose={() => setApprove(null)} />}
       {reject && <RejectModal a={reject} onClose={() => setReject(null)} />}
       {docs && <DocViewer a={docs} onClose={() => setDocs(null)} />}
+      {preview && (
+        <AgentPagePreview open onClose={() => setPreview(null)} content={preview.r.page.draft} programmes={progs.data ?? []}
+          meta={{ code: preview.a.code, orgName: preview.a.orgName, orgType: preview.a.orgType, state: preview.a.state }}
+          title={`Halaman ejen · ${preview.a.orgName}`}
+          top={<><Alert>Halaman ini diterbitkan apabila permohonan diluluskan, dan ditolak bersama permohonan.</Alert><PageFlags flags={preview.r.flags} reviewer /></>} />
+      )}
     </>
   )
 }

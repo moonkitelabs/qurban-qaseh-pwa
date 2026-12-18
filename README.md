@@ -69,7 +69,7 @@ Copy `frontend/.env.example` to `frontend/.env` to change settings:
 3. **Implementer to customer**: Pelaksana marks the animal slaughtered, records media, submits a report offline then goes online → Penganjur reviews → the status page shows video, photos, report and certificate.
 4. **Returning customer**: Tempahan saya with `siti.aminah@gmail.com` + OTP → past bookings by season → "Tempah semula dengan nama yang sama".
 5. **Status lookup**: `/semak-status` with ref `KK27-0158` + phone `012-3456789` → OTP → status page.
-6. **Agent onboarding**: apply as "Persatuan Penduduk Taman Melati" (Persatuan, PTM06) → Platform Admin approves at 5% → `/e/PTM06` shows the generated starter page.
+6. **Agent onboarding**: apply as "Persatuan Penduduk Taman Melati" (Persatuan, PTM06) → Platform Admin approves at 5% with the "Halaman ejen" step (logo, tagline, message) → Platform Admin previews the page and approves at 5% → `/e/PTM06` shows the published page. Admin → Halaman ejen also has YIK02's pending edit with three review flags.
 7. **Suspension**: Platform Admin suspends PPM04 → a PPM04 link shows the notice and the booking is recorded as search/direct.
 8. **Organiser operations**: publish the draft "Qurban Chad 2027 · Wilayah Ouaddaï", update an animal status, print a lafaz sheet, view and export customers, record the KGS01 payout.
 9. **Payment failure**: DuitNow QR → Gagal → retry with FPX → success.

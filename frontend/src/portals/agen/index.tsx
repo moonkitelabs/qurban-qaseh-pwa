@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router'
-import { BookOpenCheck, HandCoins, LayoutDashboard, Link as LinkIcon, Megaphone, Receipt, UserRound } from 'lucide-react'
+import { BookOpenCheck, HandCoins, PanelsTopLeft, LayoutDashboard, Link as LinkIcon, Megaphone, Receipt, UserRound } from 'lucide-react'
 import { brand } from '@/brand'
 import { api } from '@/api'
 import { useApi } from '@/app/query'
@@ -15,9 +15,11 @@ import PayoutsPage from './Payouts'
 import ProfilePage from './Profile'
 import PendingPage from './Pending'
 import KitPage from './Kit'
+import MyPage from './MyPage'
 
 const NAV = [
   { to: '/agen', end: true, label: 'Papan pemuka', icon: <LayoutDashboard className="size-5" /> },
+  { to: '/agen/halaman', label: 'Halaman saya', icon: <PanelsTopLeft className="size-5" /> },
   { to: '/agen/pautan', label: 'Pautan & QR', icon: <LinkIcon className="size-5" /> },
   { to: '/agen/promosi', label: 'Bahan promosi', icon: <Megaphone className="size-5" /> },
   { to: '/agen/kit', label: 'Kit closing', icon: <BookOpenCheck className="size-5" /> },
@@ -36,6 +38,7 @@ export default function AgenRoutes() {
     <Routes>
       <Route element={<PortalLayout roleLabel={`${brand.agentLabel} · ${a.code}`} nav={NAV} orgLine={a.orgName} />}>
         <Route index element={<Suspended status={a.status}><Dashboard /></Suspended>} />
+        <Route path="halaman" element={<Suspended status={a.status}><MyPage /></Suspended>} />
         <Route path="pautan" element={<Suspended status={a.status}><LinksPage /></Suspended>} />
         <Route path="promosi" element={<Suspended status={a.status}><PromoPage /></Suspended>} />
         <Route path="kit" element={<Suspended status={a.status}><KitPage /></Suspended>} />

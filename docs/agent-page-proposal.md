@@ -1,6 +1,6 @@
 # Proposal: Halaman Ejen (agent landing page)
 
-Status: **phase 1 built** on 2026-12-19 (public page, links, seed, mock API, contract). Phases 2 and 3 are open. Date: 2026-12-19.
+Status: **phases 1 and 2 built** on 2026-12-19 (public page and links; editing, review, uploads). Phase 3 is open. Date: 2026-12-19.
 
 **Decisions (client, 19 Dec 2026):** every recommendation in §9 was accepted: `/e/{CODE}` links, review before publishing, opt-in WhatsApp, images and text on the platform theme, ejen choose programmes, logo and tagline required.
 

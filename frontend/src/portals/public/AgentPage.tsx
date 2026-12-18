@@ -63,7 +63,8 @@ function Inactive({ code }: { code: string }) {
   )
 }
 
-function ActivePage({ p }: { p: Extract<AgentPublicPage, { active: true }> }) {
+/** The page body. `preview` (editor and review screens) skips the page title and meta tags. */
+export function ActivePage({ p, preview }: { p: Extract<AgentPublicPage, { active: true }>; preview?: boolean }) {
   const c = p.content
   const settings = usePublicSettings().data
   const organiser = settings?.organiser.name ?? brand.organiser.name
@@ -73,7 +74,7 @@ function ActivePage({ p }: { p: Extract<AgentPublicPage, { active: true }> }) {
   const typeLine = `${orgTypeLabel[p.orgType] ?? 'Organisasi'} · ${p.state}`
   return (
     <>
-      <Seo title={`${p.orgName} · ${brand.agentLabel} ${brand.name}`} description={c.tagline} path={`/e/${p.code}${p.featuredSlug ? `/${p.featuredSlug}` : ''}`} />
+      {!preview && <Seo title={`${p.orgName} · ${brand.agentLabel} ${brand.name}`} description={c.tagline} path={`/e/${p.code}${p.featuredSlug ? `/${p.featuredSlug}` : ''}`} />}
 
       {/* Hero: cover, logo, name, verified chip, tagline */}
       <section className="bg-forest text-white">

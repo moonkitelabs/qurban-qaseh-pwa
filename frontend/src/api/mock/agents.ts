@@ -3,6 +3,7 @@ import type { DB } from '@/data/seed'
 import { rateFor, summariseCommissions, nextPayoutDate } from '@/lib/commission'
 import { maskAccount } from '@/lib/mask'
 import { AGENT_CODE_RE } from '@/lib/validators'
+import { validatePageContent } from '@/lib/agentPage'
 import { siteUrl } from '@/brand'
 import type {
   Agent, AgentApplicationInput, AgentContact, AgentDetail, AgentLinkView, AgentPerformance, AgentSummary, AgentTransaction,
@@ -102,6 +103,7 @@ export async function applyAsAgent(input: AgentApplicationInput): Promise<{ id: 
   if (!input.registrationNo.trim()) fields.registrationNo = 'Wajib diisi'
   if (!input.termsAccepted) fields.termsAccepted = 'Sila bersetuju dengan terma ejen'
   if (!input.documents.some((x) => x.type === 'registration_cert')) fields.documents = 'Sijil pendaftaran organisasi wajib dimuat naik'
+  Object.assign(fields, validatePageContent(input.page))
   if (Object.keys(fields).length) fail('VALIDATION_ERROR', 'Sila semak maklumat permohonan.', 422, fields)
   return tx((d) => {
     if (d.agents.some((a) => a.code === code)) fail('VALIDATION_ERROR', 'Kod ini telah digunakan. Cadangkan kod lain.', 422, { suggestedCode: 'Kod telah digunakan' })
@@ -112,6 +114,9 @@ export async function applyAsAgent(input: AgentApplicationInput): Promise<{ id: 
       documents: input.documents.map((x) => ({ ...x, status: 'dimuat_naik' as const })), status: 'menunggu', specialRate: null,
       appliedAt: new Date().toISOString(), approvedAt: null, approvedBy: null, rejectionReason: null,
     })
+    // The page is reviewed with the application and published when it is approved.
+    d.agentPages = d.agentPages.filter((p) => p.agentCode !== code)
+    d.agentPages.push({ agentCode: code, status: 'menunggu_semakan', published: null, draft: input.page, reviewNote: null, submittedAt: new Date().toISOString(), publishedAt: null, reviewedBy: null })
     return { id, code }
   })
 }
@@ -205,6 +210,12 @@ export async function approveAgent(id: string, input: ApproveAgentInput): Promis
     const a = d.agents.find((x) => x.id === id)
     if (!a || a.status !== 'menunggu') return fail('NOT_FOUND', 'Permohonan tidak dijumpai.', 404)
     if (d.agents.some((x) => x.code === code && x.id !== id)) return fail('VALIDATION_ERROR', 'Kod telah digunakan.', 422, { code: 'Kod telah digunakan' })
+    // Publish the page submitted with the application (the admin may have changed the code).
+    const page = d.agentPages.find((p) => p.agentCode === a.code)
+    if (page) {
+      page.agentCode = code
+      if (page.draft) { page.published = page.draft; page.draft = null; page.status = 'diterbitkan'; page.publishedAt = new Date().toISOString(); page.reviewedBy = actor() }
+    }
     a.code = code
     a.status = 'aktif'
     a.specialRate = input.specialRate
@@ -230,6 +241,8 @@ export async function rejectAgent(id: string, reason: string): Promise<Agent> {
     if (!a) return fail('NOT_FOUND', 'Permohonan tidak dijumpai.', 404)
     a.status = 'ditolak'
     a.rejectionReason = reason
+    const page = d.agentPages.find((p) => p.agentCode === a.code)
+    if (page) { page.status = 'ditolak'; page.reviewNote = reason }
     audit(d, `Tolak permohonan ejen ${a.code}`, `${a.orgName} · ${reason}`)
     return a
   })
