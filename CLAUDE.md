@@ -8,4 +8,5 @@ Monorepo.
 - `backend/` = Laravel API (deploys to DigitalOcean).
 - `docs/api-contract.md` is the single source of truth: any endpoint change must update the contract, `backend/` and `frontend/src/api/` together.
 - `docs/progress.md` records what is done and what is open.
+- `docs/backend-plan.md` is the reviewed plan for building `backend/`; `docs/prompts/qurban-qaseh-backend-addendum.md` is its brief for an AI agent.
 - `docs/prompts/` holds the original briefs, including `qurban-qaseh-public-frontend-convert.md`. They are historical and still mention ANGKASA; do not treat that wording as current.

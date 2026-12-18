@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-19: Backend implementation plan
+
+- `docs/backend-plan.md`: merges the two backend briefs with everything built since (profile and branding, uploads, packages offered, ejen pages, link previews, allocation fixes, agihan nama). It covers scope, stack, data model, 12 rules the front end relies on, Spaces public and private prefixes, emails, 12 build phases with rough estimates (about 54 working days for one developer), scheduled jobs, tests, definition of done and the decisions still needed.
+- `docs/prompts/qurban-qaseh-backend-addendum.md`: the brief for an AI agent, read after the two earlier briefs; it corrects them where the product has moved on.
+- `backend/README.md` and the root `CLAUDE.md` point to both.
+
 ## 2026-12-19: Agihan nama (Penganjur adjusts the allocation)
 
 Client decisions: keep automatic placement on payment; the Penganjur adjusts it; the Pelaksana stays read-only; payers are emailed when their tag changes.
@@ -135,7 +141,7 @@ The repo was converted from the ANGKASA membership edition into the standalone P
 
 ## Open
 
-- `backend/`: the Laravel API still has to implement the updated contract (customer OTP, guest bookings with payer, status lookup by email or phone, customer lists, organisation agents). `docs/prompts/qurban-qaseh-public-backend-convert.md` is the brief for that work.
+- `backend/`: the Laravel API still has to be built; see `docs/backend-plan.md`. It must implement the updated contract (customer OTP, guest bookings with payer, status lookup by email or phone, customer lists, organisation agents). The briefs for an AI agent are `docs/prompts/qurban-qaseh-public-backend-convert.md` plus `docs/prompts/qurban-qaseh-backend-addendum.md`.
 - Organiser placeholders in `frontend/src/brand.ts` (registration and licence numbers, e-mail, bank account) await the client; name, address and phone now come from the CCG profile.
 - Payment gateway (ToyyibPay or Billplz) not chosen; the prototype uses a simulated gateway.
 - Policy pages are templates awaiting legal and shariah review.
