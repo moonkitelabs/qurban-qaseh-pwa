@@ -7,7 +7,7 @@ const MAP: Record<string, [string, Tone]> = {
   menunggu_bayaran: ['Menunggu bayaran', 'warn'], dibayar: ['Dibayar', 'ok'], gagal: ['Gagal', 'bad'], tamat_tempoh: ['Tamat tempoh', 'neutral'],
   dibatalkan: ['Dibatalkan', 'neutral'], dipulangkan: ['Dipulangkan', 'info'],
   // overall status view
-  diagih: ['Diagih ke haiwan', 'forest'],
+  diagih: ['Diagih ke haiwan', 'forest'], agihan_dikemas_kini: ['Agihan dikemas kini', 'info'],
   // animal
   mengisi: ['Mengisi', 'warn'], penuh: ['Penuh · sedia', 'forest'], disembelih: ['Disembelih', 'ok'], diagihkan: ['Diagihkan', 'ok'],
   // programme

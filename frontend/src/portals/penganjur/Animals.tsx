@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Plus, Printer, ScrollText } from 'lucide-react'
 import { api, type AnimalRow, type AnimalStatus, type AnimalType } from '@/api'
 import { useApi, useApiMutation } from '@/app/query'
@@ -49,6 +49,7 @@ export function AnimalsPage() {
   const q = useApi(['animals', t.params], () => api.animals.listAnimals(t.params as never))
   const progs = useApi(['all-programmes'], api.programmes.listAllProgrammes)
   const [add, setAdd] = useState(false)
+  const nav = useNavigate()
   const cols: Column<AnimalRow>[] = [
     { key: 'tag', header: 'Tag', sortKey: 'tag', render: (a) => <span className="whitespace-nowrap font-mono font-bold">{a.tag}</span> },
     { key: 'type', header: 'Jenis', render: (a) => a.type === 'lembu' ? 'Lembu' : 'Kambing' },
@@ -62,8 +63,8 @@ export function AnimalsPage() {
   return (
     <>
       <Seo title="Haiwan · Penganjur" noindex />
-      <PageHeader title="Haiwan" subtitle="Status bergerak ke hadapan sahaja: Mengisi → Penuh → Disembelih → Diagihkan. Setiap perubahan dimaklumkan kepada pelanggan melalui e-mel." actions={<Button variant="outline" icon={<Plus className="size-4" />} onClick={() => setAdd(true)}>Tambah haiwan</Button>} />
-      <DataTable rowKey={(a) => a.tag} columns={cols} rows={q.data?.data} total={q.data?.meta.total} page={t.page} perPage={20} onPage={t.setPage} sort={t.sort} onSort={t.setSort} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()}
+      <PageHeader title="Haiwan" subtitle="Status bergerak ke hadapan sahaja: Mengisi → Penuh → Disembelih → Diagihkan. Klik haiwan untuk melihat dan menyusun semula nama. Setiap perubahan dimaklumkan kepada pelanggan melalui e-mel." actions={<Button variant="outline" icon={<Plus className="size-4" />} onClick={() => setAdd(true)}>Tambah haiwan</Button>} />
+      <DataTable rowKey={(a) => a.tag} columns={cols} onRowClick={(a) => nav(`/penganjur/haiwan/${a.tag}`)} rows={q.data?.data} total={q.data?.meta.total} page={t.page} perPage={20} onPage={t.setPage} sort={t.sort} onSort={t.setSort} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()}
         toolbar={<>
           <SearchInput className="min-w-44 flex-1" value={t.searchInput} onChange={t.setSearchInput} placeholder="Cari tag, cth. C-017" />
           <FilterSelect label="Program" value={t.filters.programmeId} onChange={(v) => t.setFilter('programmeId', v)} options={[{ value: '', label: 'Program musim ini' }, ...(progs.data ?? []).map((p) => ({ value: p.id, label: p.title }))]} />

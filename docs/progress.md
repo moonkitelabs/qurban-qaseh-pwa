@@ -1,5 +1,17 @@
 # Progress
 
+## 2026-12-19: Agihan nama (Penganjur adjusts the allocation)
+
+Client decisions: keep automatic placement on payment; the Penganjur adjusts it; the Pelaksana stays read-only; payers are emailed when their tag changes.
+
+- Penganjur → Haiwan → click a tag (`/penganjur/haiwan/:tag`, `portals/penganjur/Allocation.tsx`): the 7 shares with names, booking refs, "Seekor lembu" and "Tempahan ini juga di …" markers. Actions until the cow is Disembelih: **Pindah** (to the lowest free share of another cow), **Tukar** (swap two bahagian names), **Satukan tempahan** / **Pindah seluruh tempahan** (free shares first, then one-name bookings on a full cow trade places, so no booking is split), **Kosongkan haiwan** (rejected or sick cow: names go to the oldest open cows or a new cow), **Padam haiwan** (empty, no media or report). Slaughtered cows are locked and never offered as targets.
+- Every change: booking event `agihan_dikemas_kini` with old and new tag, audit log, shares recounted (Penuh at 7, else Mengisi), one email per affected payer (demo preview "Agihan dikemas kini"). Status page, certificate and lafaz list follow automatically.
+- **Fixed:** after a refund, the next name took the cow's count as its share number and could duplicate an existing one. New names now take the lowest free share. Tags are the highest number issued + 1, and deleted tags are retired (`DB.retiredTags`, seed v9), so a tag is never reused.
+- Mock API (`api/mock/animals.ts`), HTTP adapter and contract (§3.8 rows and the "Agihan nama" rules). Demo script 8 and README updated.
+- Checks: 27 browser checks at 1440 and 375 px (merge with swap, move, swap, status page, lock after slaughter, add → delete → tag skipped, empty, no duplicate shares, Pelaksana without move actions); allocation unit tests (lowest free share, tag numbering); earlier suites rerun.
+
+Note: the seed's past-season animal CM-004 shows 7/7 with 4 names (seed artefact, slaughtered in 1447H); not changed.
+
 ## 2026-12-19: Lembu only (packages follow the programme)
 
 The client sells lembu only in 1448H. Kambing stays in the code; the organiser offers it again by giving the Kambing package a price.

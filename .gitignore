@@ -43,3 +43,6 @@ backend/storage/pail
 backend/auth.json
 backend/Homestead.json
 backend/Homestead.yaml
+
+# Client PDFs with personal data (consent pending); never commit
+docs/profiles/

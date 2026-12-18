@@ -71,7 +71,7 @@ Copy `frontend/.env.example` to `frontend/.env` to change settings:
 5. **Status lookup**: `/semak-status` with ref `KK27-0158` + phone `012-3456789` → OTP → status page.
 6. **Agent onboarding**: apply as "Persatuan Penduduk Taman Melati" (Persatuan, PTM06) with the "Halaman ejen" step (logo, tagline, message) → Platform Admin previews the page and approves at 5% → `/e/PTM06` shows the published page. Admin → Halaman ejen also has YIK02's pending edit with three review flags.
 7. **Suspension**: Platform Admin suspends PPM04 → a PPM04 link shows the notice and the booking is recorded as search/direct.
-8. **Organiser operations**: publish the draft "Qurban Chad 2027 · Wilayah Ouaddaï", update an animal status, print a lafaz sheet, view and export customers, record the KGS01 payout.
+8. **Organiser operations**: publish the draft "Qurban Chad 2027 · Wilayah Ouaddaï", update an animal status, open Haiwan → C-002 and "Satukan tempahan" for the split booking KK27-0046 (payers are emailed), print a lafaz sheet, view and export customers, record the KGS01 payout.
 9. **Payment failure**: DuitNow QR → Gagal → retry with FPX → success.
 10. **Ejen page, edit to commission**: Ejen KGS01 edits the tagline and a programme note in Halaman saya and submits → Platform Admin → Halaman ejen compares and approves → Bahan promosi shows the logo and new tagline on the poster → a guest opens `/e/KGS01/chad-2027` and books 1 share with FPX → Ejen KGS01 sees the booking and 5% commission without customer details.
 

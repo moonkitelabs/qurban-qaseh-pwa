@@ -9,6 +9,7 @@ import NotFound from '@/portals/public/NotFound'
 import Dashboard from './Dashboard'
 import { ProgrammeForm, ProgrammesPage } from './Programmes'
 import { AnimalsPage, LafazPage } from './Animals'
+import { AllocationPage } from './Allocation'
 import BookingsPage from './Bookings'
 import AgentPerformancePage from './AgentPerformance'
 import PayoutsPage from './Payouts'
@@ -43,6 +44,7 @@ export default function PenganjurRoutes() {
         <Route path="program/baru" element={<ProgrammeForm />} />
         <Route path="program/:id" element={<ProgrammeForm />} />
         <Route path="haiwan" element={<AnimalsPage />} />
+        <Route path="haiwan/:tag" element={<AllocationPage />} />
         <Route path="haiwan/:tag/lafaz" element={<LafazPage />} />
         <Route path="tempahan" element={<BookingsPage />} />
         <Route path="pelanggan" element={<CustomersPage mode="penganjur" />} />

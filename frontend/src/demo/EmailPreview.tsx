@@ -4,7 +4,7 @@ import { antiScamText, brand } from '@/brand'
 import { Seo } from '@/components/Seo'
 import { cx } from '@/components/ui'
 
-const TYPES = [['otp', 'OTP pengesahan'], ['resit', 'Resit & pautan status'], ['diagih', 'Diagih ke haiwan'], ['disembelih', 'Disembelih'], ['laporan', 'Laporan agihan & sijil']] as const
+const TYPES = [['otp', 'OTP pengesahan'], ['resit', 'Resit & pautan status'], ['diagih', 'Diagih ke haiwan'], ['pindah', 'Agihan dikemas kini'], ['disembelih', 'Disembelih'], ['laporan', 'Laporan agihan & sijil']] as const
 type T = typeof TYPES[number][0]
 const TO = 'siti.aminah@gmail.com'
 const STATUS = `https://${brand.domain}/s/KK27-0142-h7q2mx`
@@ -34,6 +34,14 @@ const CONTENT: Record<T, { subject: string; preheader: string; body: React.React
     <Rows rows={[['Haiwan', 'Lembu C-012'], ['Bahagian', '2 dan 3 daripada 7'], ['Lokasi', "N'Djamena, Chad"], ['Jangkaan sembelihan', '16–19 Mei 2027']]} />
     <p>Kami akan menghantar e-mel sebaik sahaja video sembelihan tersedia.</p>
     <Btn>Lihat status</Btn>
+  </> },
+  pindah: { subject: 'KK27-0142: agihan bahagian dikemas kini', preheader: 'Tag haiwan anda telah ditukar', body: <>
+    <p>Assalamualaikum Siti Aminah,</p>
+    <p>Penganjur telah mengemas kini agihan bahagian qurban anda, contohnya supaya nama dalam satu tempahan berada pada lembu yang sama. Qurban anda tidak berubah: program, harga dan tarikh sembelihan kekal.</p>
+    <Rows rows={[['Omar bin Ahmad (arwah)', 'C-013 bhg 7 → C-012 bhg 3'], ['Program', 'Qurban Chad 2027'], ['Jangkaan sembelihan', '16–19 Mei 2027']]} />
+    <p>Sijil digital dan halaman status anda telah dikemas kini dengan tag baharu.</p>
+    <Btn>Lihat status</Btn>
+    <p className="text-sm text-[#5B6B60]">Tiada tindakan diperlukan. Tiada bayaran tambahan dikenakan.</p>
   </> },
   disembelih: { subject: 'Alhamdulillah, Lembu C-012 telah disembelih', preheader: 'Video sembelihan kini tersedia', body: <>
     <p>Assalamualaikum Siti Aminah,</p>

@@ -17,7 +17,7 @@ import { computeCommissionSen } from '@/lib/commission'
 import { bookingRef, payoutId, randomToken } from '@/lib/ids'
 import { chance, int, mulberry32, pick, weighted, type Rand } from '@/lib/rng'
 
-export const SEED_VERSION = 8
+export const SEED_VERSION = 9
 
 export interface DB {
   version: number
@@ -44,6 +44,8 @@ export interface DB {
   closingKit: ClosingKit
   /** Halaman ejen: one per agent that has submitted one; others get a generated starter page. */
   agentPages: AgentPage[]
+  /** Tags of deleted animals: never issued again. */
+  retiredTags: string[]
   seq: { booking: number; payout: number; id: number }
   /** Pending OTP challenges (mock only; real API hashes them server-side). */
   otps: { purpose: 'customer_login' | 'status_lookup'; subject: string; expiresAt: string; ref?: string }[]
@@ -401,7 +403,7 @@ export function createSeed(now = new Date()): DB {
   return {
     version: SEED_VERSION, seededAt: nowIso, customers, programmes, animals, agents, links, bookings, payments, commissions, payouts,
     implementers, media, reports, events, users, audit, settings,
-    profile: defaultProfile(nowIso), closingKit: defaultClosingKit(nowIso), agentPages: seedAgentPages(nowIso),
+    profile: defaultProfile(nowIso), closingKit: defaultClosingKit(nowIso), agentPages: seedAgentPages(nowIso), retiredTags: [],
     seq: { booking: seq + 40, payout: pSeq, id: idSeq }, otps: [],
   }
 }

@@ -883,6 +883,47 @@ export interface LafazSheet {
   names: { n: number; name: string; bookingRef: string }[]
 }
 
+/** A participant of a paid booking: `index` is its position in `booking.participants`. */
+export interface ParticipantRef { bookingRef: string; index: number }
+
+/** One filled share on an animal (Penganjur → Haiwan → tag, "Agihan nama"). */
+export interface AllocationSlot extends ParticipantRef {
+  shareNo: number
+  name: string
+  packageType: PackageType
+  /** Other tags holding names of the same booking (a split bahagian booking). */
+  otherTags: string[]
+  /** Names in the whole booking. */
+  bookingSize: number
+}
+
+/** Another cow of the same programme that names can move to. */
+export interface AllocationTarget {
+  tag: string
+  status: AnimalStatus
+  sharesFilled: number
+  free: number
+  /** Names from one-name bahagian bookings: "Satukan tempahan" can swap them out when the cow is full. */
+  swappable: number
+}
+
+export interface AnimalAllocation {
+  animal: AnimalRow
+  slots: AllocationSlot[]
+  /** true once slaughtered: the lafaz has been read, names can no longer move. */
+  locked: boolean
+  /** Open cows of the same programme (excluding this one), oldest first. */
+  targets: AllocationTarget[]
+  /** The animal can be deleted: no names, no media, not slaughtered. */
+  deletable: boolean
+}
+
+/** Result of a move: the bookings whose tags changed; each payer gets an "Agihan dikemas kini" email. */
+export interface AllocationChange {
+  changedBookings: string[]
+  emailsSent: number
+}
+
 export interface ProgrammeInput {
   title: string
   slug: string

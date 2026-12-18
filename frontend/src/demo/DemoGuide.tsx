@@ -47,6 +47,7 @@ export const SCRIPTS: Script[] = [
   { n: 8, title: 'Operasi penganjur', persona: 'penganjur', start: '/penganjur/program', steps: [
     'Sebagai Penganjur, sunting dan terbitkan "Qurban Chad 2027 · Wilayah Ouaddaï"; ia dipaparkan di laman utama.',
     'Kemas kini status haiwan daripada senarai pilihan.',
+    'Buka Haiwan → C-002: tempahan KK27-0046 terpisah ke C-003. Tekan "Satukan tempahan" → C-002; nama satu bahagian bertukar tempat dan kedua-dua pembayar dimaklumkan melalui e-mel. Cuba juga Pindah dan Tukar.',
     'Cetak senarai lafaz.',
     'Buka Pelanggan: cari, tapis dan eksport CSV.',
     'Rekod bayaran komisen bulan ini untuk KGS01.'] },
@@ -134,7 +135,7 @@ export default function DemoGuide() {
 
       <h2 className="mt-10 flex items-center gap-2 text-xl font-extrabold"><Mail className="size-5 text-forest" aria-hidden />Pratonton e-mel</h2>
       <div className="mt-3 flex flex-wrap gap-2">
-        {[['otp', 'OTP (Tempahan saya / semak status)'], ['resit', 'Resit & pautan status'], ['diagih', 'Diagih ke haiwan'], ['disembelih', 'Disembelih (video sedia)'], ['laporan', 'Laporan agihan & sijil']].map(([k, l]) => (
+        {[['otp', 'OTP (Tempahan saya / semak status)'], ['resit', 'Resit & pautan status'], ['diagih', 'Diagih ke haiwan'], ['pindah', 'Agihan dikemas kini'], ['disembelih', 'Disembelih (video sedia)'], ['laporan', 'Laporan agihan & sijil']].map(([k, l]) => (
           <Link key={k} to={`/demo/emel/${k}`} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-bold text-forest hover:border-forest">{l}</Link>
         ))}
       </div>

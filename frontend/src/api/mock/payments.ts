@@ -49,7 +49,7 @@ export async function simulateGateway(input: SimulateGatewayInput): Promise<{ re
     b.status = 'dibayar'
     b.paidAt = nowIso
     pk.sold += b.quantity
-    const res = allocate({ programme: prg, packageType: b.packageType, names: b.participants.map((p) => p.name), animals: d.animals, nowIso, idFn: () => nextId(d, 'ani') })
+    const res = allocate({ programme: prg, packageType: b.packageType, names: b.participants.map((p) => p.name), animals: d.animals, nowIso, idFn: () => nextId(d, 'ani'), retiredTags: d.retiredTags, takenShares: (tag) => d.bookings.filter((x) => x.status === 'dibayar').flatMap((x) => x.participants.filter((p) => p.animalTag === tag).map((p) => p.shareNo)) })
     d.animals = res.animals
     b.participants = res.participants
     d.events.push({ id: nextId(d, 'ev'), subjectType: 'booking', subjectId: b.ref, status: 'dibayar', at: nowIso, by: 'Gerbang bayaran' })
