@@ -10,6 +10,7 @@ docker compose up -d mysql mailpit        # MySQL on :3307, Mailpit on http://lo
 docker compose run --rm app composer install
 docker compose run --rm app php artisan key:generate
 docker compose run --rm app php artisan migrate --seed
+docker compose run --rm app php artisan storage:link   # public uploads on the local disk (Spaces in production)
 docker compose up -d api queue            # API on http://localhost:8000/api
 ```
 

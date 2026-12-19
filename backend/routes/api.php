@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\Api\AdminAgentController;
+use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AgentController;
 use App\Http\Controllers\Api\AnimalController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
+use App\Http\Controllers\Api\ContentController;
 use App\Http\Controllers\Api\CustomerAuthController;
 use App\Http\Controllers\Api\DemoController;
 use App\Http\Controllers\Api\FieldController;
@@ -16,6 +18,7 @@ use App\Http\Controllers\Api\ProgrammeController;
 use App\Http\Controllers\Api\ReferralController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\StatusController;
+use App\Http\Controllers\Api\UploadController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -40,6 +43,12 @@ Route::middleware(['auth:sanctum', 'role:pelanggan'])->prefix('me')->group(funct
 Route::get('/referrals/{code}', [ReferralController::class, 'check'])->middleware('throttle:referrals');
 Route::get('/agents/{code}/page', [ReferralController::class, 'page']);
 Route::post('/agent-applications', [AgentController::class, 'apply'])->middleware('throttle:public-write');
+Route::post('/applications/uploads', [UploadController::class, 'application'])->middleware('throttle:uploads');
+Route::get('/organisation/profile', [ContentController::class, 'publicProfile']);
+
+// --- Uploads (§3.8): staff for every purpose, ejen for agent_* only ---
+Route::middleware(['auth:sanctum', 'role:admin,penganjur,agen', 'throttle:uploads'])->post('/uploads', [UploadController::class, 'store']);
+Route::middleware(['auth:sanctum', 'role:agen,penganjur'])->get('/agen/closing-kit', [ContentController::class, 'closingKit']);
 
 // --- Ejen portal (§3.7) ---
 Route::middleware(['auth:sanctum', 'role:agen'])->prefix('agen')->group(function () {
@@ -67,6 +76,17 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::post('/agents/{code}/reactivate', [AdminAgentController::class, 'reactivate']);
     Route::patch('/agents/{code}/rate', [AdminAgentController::class, 'rate']);
     Route::get('/agent-pages', [AdminAgentController::class, 'pages']);
+    Route::get('/summary', [AdminController::class, 'summary']);
+    Route::get('/users', [AdminController::class, 'users']);
+    Route::post('/users', [AdminController::class, 'inviteUser']);
+    Route::post('/users/{id}/activate', [AdminController::class, 'activate']);
+    Route::post('/users/{id}/deactivate', [AdminController::class, 'deactivate']);
+    Route::post('/users/{id}/reset', [AdminController::class, 'reset']);
+    Route::get('/transactions', [AdminController::class, 'transactions']);
+    Route::put('/commission-settings', [AdminController::class, 'updateCommissionSettings']);
+    Route::get('/settings', [AdminController::class, 'settings']);
+    Route::put('/settings/{group}', [AdminController::class, 'updateSettings']);
+    Route::get('/audit-logs', [AdminController::class, 'auditLogs']);
     foreach (['approve', 'reject', 'takedown', 'restore'] as $action) {
         Route::post("/agent-pages/{code}/{$action}", [AdminAgentController::class, 'reviewPage'])->defaults('action', $action);
     }
@@ -126,6 +146,7 @@ Route::middleware(['auth:sanctum', 'role:penganjur,admin,agen'])->prefix('pengan
     Route::get('/payouts/{id}/statement', [PayoutController::class, 'statement']);
 });
 Route::middleware(['auth:sanctum', 'role:admin'])->get('/admin/customers', [PenganjurController::class, 'customers']);
+Route::middleware(['auth:sanctum', 'role:admin,penganjur'])->get('/admin/commission-settings', [AdminController::class, 'commissionSettings']);
 Route::middleware(['auth:sanctum', 'role:penganjur'])->prefix('penganjur')->group(function () {
     Route::post('/programmes', [ProgrammeController::class, 'store']);
     Route::put('/programmes/{id}', [ProgrammeController::class, 'update']);
@@ -149,4 +170,7 @@ Route::middleware(['auth:sanctum', 'role:penganjur'])->prefix('penganjur')->grou
     Route::post('/implementers', [PenganjurController::class, 'inviteImplementer']);
     Route::put('/implementers/{id}/programmes', [PenganjurController::class, 'assignImplementer']);
     Route::post('/reports/{id}/review', [PenganjurController::class, 'reviewReport']);
+    Route::get('/organisation/profile', [ContentController::class, 'profile']);
+    Route::put('/organisation/profile', [ContentController::class, 'updateProfile']);
+    Route::put('/closing-kit', [ContentController::class, 'updateClosingKit']);
 });

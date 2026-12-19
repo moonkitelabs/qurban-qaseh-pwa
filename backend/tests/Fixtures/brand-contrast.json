@@ -1,0 +1,72 @@
+[
+  {
+    "colors": {
+      "primary": "#085233",
+      "accent": "#C9A24A",
+      "secondary": "#5B2378"
+    },
+    "problems": {}
+  },
+  {
+    "colors": {
+      "primary": "#1F5135",
+      "accent": "#C9962E",
+      "secondary": "#4F3A6B"
+    },
+    "problems": {}
+  },
+  {
+    "colors": {
+      "primary": "#4CAF50",
+      "accent": "#C9A24A",
+      "secondary": "#5B2378"
+    },
+    "problems": {
+      "primary": "Teks putih atas warna ini hanya 2.8:1 (minimum 4.5:1). Pilih warna lebih gelap."
+    }
+  },
+  {
+    "colors": {
+      "primary": "#085233",
+      "accent": "#5A4A1A",
+      "secondary": "#B08CD0"
+    },
+    "problems": {
+      "accent": "Teks gelap atas warna ini hanya 1.7:1 (minimum 4.5:1). Pilih warna lebih cerah.",
+      "secondary": "Teks putih atas warna ini hanya 2.8:1 (minimum 4.5:1). Pilih warna lebih gelap."
+    }
+  },
+  {
+    "colors": {
+      "primary": "#777777",
+      "accent": "#767676",
+      "secondary": "#767676"
+    },
+    "problems": {
+      "primary": "Teks putih atas warna ini hanya 4.5:1 (minimum 4.5:1). Pilih warna lebih gelap.",
+      "accent": "Teks gelap atas warna ini hanya 3.3:1 (minimum 4.5:1). Pilih warna lebih cerah."
+    }
+  },
+  {
+    "colors": {
+      "primary": "#085233",
+      "accent": "gold",
+      "secondary": "#5b2378"
+    },
+    "problems": {
+      "accent": "Format #RRGGBB"
+    }
+  },
+  {
+    "colors": {
+      "primary": "#FFFFFF",
+      "accent": "#000000",
+      "secondary": "#123"
+    },
+    "problems": {
+      "secondary": "Format #RRGGBB",
+      "primary": "Teks putih atas warna ini hanya 1.0:1 (minimum 4.5:1). Pilih warna lebih gelap.",
+      "accent": "Teks gelap atas warna ini hanya 1.4:1 (minimum 4.5:1). Pilih warna lebih cerah."
+    }
+  }
+]

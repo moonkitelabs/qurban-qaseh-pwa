@@ -47,7 +47,7 @@ class SettingsStore
      * @param  array<string, mixed>  $values
      * @return list<string>
      */
-    public function put(string $group, array $values, ?int $userId = null): array
+    public function put(string $group, array $values, ?string $userId = null): array
     {
         $before = $this->group($group);
         $after = array_replace($before, $values);

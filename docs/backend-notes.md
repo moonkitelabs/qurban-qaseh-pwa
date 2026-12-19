@@ -70,3 +70,14 @@ Record here every place where `backend/` differs from `docs/api-contract.md` or 
 - **Allowed types:** video MP4, MOV, WebM, 3GP; photo JPEG, PNG, WebP, HEIC.
 - **Report photos are stored as sent** (strings, at most 500 characters each): the prototype sends labels; a real client sends uploaded paths or URLs. Only animals of the implementer in that programme are kept in `animal_tags`, and the programme must be assigned to the implementer.
 - **Upload rate limit** is 300 an hour per signed-in account and 30 an hour per IP without a login (applicants), so a field team sharing one connection is not blocked.
+
+## Phase 8
+
+- **Payment settings code.** `PUT /admin/settings/payment` without `confirm_code` emails a code to the signed-in admin (`OtpMail`, purpose `admin_confirm`) and answers `CONFIRMATION_REQUIRED`; the front end then opens its code dialog. A wrong code also answers `CONFIRMATION_REQUIRED` ("Kod pengesahan tidak betul."), as the Settings screen expects. Five wrong codes lock for 15 minutes.
+- **Settings groups accept known keys only**; unknown keys are dropped. Unknown groups answer 404.
+- **Brand contrast parity.** `tests/Fixtures/brand-contrast.json` is generated from `frontend/src/lib/color.ts` (`brand-contrast.gen.ts`), and `App\Support\Contrast` must give the same messages.
+- **Uploads.** Staff and ejen uploads are public: on Spaces under `public/{purpose}/` with public visibility (CDN URL when `SPACES_URL` is set), locally on the `public` disk (`php artisan storage:link`). SVG (logos only) is cleaned to drawing elements, without scripts, event handlers, external references, entities or `foreignObject`.
+- **Applicant uploads** are private and returned as a signed link on the API host, `GET /files/applications/{id}` (30 days), so the review screen can show them. On approval the files referenced by the page move to public storage and the page content gets the public URLs. `uploads:prune-applications` (daily) deletes applicant files older than 30 days that no page refers to.
+- **Users.** `linked_id` is the agent code for `agen` and the implementer id for `pelaksana` (required for both). Deactivating revokes the user's tokens; an admin cannot deactivate their own account (409). Invite and reset email a set-password link (see phase 5).
+- **Admin summary health** reports the gateway mode, the mail queue (pending and failed in 24 hours), the storage disk and the database.
+- **The full contract test is now mandatory** (all 113 endpoints), and CI runs `contract:status --strict`.

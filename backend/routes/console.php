@@ -6,3 +6,4 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('bookings:expire')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('programmes:close')->hourly();
 Schedule::command('payments:reconcile')->everyTenMinutes()->withoutOverlapping();
+Schedule::command('uploads:prune-applications')->dailyAt('03:30');

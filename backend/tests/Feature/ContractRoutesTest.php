@@ -12,4 +12,4 @@ it('registers no API route that the contract does not list', function () {
 
 it('implements every endpoint in the contract', function () {
     expect(ContractRoutes::missing())->toBe([]);
-})->skip(fn () => ! env('CONTRACT_STRICT'), 'Set CONTRACT_STRICT=1 once every phase is built (docs/backend-plan.md §7).');
+});

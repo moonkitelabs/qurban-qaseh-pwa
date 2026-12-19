@@ -12,6 +12,7 @@ use App\Services\AuditLogger;
 use App\Services\CommissionRates;
 use App\Services\SettingsStore;
 use App\Services\StaffMailer;
+use App\Services\Uploads;
 use App\Support\Actor;
 use App\Support\Money;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,7 @@ class ManageAgents
         private AgentStats $stats,
         private CommissionRates $rates,
         private SettingsStore $settings,
+        private Uploads $uploads,
     ) {}
 
     public function approve(string $id, string $code, mixed $specialRate): Agent
@@ -48,7 +50,7 @@ class ManageAgents
             AgentDocument::query()->where('agent_id', $a->id)->update(['status' => 'disemak']);
             $page = AgentPage::query()->where('agent_id', $a->id)->first();
             if ($page?->draft) {
-                $page->update(['published' => $page->draft, 'draft' => null, 'status' => 'diterbitkan', 'published_at' => now(), 'reviewed_by' => Actor::name()]);
+                $page->update(['published' => $this->uploads->publishApplicationFiles($page->draft, $a->id), 'draft' => null, 'status' => 'diterbitkan', 'published_at' => now(), 'reviewed_by' => Actor::name()]);
             }
             $this->stats->ensureLinks($a);
             $user = null;
