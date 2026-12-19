@@ -16,11 +16,11 @@ export async function resolve(spec, ctx, next) {
   return next(spec, ctx)
 }
 
-// Vite's import.meta.env does not exist in Node: give the source an empty one (defaults apply).
+// Vite's import.meta.env does not exist in Node: give the source the VITE_* variables register.mjs collected.
 export async function load(url, ctx, next) {
   const out = await next(url, ctx)
   if (url.startsWith(pathToFileURL(SRC).href) && out.source) {
-    const text = out.source.toString().replaceAll('import.meta.env', '({} as Record<string, string | undefined>)')
+    const text = out.source.toString().replaceAll('import.meta.env', '((globalThis as Record<string, unknown>).__KK_VITE_ENV__ as Record<string, string | undefined>)')
     return { ...out, source: text }
   }
   return out

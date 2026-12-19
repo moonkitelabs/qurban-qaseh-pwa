@@ -1,5 +1,29 @@
 # Progress
 
+## 2026-12-19: Backend built (phases 0–11)
+
+The Laravel API in `backend/` implements every endpoint in `docs/api-contract.md` (113, checked in CI with `contract:status --strict`). Differences from the contract and the mock are listed phase by phase in `docs/backend-notes.md`.
+
+- Phases 0–8: foundation, schema and auth, programmes and guest booking, payments with allocation and emails, status page and Tempahan saya, ejen and ejen pages, Penganjur operations with agihan nama, the Pelaksana field app, admin with settings, branding, content and uploads.
+- Phase 9: `DemoSeeder` loads the prototype's own seed v9 (exported from `frontend/src/data/seed.ts`); `ProductionSeeder` creates the first admin and starting content, with every person in the profile private until consent.
+- Phase 10: `docs/deploy-digitalocean.md` and `backend/deploy/` (Droplet, Managed MySQL, Spaces with CDN, Supervisor, cron, backups and the restore drill, Sentry, the Vercel switch).
+- Phase 11: the 10 demo scripts pass end to end through the front end's HTTP client against the API (62 checks, in CI); 59 screens open in `http` mode without errors; mock and API agree on the dashboard figures.
+- Fixed on the way:
+  - client IPs can no longer be faked past rate limits (trusted proxies are opt-in);
+  - SVG logos are sanitised;
+  - applicant uploads stay private until approval;
+  - report photo labels pass through unchanged.
+- Checks: 79 tests (826 assertions), Pint, Larastan level 6, the ANGKASA search, the strict contract check, the end-to-end scripts.
+
+Open (needs the client or staging):
+- gateway choice and keys;
+- mail provider and DNS;
+- domain;
+- the organiser's legal details;
+- consent for profile names and photos;
+- staging on DigitalOcean with the restore drill;
+- `/e/*` previews on Vercel.
+
 ## 2026-12-19: Backend implementation plan
 
 - `docs/backend-plan.md`: merges the two backend briefs with everything built since (profile and branding, uploads, packages offered, ejen pages, link previews, allocation fixes, agihan nama). It covers scope, stack, data model, 12 rules the front end relies on, Spaces public and private prefixes, emails, 12 build phases with rough estimates (about 54 working days for one developer), scheduled jobs, tests, definition of done and the decisions still needed.

@@ -28,3 +28,14 @@ docker compose run --rm app php artisan contract:status   # implemented vs docum
 ## Deployment
 
 See `../docs/deploy-digitalocean.md`; server files are in `deploy/` (nginx, Supervisor, cron, logrotate, `deploy.sh`).
+
+## End-to-end check
+
+With the API running in demo mode (`DEMO_ENDPOINTS=true`, demo data loaded) and `npm ci` done in `frontend/`:
+
+```bash
+VITE_API_BASE_URL=http://localhost:8000 node --import ./database/seeders/demo/register.mjs \
+  --experimental-strip-types --no-warnings tests/E2E/demo-scripts.ts
+```
+
+It runs the 10 demo scripts through the front end's own HTTP client. CI runs it on every backend change.

@@ -98,3 +98,18 @@ Record here every place where `backend/` differs from `docs/api-contract.md` or 
 - **Scheduled jobs completed:** `payouts:generate` (1st of the month, 01:00), `otp:purge` (daily) and `backup:check` (daily; emails the admins when the Managed MySQL's latest backup is older than 36 hours; needs `DO_API_TOKEN` and `DO_DATABASE_ID`).
 - **Sentry** (`sentry/sentry-laravel`) is wired in; nothing is sent without `SENTRY_LARAVEL_DSN`, personal data stays off, and `ApiException` (expected API answers) is not reported.
 - **Open:** the restore drill has to be run on real infrastructure once it exists (guide §10).
+
+## Phase 11
+
+- **The 10 demo scripts pass end to end** through the front end's own HTTP client (`frontend/src/api/http`, run in Node) against the API on the demo data: 62 checks, including commissions at 6% (MAF03) and 5% (KGS01), no customer contact or names in ejen responses, the offline report, certificates, rebooking, the PTM06 page going public, the suspended link and the payout. Script: `backend/tests/E2E/demo-scripts.ts`; CI runs it, then works the mail queue and fails on any failed job.
+- **CI also checks that `seed.json` matches the front-end seed**, so a change to `frontend/src/data/seed.ts` must be exported again.
+- **Screens in `http` mode:** 59 screens across the public site and the four portals opened in headless Chromium with no page errors, console errors or API answers ≥ 400 (237 API calls). Ejen screens show no customer contact. This check uses the Playwright setup from the front-end work and is not in the repo.
+- **Mock and API give the same figures** on the same seed: Penganjur and admin summaries, the KGS01 summary and payouts, and the bookings list. Differences:
+  - phone numbers: `+60193265747` (the contract's form) where the seed text had dashes;
+  - one booking paid near midnight falls in the next month on the admin chart, because the API counts months in Malaysian time;
+  - agent performance is sorted by code, where the mock keeps the seed's order.
+- **Not done here (needs staging):**
+  - the `/e/*` link previews on Vercel (page source and Facebook's Sharing Debugger);
+  - a real gateway sandbox;
+  - mail deliverability (SPF, DKIM, DMARC);
+  - the restore drill.

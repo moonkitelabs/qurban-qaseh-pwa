@@ -3,9 +3,9 @@ name: backend
 on:
   push:
     branches: [master]
-    paths: ["backend/**", "docs/api-contract.md", "docs/fixtures/**", ".github/workflows/backend.yml"]
+    paths: ["backend/**", "frontend/src/api/**", "frontend/src/data/**", "frontend/src/lib/**", "docs/api-contract.md", "docs/fixtures/**", ".github/workflows/backend.yml"]
   pull_request:
-    paths: ["backend/**", "docs/api-contract.md", "docs/fixtures/**", ".github/workflows/backend.yml"]
+    paths: ["backend/**", "frontend/src/api/**", "frontend/src/data/**", "frontend/src/lib/**", "docs/api-contract.md", "docs/fixtures/**", ".github/workflows/backend.yml"]
 
 jobs:
   test:
@@ -46,3 +46,29 @@ jobs:
       - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
       - run: php artisan test
       - run: php artisan contract:status --strict
+
+      # End to end: the 10 demo scripts through the front end's own HTTP client against this API on the demo data.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - name: Demo data matches the front-end seed
+        run: |
+          day=$(php -r 'echo substr(json_decode(file_get_contents("database/seeders/demo/seed.json"), true)["generatedAt"], 0, 10);')
+          node --import ./database/seeders/demo/register.mjs --experimental-strip-types --no-warnings database/seeders/demo/export-seed.ts "$day" | cmp - database/seeders/demo/seed.json
+      - name: Demo scripts end to end
+        env:
+          DB_DATABASE: kk_test
+          DEMO_ENDPOINTS: "true"
+          MAIL_MAILER: log
+          VITE_API_BASE_URL: http://127.0.0.1:8000
+        run: |
+          php artisan migrate:fresh --seed --force
+          php artisan serve --host=127.0.0.1 --port=8000 > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/up > /dev/null && break; sleep 1; done
+          node --import ./database/seeders/demo/register.mjs --experimental-strip-types --no-warnings tests/E2E/demo-scripts.ts
+          php artisan queue:work --stop-when-empty --tries=1
+          test "$(php artisan queue:failed --json 2>/dev/null | php -r 'echo count(json_decode(stream_get_contents(STDIN), true) ?: []);')" = "0"
