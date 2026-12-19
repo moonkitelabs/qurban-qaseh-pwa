@@ -2,12 +2,15 @@
 
 use App\Http\Controllers\Api\AdminAgentController;
 use App\Http\Controllers\Api\AgentController;
+use App\Http\Controllers\Api\AnimalController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CustomerAuthController;
 use App\Http\Controllers\Api\DemoController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\PayoutController;
+use App\Http\Controllers\Api\PenganjurController;
 use App\Http\Controllers\Api\ProgrammeController;
 use App\Http\Controllers\Api\ReferralController;
 use App\Http\Controllers\Api\SettingsController;
@@ -97,11 +100,40 @@ Route::middleware(['auth:sanctum', 'role:penganjur,admin'])->prefix('penganjur')
     Route::get('/agents/performance', [AdminAgentController::class, 'performance']);
     Route::get('/programmes', [ProgrammeController::class, 'all']);
     Route::get('/programmes/{id}', [ProgrammeController::class, 'find']);
+    Route::get('/summary', [PenganjurController::class, 'summary']);
+    Route::get('/bookings', [PenganjurController::class, 'bookings']);
+    Route::get('/bookings/{ref}', [PenganjurController::class, 'booking']);
+    Route::get('/animals', [AnimalController::class, 'index']);
+    Route::get('/animals/{tag}/lafaz', [AnimalController::class, 'lafaz']);
+    Route::get('/payouts', [PayoutController::class, 'index']);
+    Route::get('/implementers', [PenganjurController::class, 'implementers']);
+    Route::get('/reports', [PenganjurController::class, 'reports']);
 });
+Route::middleware(['auth:sanctum', 'role:penganjur,admin,agen'])->prefix('penganjur')->group(function () {
+    Route::get('/payouts/{id}/statement', [PayoutController::class, 'statement']);
+});
+Route::middleware(['auth:sanctum', 'role:admin'])->get('/admin/customers', [PenganjurController::class, 'customers']);
 Route::middleware(['auth:sanctum', 'role:penganjur'])->prefix('penganjur')->group(function () {
     Route::post('/programmes', [ProgrammeController::class, 'store']);
     Route::put('/programmes/{id}', [ProgrammeController::class, 'update']);
     Route::post('/programmes/{id}/publish', [ProgrammeController::class, 'setStatus']);
     Route::post('/programmes/{id}/close', [ProgrammeController::class, 'setStatus']);
     Route::post('/programmes/{id}/status', [ProgrammeController::class, 'setStatus']);
+    Route::post('/bookings/{ref}/refund', [PenganjurController::class, 'refund']);
+    Route::post('/bookings/{ref}/resend-email', [PenganjurController::class, 'resendEmail']);
+    Route::get('/customers', [PenganjurController::class, 'customers']);
+    Route::post('/animals', [AnimalController::class, 'store']);
+    Route::patch('/animals/{tag}/status', [AnimalController::class, 'status']);
+    Route::get('/animals/{tag}/allocation', [AnimalController::class, 'allocation']);
+    Route::post('/animals/{tag}/empty', [AnimalController::class, 'empty']);
+    Route::delete('/animals/{tag}', [AnimalController::class, 'destroy']);
+    Route::post('/allocations/move', [AnimalController::class, 'move']);
+    Route::post('/allocations/swap', [AnimalController::class, 'swap']);
+    Route::post('/allocations/move-booking', [AnimalController::class, 'moveBooking']);
+    Route::post('/payouts/generate', [PayoutController::class, 'generate']);
+    Route::post('/payouts/{id}/record-payment', [PayoutController::class, 'record']);
+    Route::post('/payouts/mark-all-paid', [PayoutController::class, 'markAllPaid']);
+    Route::post('/implementers', [PenganjurController::class, 'inviteImplementer']);
+    Route::put('/implementers/{id}/programmes', [PenganjurController::class, 'assignImplementer']);
+    Route::post('/reports/{id}/review', [PenganjurController::class, 'reviewReport']);
 });

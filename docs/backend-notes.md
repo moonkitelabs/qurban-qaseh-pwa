@@ -49,3 +49,15 @@ Record here every place where `backend/` differs from `docs/api-contract.md` or 
 - **Suspend and reactivate check the status.** Suspend needs `aktif`, reactivate needs `digantung` (409 otherwise); the mock does not check.
 - **Application documents** are accepted as JSON `{ type, file_name }` (prototype) or as multipart `documents[n][type]` with `documents[n][file]` (PDF, JPEG or PNG, at most 10 MB), stored privately under `private/agent-documents/{agent}`. `page` may be sent as a JSON string in a multipart request. A filled `website` field (honeypot) is refused.
 - **Applicant uploads (`POST /applications/uploads`)** come with the uploads endpoint in phase 8.
+
+## Phase 6
+
+- **Penganjur animal status is forward only** (`mengisi → penuh → disembelih → diagihkan`, 409 otherwise), as the contract says; the mock allowed any change. Payers with a name on the animal are emailed when it reaches `disembelih`.
+- **Penganjur writes are Penganjur-only.** Admin can read the summary, bookings, booking detail, animals, lafaz, payouts, implementers and reports, but refund, resend, animal changes, agihan nama, payouts, implementers and report review answer 403 for Admin. The mock allowed Admin to refund.
+- **Resend email** sends the receipt again for a paid booking, otherwise the private status link.
+- **Report review emails payers once**: the first review sends "Laporan agihan" to every paid booking with a name on an animal in the report.
+- **Payout paid email** (`bayaran_komisen`) goes to the ejen contact when a payout is recorded or marked paid, with a link to `/agen/bayaran/{id}`.
+- **Payout statements are JSON only** for now; a PDF is not built.
+- **A refunded goat** goes back to `mengisi` with no names (the mock kept it `penuh`).
+- **`sort` accepts camelCase** (`-createdAt`, as the front end sends it) and is converted to snake_case.
+- **`changed_bookings` lists the moved booking first**, then bookings swapped out, as in the mock.

@@ -4,6 +4,7 @@ namespace App\Support;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
  * Paging, sorting and search from the query string (docs/api-contract.md §1, Pagination).
@@ -33,7 +34,7 @@ final class ListQuery
         return new self(
             page: max(1, (int) $request->query('page', '1')),
             perPage: min(100, max(1, (int) $request->query('per_page', (string) $defaultPerPage))),
-            sort: self::str($request->query('sort')),
+            sort: ($sort = self::str($request->query('sort'))) === null ? null : (str_starts_with($sort, '-') ? '-' : '').Str::snake(ltrim($sort, '-')),
             search: self::str($request->query('search')),
             filters: $filters,
             csv: $request->query('format') === 'csv',
@@ -94,5 +95,51 @@ final class ListQuery
                 $q->orWhereRaw("LOWER({$c}) LIKE ?", [$term]);
             }
         });
+    }
+
+    /**
+     * Sort computed rows by `sort` (snake_case key, `-` for descending), falling back to `$default`.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @param  list<string>  $allowed
+     * @return list<array<string, mixed>>
+     */
+    public function sortRows(array $rows, array $allowed, string $default): array
+    {
+        $sort = $this->sort !== null && in_array(ltrim($this->sort, '-'), $allowed, true) ? $this->sort : $default;
+        $desc = str_starts_with($sort, '-');
+        $key = ltrim($sort, '-');
+        usort($rows, function ($a, $b) use ($key, $desc) {
+            $c = ($a[$key] ?? null) <=> ($b[$key] ?? null);
+
+            return $desc ? -$c : $c;
+        });
+
+        return $rows;
+    }
+
+    /**
+     * Keep rows where any of `$keys` contains the search term (case-insensitive).
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @param  list<string>  $keys
+     * @return list<array<string, mixed>>
+     */
+    public function searchRows(array $rows, array $keys): array
+    {
+        if ($this->search === null) {
+            return $rows;
+        }
+        $term = mb_strtolower($this->search);
+
+        return array_values(array_filter($rows, function ($r) use ($keys, $term) {
+            foreach ($keys as $k) {
+                if (str_contains(mb_strtolower((string) ($r[$k] ?? '')), $term)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }));
     }
 }

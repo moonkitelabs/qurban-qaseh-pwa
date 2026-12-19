@@ -19,8 +19,8 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $name
  * @property string $email
  * @property string $role
- * @property int|null $agent_id
- * @property int|null $implementer_id
+ * @property string|null $agent_id
+ * @property string|null $implementer_id
  * @property bool $is_active
  * @property string|null $totp_secret
  * @property Carbon|null $totp_confirmed_at

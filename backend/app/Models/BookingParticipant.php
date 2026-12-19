@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $position
- * @property int $share_no
+ * @property int|null $share_no
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
