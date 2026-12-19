@@ -1,0 +1,3 @@
+# /etc/cron.d/korban-kasih  (docs/deploy-digitalocean.md §6): Laravel's scheduler, every minute, as www-data (the same user as PHP-FPM).
+SHELL=/bin/sh
+* * * * * www-data cd /var/www/korban-kasih/current/backend && /usr/bin/php artisan schedule:run >> /dev/null 2>&1

@@ -39,7 +39,7 @@ class FieldMedia
         $a->loadMissing('programme');
         $ext = ['video/mp4' => 'mp4', 'video/quicktime' => 'mov', 'video/webm' => 'webm', 'video/3gpp' => '3gp', 'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/heic' => 'heic'][$in['mime']];
         $id = MediaItem::newPrefixedId();
-        $path = "media/{$a->programme->slug}/{$a->tag}/{$id}.{$ext}";
+        $path = "private/media/{$a->programme->slug}/{$a->tag}/{$id}.{$ext}";
         MediaItem::query()->create([
             'id' => $id, 'animal_id' => $a->id, 'type' => $type, 'label' => mb_substr((string) $in['label'], 0, 160), 'path' => $path,
             'mime' => $in['mime'], 'size_bytes' => (int) $in['size_bytes'], 'state' => 'memuat_naik', 'uploaded_by' => Actor::name(),

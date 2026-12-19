@@ -299,7 +299,7 @@ class DemoSeeder extends Seeder
         $this->insert('media_items', array_map(fn ($m, $i) => [
             'id' => $m['id'], 'animal_id' => $this->animalId[$m['animalTag']], 'type' => $m['type'], 'label' => $m['label'],
             // No file behind demo media: the prototype shows labelled placeholders.
-            'path' => 'demo/media/'.$m['animalTag'].'/'.$m['id'].($m['type'] === 'video' ? '.mp4' : '.jpg'), 'mime' => $mime[$m['type']] ?? 'application/octet-stream',
+            'path' => 'private/media/demo/'.$m['animalTag'].'/'.$m['id'].($m['type'] === 'video' ? '.mp4' : '.jpg'), 'mime' => $mime[$m['type']] ?? 'application/octet-stream',
             'size_bytes' => 0, 'state' => $m['state'], 'uploaded_by' => $m['uploadedBy'], 'created_at' => $this->at($m['createdAt'], "media.{$i}.createdAt"), 'updated_at' => now(),
         ], $this->s['media'], array_keys($this->s['media'])));
         $this->insert('distribution_reports', array_map(fn ($r, $i) => [

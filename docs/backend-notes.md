@@ -89,3 +89,12 @@ Record here every place where `backend/` differs from `docs/api-contract.md` or 
 - **Stored values that differ from the mock:** phone numbers without dashes; agent bank accounts are made-up numbers ending in the masked digits (encrypted); payments use gateway `mock`; demo media point at `demo/media/...` with no file behind them (the front end shows labelled placeholders); report photos stay labels. The report presenter now passes a plain label through and only signs real paths.
 - **Demo staff** get a random password, or `DEMO_PASSWORD`. Personas sign in through `/demo/login` (staging only). `DatabaseSeeder` runs `DemoSeeder` everywhere except production.
 - **`ProductionSeeder`** needs `FIRST_ADMIN_EMAIL` (and `FIRST_ADMIN_NAME`). It creates that admin with a set-password link (printed, valid 60 minutes), and the organisation profile and closing kit as starting content. **Every person in the profile is private and every representative's name hidden** until consent for the names and photos is confirmed. Settings use the config defaults until an admin saves them. No programmes, implementers or other staff: those are created in the app. Running it again changes nothing.
+
+## Phase 10
+
+- **Deployment guide:** `docs/deploy-digitalocean.md`, with the server files in `backend/deploy/`. One Droplet (nginx, PHP-FPM, two queue workers, cron), Managed MySQL over the VPC with SSL, one Spaces bucket with the CDN, zero-downtime releases (`deploy.sh`).
+- **Trusted proxies are now opt-in** (`TRUSTED_PROXIES`). Before, every `X-Forwarded-For` was believed, so a client could fake its IP past the per-IP rate limits. nginx also clears the header.
+- **Field media are stored under `private/media/...`** (they were under `media/...`), matching the plan's two prefixes. Thumbnails follow.
+- **Scheduled jobs completed:** `payouts:generate` (1st of the month, 01:00), `otp:purge` (daily) and `backup:check` (daily; emails the admins when the Managed MySQL's latest backup is older than 36 hours; needs `DO_API_TOKEN` and `DO_DATABASE_ID`).
+- **Sentry** (`sentry/sentry-laravel`) is wired in; nothing is sent without `SENTRY_LARAVEL_DSN`, personal data stays off, and `ApiException` (expected API answers) is not reported.
+- **Open:** the restore drill has to be run on real infrastructure once it exists (guide §10).

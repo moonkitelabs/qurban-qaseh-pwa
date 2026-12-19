@@ -24,3 +24,7 @@ docker compose run --rm app vendor/bin/pint
 docker compose run --rm app vendor/bin/phpstan analyse --memory-limit=1G
 docker compose run --rm app php artisan contract:status   # implemented vs documented endpoints
 ```
+
+## Deployment
+
+See `../docs/deploy-digitalocean.md`; server files are in `deploy/` (nginx, Supervisor, cron, logrotate, `deploy.sh`).

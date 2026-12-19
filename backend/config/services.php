@@ -36,6 +36,11 @@ return [
     ],
 
     // Payment gateway: mock until the client chooses ToyyibPay or Billplz (docs/backend-plan.md §11).
+    'digitalocean' => [
+        'token' => env('DO_API_TOKEN'),
+        'database_id' => env('DO_DATABASE_ID'),
+    ],
+
     'payments' => [
         'gateway' => env('PAYMENT_GATEWAY', 'mock'),
         'webhook_secret' => env('PAYMENT_WEBHOOK_SECRET', 'change-me'),

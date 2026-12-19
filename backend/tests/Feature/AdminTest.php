@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\SvgSanitiser;
 use App\Support\Contrast;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
@@ -137,4 +138,16 @@ it('serves the organisation profile publicly without private items, and saves th
     $this->putJson('/api/penganjur/closing-kit', ['intro' => 'x', 'objections' => [['id' => 'o1', 'objection' => '', 'answer' => '']]], $pg)->assertStatus(422);
     $this->putJson('/api/penganjur/closing-kit', ['intro' => 'Kit', 'objections' => [['id' => 'o1', 'objection' => 'Mahal', 'quote' => '', 'answer' => 'Harga sama']]], $pg)->assertOk();
     $this->getJson('/api/agen/closing-kit', ['Authorization' => 'Bearer '.agentToken(makeAgent())])->assertOk()->assertJsonPath('data.intro', 'Kit');
+});
+
+it('warns the admins when the latest database backup is old', function () {
+    tokenFor('admin', ['email' => 'pentadbir@example.com']);
+    Http::fake(['api.digitalocean.com/*' => Http::sequence()
+        ->push(['backups' => [['created_at' => now()->subDays(3)->toIso8601String()]]])
+        ->push(['backups' => [['created_at' => now()->subHours(5)->toIso8601String()]]])]);
+    config(['services.digitalocean' => ['token' => 't', 'database_id' => 'db']]);
+    $this->artisan('backup:check')->assertFailed();
+    $this->artisan('backup:check')->assertSuccessful();
+    $this->artisan('otp:purge')->assertSuccessful();
+    $this->artisan('payouts:generate')->assertSuccessful();
 });
