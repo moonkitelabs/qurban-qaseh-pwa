@@ -9,3 +9,10 @@ Record here every place where `backend/` differs from `docs/api-contract.md` or 
 - **405 answers `NOT_FOUND` with the message "Kaedah permintaan tidak disokong."** The contract has no method-not-allowed code.
 - **No MinIO in local development.** MinIO stopped publishing Docker Hub images. Local development uses the local disk; tests fake the storage; staging and production use Spaces.
 - **Larastan level 6 without `missingType.iterableValue` and `missingType.generics`.** Response arrays mirror `frontend/src/api/types.ts`.
+
+## Phase 1
+
+- **String ids everywhere.** Tables use prefixed string ids like the mock (`prg-td27` in the seed, `prg_01jf…` when created), so the front end's links and the demo scripts work unchanged. Bookings are keyed by `ref`, payouts by `BK-yyyy-nnn`.
+- **`customer_sessions` holds `pelanggan` tokens.** "Tempahan saya" accepts any email that passes the OTP, even with no booking yet (`name: null`), so the token cannot belong to a customer row.
+- **Admin two-factor enrolment is a command, not an endpoint.** The contract has no TOTP setup screen: `php artisan user:totp {email}`, then `--confirm=<code>`. Once enrolled (always in production), `POST /auth/login` needs `totp`; a missing or wrong code is `VALIDATION_ERROR` with `fields.totp`. The first admin is created with `php artisan user:create`.
+- **Demo OTP.** With `DEMO_ENDPOINTS=true` (never in production) every emailed code is `123456`, as on the prototype.

@@ -12,15 +12,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
+            $table->string('id', 40)->primary();
             $table->string('name');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             // Staff, ejen and Pelaksana logins. role: admin | penganjur | agen | pelaksana (Role enum).
             $table->string('role', 20)->index();
-            $table->unsignedBigInteger('agent_id')->nullable()->index();
-            $table->unsignedBigInteger('implementer_id')->nullable()->index();
+            $table->string('agent_id', 40)->nullable()->index();
+            $table->string('implementer_id', 40)->nullable()->index();
             $table->boolean('is_active')->default(true);
             $table->text('totp_secret')->nullable();
             $table->timestamp('totp_confirmed_at')->nullable();
@@ -37,7 +37,7 @@ return new class extends Migration
 
         Schema::create('sessions', function (Blueprint $table) {
             $table->string('id')->primary();
-            $table->foreignId('user_id')->nullable()->index();
+            $table->string('user_id', 40)->nullable()->index();
             $table->string('ip_address', 45)->nullable();
             $table->text('user_agent')->nullable();
             $table->longText('payload');

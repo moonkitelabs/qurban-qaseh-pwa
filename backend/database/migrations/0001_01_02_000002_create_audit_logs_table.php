@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('actor_id')->nullable()->index();
+            $table->string('actor_id', 40)->nullable()->index();
             $table->string('actor_name', 160);
             $table->string('actor_role', 40);
             $table->string('action', 255);

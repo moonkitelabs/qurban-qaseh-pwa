@@ -41,4 +41,19 @@ return [
     /** Groups that need a fresh confirmation code to change (CONFIRMATION_REQUIRED). */
     'sensitive_settings' => ['payment'],
 
+    /** Staging demo: POST /demo/login and /demo/reset, and every OTP is 123456. Never on in production. */
+    'demo' => (bool) env('DEMO_ENDPOINTS', false) && env('APP_ENV') !== 'production',
+    'demo_otp' => '123456',
+
+    'otp' => [
+        'ttl_minutes' => 10,
+        'max_failures' => 5,
+        'lockout_minutes' => 15,
+    ],
+
+    /** Customer tokens for "Tempahan saya" last 30 days (contract §1). */
+    'customer_token_days' => 30,
+
+    /** Admin logins need a TOTP code once enrolled (`php artisan user:totp`); always required in production. */
+    'admin_totp_required' => env('APP_ENV') === 'production',
 ];

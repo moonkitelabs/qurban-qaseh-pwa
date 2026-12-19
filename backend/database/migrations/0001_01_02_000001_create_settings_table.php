@@ -13,7 +13,7 @@ return new class extends Migration
             $table->id();
             $table->string('group', 40)->unique();
             $table->json('value');
-            $table->foreignId('updated_by')->nullable();
+            $table->string('updated_by', 40)->nullable();
             $table->timestamps();
         });
     }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Role;
+use App\Models\Concerns\HasPrefixedId;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -14,7 +15,7 @@ use Laravel\Sanctum\HasApiTokens;
  * A staff, ejen or Pelaksana login. Exactly one role per user (`role` column); customers are not users
  * (they get `pelanggan` tokens on the Customer model).
  *
- * @property int $id
+ * @property string $id
  * @property string $name
  * @property string $email
  * @property string $role
@@ -28,7 +29,9 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, HasPrefixedId, Notifiable;
+
+    protected static string $idPrefix = 'usr';
 
     protected $fillable = ['name', 'email', 'password', 'role', 'agent_id', 'implementer_id', 'is_active', 'last_login_at'];
 
