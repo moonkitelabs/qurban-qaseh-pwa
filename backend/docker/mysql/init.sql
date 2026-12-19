@@ -1,0 +1,2 @@
+CREATE DATABASE IF NOT EXISTS kk_test;
+GRANT ALL PRIVILEGES ON kk_test.* TO 'korban'@'%';

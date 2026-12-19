@@ -1,0 +1,46 @@
+# Local development: `docker compose up -d`, then `docker compose run --rm app php artisan migrate --seed`.
+# Tests: `docker compose run --rm app php artisan test` (uses the kk_test database).
+services:
+  app:
+    build: { context: docker/php, args: { UID: "${UID:-1000}", GID: "${GID:-1000}" } }
+    image: kk-php:8.3
+    working_dir: /repo/backend
+    volumes: ["../:/repo:z"]
+    environment: { COMPOSER_HOME: /tmp/composer }
+    depends_on: { mysql: { condition: service_healthy } }
+    profiles: ["tools"]
+
+  api:
+    image: kk-php:8.3
+    working_dir: /repo/backend
+    volumes: ["../:/repo:z"]
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    ports: ["8000:8000"]
+    depends_on: { mysql: { condition: service_healthy } }
+
+  queue:
+    image: kk-php:8.3
+    working_dir: /repo/backend
+    volumes: ["../:/repo:z"]
+    command: php artisan queue:work --tries=3
+    depends_on: { mysql: { condition: service_healthy } }
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: korban
+      MYSQL_USER: korban
+      MYSQL_PASSWORD: korban
+    command: ["--default-time-zone=+08:00"]
+    ports: ["3307:3306"]
+    volumes: ["mysql:/var/lib/mysql", "./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro,z"]
+    healthcheck: { test: ["CMD", "mysqladmin", "ping", "-uroot", "-proot"], interval: 5s, retries: 20 }
+
+  mailpit:
+    image: axllent/mailpit
+    ports: ["8025:8025", "1025:1025"]
+
+
+volumes:
+  mysql:

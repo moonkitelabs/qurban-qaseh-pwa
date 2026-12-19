@@ -1,0 +1,48 @@
+name: backend
+
+on:
+  push:
+    branches: [master]
+    paths: ["backend/**", "docs/api-contract.md", "docs/fixtures/**", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["backend/**", "docs/api-contract.md", "docs/fixtures/**", ".github/workflows/backend.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: kk_test
+          MYSQL_USER: korban
+          MYSQL_PASSWORD: korban
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -uroot -proot" --health-interval=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USERNAME: korban
+      DB_PASSWORD: korban
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_mysql, intl, zip, gd, bcmath, pcntl, exif
+          coverage: pcov
+      - uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('backend/composer.lock') }}
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/pint --test
+      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+      - run: php artisan test
+      - run: php artisan contract:status

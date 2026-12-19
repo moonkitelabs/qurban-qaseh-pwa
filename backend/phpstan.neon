@@ -1,0 +1,15 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 6
+    paths:
+        - app
+        - config
+        - database
+        - routes
+    tmpDir: storage/phpstan
+    # Response arrays mirror frontend/src/api/types.ts; documenting every array shape twice adds little.
+    ignoreErrors:
+        - identifier: missingType.iterableValue
+        - identifier: missingType.generics
