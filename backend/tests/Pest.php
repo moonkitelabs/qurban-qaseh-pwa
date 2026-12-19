@@ -68,3 +68,17 @@ function bookingInput(array $over = []): array
 
     return [...array_replace($base, $over), 'payer' => $payer];
 }
+
+/** Book through the API and pay through the mock gateway; returns the ref. */
+function bookAndPay(TestCase $t, array $over = [], string $outcome = 'berjaya'): string
+{
+    $ref = $t->postJson('/api/bookings', bookingInput($over))->assertCreated()->json('data.ref');
+    $t->postJson("/api/gateway/mock/bills/{$ref}/simulate", ['ref' => $ref, 'outcome' => $outcome, 'method' => 'FPX', 'bank' => 'Maybank2u'])->assertOk();
+
+    return $ref;
+}
+
+function names(int $n, string $prefix = 'Peserta'): array
+{
+    return array_map(fn ($i) => "{$prefix} Nombor {$i}", range(1, $n));
+}

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CustomerAuthController;
 use App\Http\Controllers\Api\DemoController;
+use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProgrammeController;
 use App\Http\Controllers\Api\SettingsController;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +29,13 @@ Route::get('/programmes', [ProgrammeController::class, 'index']);
 Route::get('/programmes/{slug}', [ProgrammeController::class, 'show']);
 Route::get('/settings/public', [SettingsController::class, 'public']);
 Route::post('/bookings', [BookingController::class, 'store'])->middleware('throttle:public-write');
+Route::get('/bookings/{ref}/payment-result', [PaymentController::class, 'result']);
+Route::post('/bookings/{ref}/retry-payment', [PaymentController::class, 'retry'])->middleware('throttle:public-write');
+Route::get('/gateway/mock/bills/{ref}', [PaymentController::class, 'mockBill']);
+Route::post('/gateway/mock/bills/{ref}/simulate', [PaymentController::class, 'simulate']);
+
+// --- Webhooks (§3.13) ---
+Route::post('/webhooks/payments/{gateway}', [PaymentController::class, 'webhook']);
 
 // --- Penganjur (§3.8) ---
 Route::middleware(['auth:sanctum', 'role:penganjur,admin'])->prefix('penganjur')->group(function () {

@@ -1,0 +1,1 @@
+<p style="margin:20px 0;text-align:center"><a href="{{ $url }}" style="display:inline-block;background:#085233;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:999px">{{ $label }}</a></p>

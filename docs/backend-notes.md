@@ -23,3 +23,11 @@ Record here every place where `backend/` differs from `docs/api-contract.md` or 
 - **Booking refs follow the slaughter year.** `KK{yy}-{nnnn}` where `yy` is the programme's slaughter year (1448H → `KK27`), numbered per year like the seed.
 - **The mock gateway's payment page is the front end's `/bayar/{ref}`**, so `payment_url` is a path there; real gateways return their own absolute URL.
 - **Tags are unique across all programmes**, because the front end addresses animals by tag alone (`/penganjur/animals/{tag}`).
+
+## Phase 3
+
+- **The mock gateway's "simulate" signs its own webhook.** `POST /gateway/mock/bills/{ref}/simulate` builds the webhook a gateway would send, signs it with `PAYMENT_WEBHOOK_SECRET` and passes it through the same verification and storage as `POST /webhooks/payments/mock`, then processes it at once (a real webhook is processed on the queue). An HTTP call back to the API itself would deadlock the single-process development server.
+- **`PAYMENT_EXPIRED` answers 409** as the contract says; the mock used 410.
+- **A webhook whose amount differs from the booking is not applied.** It is recorded in the audit log for review.
+- **A payment that arrives after the booking expired or failed** is accepted when the quota still allows it; otherwise the payment is recorded as received and the audit log asks for a refund.
+- **Retrying a payment closes the previous open bill** (status `tamat`) and creates a new one.
