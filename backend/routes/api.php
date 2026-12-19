@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CustomerAuthController;
 use App\Http\Controllers\Api\DemoController;
+use App\Http\Controllers\Api\FieldController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PayoutController;
@@ -69,6 +70,18 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     foreach (['approve', 'reject', 'takedown', 'restore'] as $action) {
         Route::post("/agent-pages/{code}/{$action}", [AdminAgentController::class, 'reviewPage'])->defaults('action', $action);
     }
+});
+
+// --- Pelaksana field app (§3.10) ---
+Route::middleware(['auth:sanctum', 'role:pelaksana'])->prefix('pelaksana')->group(function () {
+    Route::get('/animals', [FieldController::class, 'animals']);
+    Route::get('/animals/{tag}', [FieldController::class, 'animal']);
+    Route::patch('/animals/{tag}/status', [FieldController::class, 'status']);
+    Route::post('/media/upload-url', [FieldController::class, 'uploadUrl'])->middleware('throttle:uploads');
+    Route::post('/media/{id}/complete', [FieldController::class, 'complete']);
+    Route::get('/media', [FieldController::class, 'myMedia']);
+    Route::post('/reports', [FieldController::class, 'submitReport']);
+    Route::get('/reports', [FieldController::class, 'reports']);
 });
 
 // --- Status page, lookup and certificates (§3.5) ---

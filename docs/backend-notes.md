@@ -61,3 +61,12 @@ Record here every place where `backend/` differs from `docs/api-contract.md` or 
 - **A refunded goat** goes back to `mengisi` with no names (the mock kept it `penuh`).
 - **`sort` accepts camelCase** (`-createdAt`, as the front end sends it) and is converted to snake_case.
 - **`changed_bookings` lists the moved booking first**, then bookings swapped out, as in the mock.
+
+## Phase 7
+
+- **Upload URLs.** On Spaces (an S3 disk) `upload_url` is a pre-signed PUT valid for one hour. On any other disk (local development, tests) it is a signed route on the API host, `PUT /uploads/media/{id}` (outside `/api`). Files are private under `media/{programme-slug}/{tag}/{id}.{ext}`; the status page gets 15-minute signed URLs.
+- **`complete` checks that the file arrived** (409 "The file has not arrived yet. Try again.") except in demo mode, where the prototype field app sends no file. A thumbnail job then makes a 480 px JPEG (ffmpeg frame at 1 s for video, GD for photos), best effort.
+- **Multipart upload for large video is not built yet.** A single pre-signed PUT handles up to 5 GB on Spaces, which covers the 500 MB limit; resumable multipart can be added if field connections need it.
+- **Allowed types:** video MP4, MOV, WebM, 3GP; photo JPEG, PNG, WebP, HEIC.
+- **Report photos are stored as sent** (strings, at most 500 characters each): the prototype sends labels; a real client sends uploaded paths or URLs. Only animals of the implementer in that programme are kept in `animal_tags`, and the programme must be assigned to the implementer.
+- **Upload rate limit** is 300 an hour per signed-in account and 30 an hour per IP without a login (applicants), so a field team sharing one connection is not blocked.

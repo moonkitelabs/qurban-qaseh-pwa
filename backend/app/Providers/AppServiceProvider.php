@@ -35,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('otp-verify', fn (Request $r) => Limit::perMinute(10)->by($key($r)));
         RateLimiter::for('public-write', fn (Request $r) => [Limit::perMinute(10)->by($r->ip()), Limit::perHour(60)->by($r->ip())]);
         RateLimiter::for('referrals', fn (Request $r) => Limit::perMinute(60)->by($r->ip()));
-        RateLimiter::for('uploads', fn (Request $r) => Limit::perHour(30)->by($r->ip()));
+        // Signed-in staff and field teams by account (a field team shares one connection); applicants by IP.
+        RateLimiter::for('uploads', fn (Request $r) => $r->user() ? Limit::perHour(300)->by('u:'.$r->user()->getAuthIdentifier()) : Limit::perHour(30)->by($r->ip()));
     }
 }
