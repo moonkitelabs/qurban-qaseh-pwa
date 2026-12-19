@@ -21,7 +21,7 @@ return [
         ],
         'contact' => [
             'whatsapp_number' => '60192771779',
-            'anti_scam_text' => 'Korban Kasih tidak menerima bayaran ke akaun peribadi atau akaun ejen. Bayar hanya melalui halaman bayaran rasmi atas nama Cahaya Care Global.',
+            'anti_scam_text' => 'Korban Kasih tidak menerima bayaran ke akaun peribadi atau akaun ejen. Bayar hanya melalui halaman bayaran rasmi atas nama Cahaya Care Global. Cahaya Care Global tidak bertanggungjawab ke atas sebarang bayaran yang dibuat ke akaun selain akaun rasmi penganjur.',
         ],
         'platform' => [
             'season_label' => 'Aidiladha 1448H', 'season_start' => '2026-10-15', 'season_end' => '2027-05-19',

@@ -14,7 +14,7 @@ beforeEach(function () {
     $this->persona = fn (string $p) => ['Authorization' => 'Bearer '.$this->postJson('/api/demo/login', ['persona' => $p])->assertOk()->json('data.token')];
 });
 
-it('loads seed v9 consistently', function () {
+it('loads the front-end seed consistently', function () {
     $seed = json_decode((string) file_get_contents(database_path('seeders/demo/seed.json')), true);
     expect(Booking::query()->count())->toBe(count($seed['bookings']))
         ->and(Booking::query()->where('status', 'dibayar')->sum('amount_sen'))->toEqual(collect($seed['bookings'])->where('status', 'dibayar')->sum('amountSen'))

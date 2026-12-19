@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-19: Payments to other accounts
+
+- New statement, *"Cahaya Care Global tidak bertanggungjawab ke atas sebarang bayaran yang dibuat ke akaun selain akaun rasmi penganjur"*, added to the default anti-scam text (`frontend/src/brand.ts`, `backend/config/korban.php`). It therefore shows on the final payment step (above "Bayar"), the programme page, ejen pages and every email footer. Admin can still edit it in Tetapan → Hubungan.
+- Terma penggunaan: new clause "Bayaran ke akaun lain". FAQ: the payment answer says the same.
+- Fixed: ejen pages showed no payment warning when the ejen published no contact (it sat inside the Hubungi section). It now always shows.
+- Seed v10 (only the anti-scam text changed), so open demo browsers pick up the new text; `backend/database/seeders/demo/seed.json` re-exported. `DemoSeeder` now accepts any seed version.
+- Checks: build, lint (no new warnings), backend tests; in a browser, the statement on the payment step, programme page, KGS01 page (no contacts), Terma and FAQ, and an old v9 demo store replaced.
+
 ## 2026-12-19: Backend built (phases 0–11)
 
 The Laravel API in `backend/` implements every endpoint in `docs/api-contract.md` (113, checked in CI with `contract:status --strict`). Differences from the contract and the mock are listed phase by phase in `docs/backend-notes.md`.

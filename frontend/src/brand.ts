@@ -46,7 +46,7 @@ export const brand = {
 } as const
 
 export const antiScamText = (organiserName: string = brand.organiser.name) =>
-  `${brand.name} tidak menerima bayaran ke akaun peribadi atau akaun ejen. Bayar hanya melalui halaman bayaran rasmi atas nama ${organiserName}.`
+  `${brand.name} tidak menerima bayaran ke akaun peribadi atau akaun ejen. Bayar hanya melalui halaman bayaran rasmi atas nama ${organiserName}. ${organiserName} tidak bertanggungjawab ke atas sebarang bayaran yang dibuat ke akaun selain akaun rasmi penganjur.`
 
 export const waLink = (text?: string, number: string = brand.whatsappNumber) =>
   `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ''}`

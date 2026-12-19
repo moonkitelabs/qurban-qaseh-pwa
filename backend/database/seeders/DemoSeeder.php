@@ -15,7 +15,7 @@ use RuntimeException;
 
 /**
  * The prototype's demo data, loaded from database/seeders/demo/seed.json (a snapshot of frontend/src/data/seed.ts,
- * seed v9; see export-seed.ts). Dates that follow "now" in the prototype are moved forward by the whole days since
+ * see export-seed.ts). Dates that follow "now" in the prototype are moved forward by the whole days since
  * the snapshot was made, and payouts by whole months, so the demo looks current. Everything here is fictitious.
  * Used by `php artisan migrate --seed` outside production and by POST /demo/reset.
  */
@@ -49,8 +49,8 @@ class DemoSeeder extends Seeder
     public function run(): void
     {
         $json = json_decode((string) file_get_contents(self::FILE), true);
-        if (! is_array($json) || ($json['seedVersion'] ?? null) !== 9) {
-            throw new RuntimeException('database/seeders/demo/seed.json is missing or not seed v9.');
+        if (! is_array($json) || ! is_int($json['seedVersion'] ?? null) || ! isset($json['relative'])) {
+            throw new RuntimeException('database/seeders/demo/seed.json is missing or not an export of the front-end seed.');
         }
         $this->s = $json;
         $generated = Carbon::parse($json['generatedAt']);
@@ -72,7 +72,7 @@ class DemoSeeder extends Seeder
         });
         app(SettingsStore::class)->forget();
         Cache::forget('content.profile.public');
-        $this->command?->info("Demo data loaded (seed v9, dates moved {$this->shiftDays} days).");
+        $this->command?->info("Demo data loaded (seed v{$json['seedVersion']}, dates moved {$this->shiftDays} days).");
     }
 
     // ---------- helpers ----------

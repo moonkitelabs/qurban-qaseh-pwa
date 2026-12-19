@@ -54,6 +54,7 @@ const POLICIES: Record<string, { title: string; sections: [string, string][] }> 
     ['Kelayakan', 'Tempahan terbuka kepada semua tanpa akaun. Penempah bertanggungjawab memastikan maklumat yang diberikan adalah benar.'],
     ['Wakalah', 'Dengan membuat bayaran, penempah mewakilkan penganjur untuk melaksanakan ibadah qurban bagi pihak nama-nama peserta yang diberikan.'],
     ['Bayaran', 'Bayaran penuh sahaja melalui FPX atau DuitNow QR di halaman bayaran rasmi atas nama penganjur. Tiada ansuran.'],
+    ['Bayaran ke akaun lain', 'Bayaran ke akaun peribadi, akaun ejen atau mana-mana akaun selain akaun rasmi penganjur bukan tempahan yang sah, dan penganjur tidak bertanggungjawab ke atasnya.'],
     ['Pelaksanaan', 'Qurban dilaksanakan oleh rakan pelaksana di negara program pada hari-hari tasyrik. Penganjur berhak memindahkan bahagian ke haiwan lain yang setara jika perlu.'],
   ] },
   'bayaran-balik': { title: 'Polisi bayaran balik', sections: [

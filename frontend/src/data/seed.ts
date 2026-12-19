@@ -17,7 +17,7 @@ import { computeCommissionSen } from '@/lib/commission'
 import { bookingRef, payoutId, randomToken } from '@/lib/ids'
 import { chance, int, mulberry32, pick, weighted, type Rand } from '@/lib/rng'
 
-export const SEED_VERSION = 9
+export const SEED_VERSION = 10
 
 export interface DB {
   version: number

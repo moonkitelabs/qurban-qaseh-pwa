@@ -204,7 +204,8 @@ function TrustCard({ organiser, orgName }: { organiser: string; orgName: string 
 function ContactSection({ c, orgName }: { c: AgentPageContent; orgName: string }) {
   const wa = c.contact.showWhatsapp && c.contact.whatsapp
   const mail = c.contact.showEmail && c.contact.email
-  if (!wa && !mail && !c.socials.length) return null
+  // The payment warning shows on every ejen page, also when the ejen publishes no contact.
+  if (!wa && !mail && !c.socials.length) return <section className="container-page pb-12"><AntiScamNotice className="mx-auto max-w-2xl" /></section>
   return (
     <section className="container-page py-12">
       <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
