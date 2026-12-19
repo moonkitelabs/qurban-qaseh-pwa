@@ -44,6 +44,10 @@ return [
     /** Staging demo: POST /demo/login and /demo/reset, and every OTP is 123456. Never on in production. */
     'demo' => (bool) env('DEMO_ENDPOINTS', false) && env('APP_ENV') !== 'production',
     'demo_otp' => '123456',
+    /** Optional shared password for the demo staff accounts (demo personas sign in through /demo/login without one). */
+    'demo_password' => env('DEMO_PASSWORD'),
+    /** ProductionSeeder: the first Platform Admin. */
+    'first_admin' => ['name' => env('FIRST_ADMIN_NAME', 'Platform Admin'), 'email' => env('FIRST_ADMIN_EMAIL')],
 
     'otp' => [
         'ttl_minutes' => 10,

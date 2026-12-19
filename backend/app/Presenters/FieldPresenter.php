@@ -26,7 +26,8 @@ final class FieldPresenter
             'id' => $r->id, 'client_uuid' => $r->client_uuid, 'programme_id' => $r->programme_id, 'location' => $r->location,
             'date' => $r->date?->toDateString(), 'est_families' => $r->est_families, 'meat_packs' => $r->meat_packs,
             'animal_tags' => $r->animal_tags ?? [],
-            'photos' => array_values(array_filter(array_map(fn ($p) => Files::url((string) $p), $r->photos ?? []))),
+            // A stored file (path with a folder) becomes a signed URL; a plain label, as the prototype field app sends, passes through.
+            'photos' => array_values(array_filter(array_map(fn ($p) => str_contains((string) $p, '/') ? Files::url((string) $p) : (string) $p, $r->photos ?? []))),
             'submitted_by' => $r->submitted_by, 'submitted_at' => $r->submitted_at?->toIso8601String(),
             'queued_offline' => $r->queued_offline, 'reviewed' => $r->reviewed, 'reviewed_at' => $r->reviewed_at?->toIso8601String(),
         ];
