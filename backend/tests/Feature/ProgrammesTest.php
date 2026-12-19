@@ -67,7 +67,6 @@ it('publishes and closes programmes, and keeps admin read-only', function () {
     $this->withToken($t)->postJson("/api/penganjur/programmes/{$p->id}/publish", ['status' => 'dibuka'])->assertOk()->assertJsonPath('data.status', 'dibuka');
     $this->withToken($t)->postJson("/api/penganjur/programmes/{$p->id}/close", ['status' => 'ditutup'])->assertOk()->assertJsonPath('data.status', 'ditutup');
 
-    app('auth')->forgetGuards();
     $admin = tokenFor('admin');
     $this->withToken($admin)->getJson('/api/penganjur/programmes')->assertOk();
     $this->withToken($admin)->postJson('/api/penganjur/programmes', programmeInput())->assertStatus(403);

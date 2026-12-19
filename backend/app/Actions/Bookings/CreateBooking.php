@@ -66,7 +66,9 @@ class CreateBooking
 
             // Referral locked now: credited only to an agent that is active at this moment.
             $code = strtoupper(trim((string) ($in['referral_code'] ?? '')));
-            $agent = $code !== '' ? Agent::query()->where('code', $code)->where('status', 'aktif')->first() : null;
+            // A page taken down (`diturunkan`) also stops the link crediting (§3.9).
+            $agent = $code !== '' ? Agent::query()->where('code', $code)->where('status', 'aktif')
+                ->whereDoesntHave('page', fn ($q) => $q->where('status', 'diturunkan'))->first() : null;
 
             $now = now();
             $customer = Customer::query()->where('email', $payer['email'])->lockForUpdate()->first();

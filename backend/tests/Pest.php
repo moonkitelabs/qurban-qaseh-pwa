@@ -4,6 +4,7 @@ use App\Models\Agent;
 use App\Models\Implementer;
 use App\Models\Programme;
 use App\Models\User;
+use App\Support\AgentPageRules;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -81,4 +82,15 @@ function bookAndPay(TestCase $t, array $over = [], string $outcome = 'berjaya'):
 function names(int $n, string $prefix = 'Peserta'): array
 {
     return array_map(fn ($i) => "{$prefix} Nombor {$i}", range(1, $n));
+}
+
+/** AgentPageContent in snake_case with the required fields filled. */
+function pageContent(array $over = []): array
+{
+    return [...AgentPageRules::empty(), 'logo_url' => 'https://cdn.example/logo.png', 'tagline' => 'Koperasi warga pendidik Selangor', ...$over];
+}
+
+function agentToken(Agent $a): string
+{
+    return tokenFor('agen', ['agent_id' => $a->id, 'email' => strtolower($a->code).'.login@example.com']);
 }

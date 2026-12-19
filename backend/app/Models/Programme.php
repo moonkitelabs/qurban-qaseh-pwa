@@ -70,4 +70,10 @@ class Programme extends Model
     {
         return $this->belongsToMany(Implementer::class, 'programme_implementer');
     }
+
+    /** @return HasMany<Booking, $this> */
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
+    }
 }

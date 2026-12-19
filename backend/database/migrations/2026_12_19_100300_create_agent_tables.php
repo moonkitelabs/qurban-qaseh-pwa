@@ -42,6 +42,7 @@ return new class extends Migration
             $table->string('type', 30);
             $table->string('file_name');
             $table->string('upload_id', 40)->nullable();
+            $table->string('path')->nullable();
             $table->string('status', 20)->default('dimuat_naik');
             $table->timestamps();
             $table->foreign('agent_id')->references('id')->on('agents')->cascadeOnDelete();

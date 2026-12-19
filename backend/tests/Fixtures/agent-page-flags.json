@@ -1,0 +1,336 @@
+[
+  {
+    "name": "clean",
+    "content": {
+      "logo_url": "https://cdn.example/l.png",
+      "cover_url": null,
+      "tagline": "Koperasi warga pendidik",
+      "message": "Kongsikan pautan ini kepada keluarga dan rakan.",
+      "signatory": null,
+      "programmes": [],
+      "gallery": [],
+      "contact": {
+        "show_whatsapp": false,
+        "whatsapp": "",
+        "show_email": false,
+        "email": ""
+      },
+      "socials": []
+    },
+    "flags": [],
+    "errors": {},
+    "changed_vs_clean": [],
+    "changed_vs_null": [
+      "logoUrl",
+      "tagline",
+      "message"
+    ]
+  },
+  {
+    "name": "yik_draft",
+    "content": {
+      "logo_url": "https://cdn.example/l.png",
+      "cover_url": null,
+      "tagline": "Yayasan kebajikan di Kuala Lumpur: qurban untuk anak yatim dan keluarga asnaf di Chad.",
+      "message": "Yayasan Ikhlas Kebajikan menyokong program qurban luar negara.\n\nAhli yang mahu kami uruskan tempahan boleh bank in ke akaun yayasan atau hubungi 012-555 0102.",
+      "signatory": null,
+      "programmes": [
+        {
+          "programme_id": "prg-td27",
+          "note": "Sebahagian lembu dari RM320 sahaja."
+        }
+      ],
+      "gallery": [],
+      "contact": {
+        "show_whatsapp": false,
+        "whatsapp": "",
+        "show_email": false,
+        "email": ""
+      },
+      "socials": []
+    },
+    "flags": [
+      {
+        "field": "message",
+        "label": "Mesej",
+        "reason": "Kedengaran seperti arahan bayaran: ejen tidak boleh menerima wang",
+        "excerpt": "…u kami uruskan tempahan boleh bank in ke akaun yayasan atau hubungi…"
+      },
+      {
+        "field": "message",
+        "label": "Mesej",
+        "reason": "Nombor telefon dalam teks: gunakan bahagian Hubungi (pilihan)",
+        "excerpt": "…ke akaun yayasan atau hubungi 012-555 0102."
+      },
+      {
+        "field": "programmes",
+        "label": "Nota program 1",
+        "reason": "Harga dalam teks: harga rasmi dipaparkan oleh sistem",
+        "excerpt": "Sebahagian lembu dari RM320 sahaja."
+      }
+    ],
+    "errors": {},
+    "changed_vs_clean": [
+      "tagline",
+      "message",
+      "programmes"
+    ],
+    "changed_vs_null": [
+      "logoUrl",
+      "tagline",
+      "message",
+      "programmes"
+    ]
+  },
+  {
+    "name": "links_and_account",
+    "content": {
+      "logo_url": "https://cdn.example/l.png",
+      "cover_url": null,
+      "tagline": "Koperasi warga pendidik",
+      "message": "Lawati www.contoh.my atau https://x.y/z untuk maklumat. Akaun 1234 5678 9012 34.",
+      "signatory": null,
+      "programmes": [],
+      "gallery": [
+        {
+          "id": "g1",
+          "url": "https://cdn/x.jpg",
+          "caption": "Tunai diterima di masjid"
+        }
+      ],
+      "contact": {
+        "show_whatsapp": false,
+        "whatsapp": "",
+        "show_email": false,
+        "email": ""
+      },
+      "socials": []
+    },
+    "flags": [
+      {
+        "field": "message",
+        "label": "Mesej",
+        "reason": "Pautan dalam teks",
+        "excerpt": "Lawati www.contoh.my atau https://x.y/z untuk makl…"
+      },
+      {
+        "field": "message",
+        "label": "Mesej",
+        "reason": "Nombor seperti akaun bank",
+        "excerpt": "1234 5678 9012 34"
+      },
+      {
+        "field": "gallery",
+        "label": "Kapsyen foto 1",
+        "reason": "Kedengaran seperti arahan bayaran: ejen tidak boleh menerima wang",
+        "excerpt": "Tunai diterima di masjid"
+      }
+    ],
+    "errors": {},
+    "changed_vs_clean": [
+      "message",
+      "gallery"
+    ],
+    "changed_vs_null": [
+      "logoUrl",
+      "tagline",
+      "message",
+      "gallery"
+    ]
+  },
+  {
+    "name": "signatory_and_site",
+    "content": {
+      "logo_url": "https://cdn.example/l.png",
+      "cover_url": null,
+      "tagline": "Koperasi warga pendidik",
+      "message": "",
+      "signatory": {
+        "name": "Haji Ali",
+        "position": "Bendahari, transfer ke 0123456789"
+      },
+      "programmes": [],
+      "gallery": [],
+      "contact": {
+        "show_whatsapp": false,
+        "whatsapp": "",
+        "show_email": false,
+        "email": ""
+      },
+      "socials": [
+        {
+          "kind": "website",
+          "url": "https://masjid.example.my"
+        },
+        {
+          "kind": "facebook",
+          "url": "https://facebook.com/x"
+        }
+      ]
+    },
+    "flags": [
+      {
+        "field": "signatory",
+        "label": "Penandatangan",
+        "reason": "Kedengaran seperti arahan bayaran: ejen tidak boleh menerima wang",
+        "excerpt": "Haji Ali Bendahari, transfer ke 0123456789"
+      },
+      {
+        "field": "signatory",
+        "label": "Penandatangan",
+        "reason": "Nombor telefon dalam teks: gunakan bahagian Hubungi (pilihan)",
+        "excerpt": "…ji Ali Bendahari, transfer ke 0123456789"
+      },
+      {
+        "field": "socials",
+        "label": "Laman web",
+        "reason": "Laman web luar: semak kandungannya",
+        "excerpt": "https://masjid.example.my"
+      }
+    ],
+    "errors": {},
+    "changed_vs_clean": [
+      "message",
+      "signatory",
+      "socials"
+    ],
+    "changed_vs_null": [
+      "logoUrl",
+      "tagline",
+      "signatory",
+      "socials"
+    ]
+  },
+  {
+    "name": "long_text",
+    "content": {
+      "logo_url": "https://cdn.example/l.png",
+      "cover_url": null,
+      "tagline": "Koperasi warga pendidik",
+      "message": "Program qurban Program qurban Program qurban Program qurban Program qurban Program qurban Program qurban Program qurban Program qurban Program qurban bayaran terus kepada kami melalui pegawai kami di masjid pada hari Jumaat selepas solat ya ya ya ya ya ya ya ya ya ya ",
+      "signatory": null,
+      "programmes": [],
+      "gallery": [],
+      "contact": {
+        "show_whatsapp": false,
+        "whatsapp": "",
+        "show_email": false,
+        "email": ""
+      },
+      "socials": []
+    },
+    "flags": [
+      {
+        "field": "message",
+        "label": "Mesej",
+        "reason": "Kedengaran seperti arahan bayaran: ejen tidak boleh menerima wang",
+        "excerpt": "…Program qurban Program qurban bayaran terus kepada kami melalui pegawai kami di masji…"
+      }
+    ],
+    "errors": {},
+    "changed_vs_clean": [
+      "message"
+    ],
+    "changed_vs_null": [
+      "logoUrl",
+      "tagline",
+      "message"
+    ]
+  },
+  {
+    "name": "invalid",
+    "content": {
+      "logo_url": null,
+      "cover_url": null,
+      "tagline": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "message": "",
+      "signatory": {
+        "name": "",
+        "position": "Pengerusi"
+      },
+      "programmes": [],
+      "gallery": [
+        {
+          "id": "g",
+          "url": null,
+          "caption": ""
+        }
+      ],
+      "contact": {
+        "show_whatsapp": true,
+        "whatsapp": "03-1234567",
+        "show_email": true,
+        "email": "bukan-emel"
+      },
+      "socials": [
+        {
+          "kind": "instagram",
+          "url": "https://facebook.com/x"
+        }
+      ]
+    },
+    "flags": [],
+    "errors": {
+      "logo_url": "Muat naik logo organisasi",
+      "tagline": "Maksimum 120 aksara",
+      "signatory": "Isi nama dan jawatan, atau buang penandatangan",
+      "gallery": "Muat naik foto atau buang item kosong",
+      "whatsapp": "Nombor telefon bimbit, cth. 012-3456789",
+      "email": "E-mel tidak sah",
+      "socials": "Pautan Instagram mesti ke instagram.com"
+    },
+    "changed_vs_clean": [
+      "logoUrl",
+      "tagline",
+      "message",
+      "signatory",
+      "gallery",
+      "contact",
+      "socials"
+    ],
+    "changed_vs_null": [
+      "tagline",
+      "signatory",
+      "gallery",
+      "contact",
+      "socials"
+    ]
+  },
+  {
+    "name": "bad_social_scheme",
+    "content": {
+      "logo_url": "https://cdn.example/l.png",
+      "cover_url": null,
+      "tagline": "Koperasi warga pendidik",
+      "message": "",
+      "signatory": null,
+      "programmes": [],
+      "gallery": [],
+      "contact": {
+        "show_whatsapp": false,
+        "whatsapp": "",
+        "show_email": false,
+        "email": ""
+      },
+      "socials": [
+        {
+          "kind": "tiktok",
+          "url": "http://tiktok.com/@x"
+        }
+      ]
+    },
+    "flags": [],
+    "errors": {
+      "socials": "Setiap pautan mesti bermula dengan https://"
+    },
+    "changed_vs_clean": [
+      "message",
+      "socials"
+    ],
+    "changed_vs_null": [
+      "logoUrl",
+      "tagline",
+      "socials"
+    ]
+  }
+]

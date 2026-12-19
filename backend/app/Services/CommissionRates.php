@@ -13,7 +13,7 @@ class CommissionRates
     public function rateBp(?Agent $agent): int
     {
         $special = $agent === null ? null : $agent->special_rate_bp;
-        if ($special !== null && $special > 0) {
+        if ($special !== null) {
             return $special;
         }
 

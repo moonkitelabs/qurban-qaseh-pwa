@@ -38,3 +38,14 @@ Record here every place where `backend/` differs from `docs/api-contract.md` or 
 - **Status lookup OTP is keyed by the booking ref**, so five wrong codes lock that booking's lookup for 15 minutes, not the whole email.
 - **Resend link** sends a new email template, `pautan`, with the private status link.
 - **Certificates are JSON only** for now (`?format=pdf` is optional in the contract and is not built).
+
+## Phase 5
+
+- **Setting a password.** The contract has no endpoint for a new ejen or staff member to set a password. Approval, invite and reset emails link to a small page served by the API host outside `/api`: `GET/POST /kata-laluan?token=&email=` (Laravel password broker, 60 minutes, at least 10 characters; existing tokens are revoked). After saving, it links to the portal (`/agen`, `/penganjur`, `/admin`, `/pelaksana`). No front-end change needed.
+- **`changed[]` in `AgentPageReview` holds camelCase names** (`logoUrl`, `coverUrl`, …), because the front end looks them up in `CONTENT_LABEL` and the HTTP client camelises keys, not values. Page content itself is stored and sent in snake_case.
+- **Flag parity.** `backend/tests/Fixtures/agent-page-flags.json` is generated from `frontend/src/lib/agentPage.ts` by `agent-page-flags.gen.ts` (Node 22, no build step). `AgentTest` checks that the PHP port gives the same flags, field errors and changed keys. Regenerate the fixture whenever the front-end rules change.
+- **A taken-down page stops crediting.** A code whose page is `diturunkan` answers `valid: false` and is not credited on a new booking, like a suspended agent.
+- **A special rate of 0% is a real rate** (the admin form allows 0–30%). Only `null` means the default rate.
+- **Suspend and reactivate check the status.** Suspend needs `aktif`, reactivate needs `digantung` (409 otherwise); the mock does not check.
+- **Application documents** are accepted as JSON `{ type, file_name }` (prototype) or as multipart `documents[n][type]` with `documents[n][file]` (PDF, JPEG or PNG, at most 10 MB), stored privately under `private/agent-documents/{agent}`. `page` may be sent as a JSON string in a multipart request. A filled `website` field (honeypot) is refused.
+- **Applicant uploads (`POST /applications/uploads`)** come with the uploads endpoint in phase 8.

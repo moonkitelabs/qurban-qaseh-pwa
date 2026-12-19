@@ -50,15 +50,12 @@ it('enforces roles and revokes access on logout and deactivation', function () {
     $tPgj = $this->postJson('/api/auth/login', ['email' => 'p@example.com', 'password' => 'password'])->json('data.token');
 
     $this->withToken($tPgj)->getJson('/api/_t/admin-only')->assertStatus(403);
-    app('auth')->forgetGuards();
     $this->withToken($tAdmin)->getJson('/api/_t/admin-only')->assertOk();
 
     $this->withToken($tAdmin)->postJson('/api/auth/logout')->assertNoContent();
-    app('auth')->forgetGuards();
     $this->withToken($tAdmin)->getJson('/api/_t/admin-only')->assertStatus(401);
 
     $penganjur->update(['is_active' => false]);
-    app('auth')->forgetGuards();
     $this->withToken($tPgj)->getJson('/api/_t/admin-only')->assertStatus(401);
     expect($admin->tokens()->count())->toBe(0);
 });

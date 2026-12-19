@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property string $bank_account
- * @property int $special_rate_bp
+ * @property int|null $special_rate_bp
  * @property int $est_members
  * @property Carbon|null $applied_at
  * @property Carbon|null $approved_at

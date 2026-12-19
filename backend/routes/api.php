@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\AdminAgentController;
+use App\Http\Controllers\Api\AgentController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CustomerAuthController;
@@ -7,6 +9,7 @@ use App\Http\Controllers\Api\DemoController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProgrammeController;
+use App\Http\Controllers\Api\ReferralController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\StatusController;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +30,42 @@ Route::middleware(['auth:sanctum', 'role:pelanggan'])->prefix('me')->group(funct
     Route::get('/bookings/{ref}', [MeController::class, 'booking']);
     Route::get('/bookings/{ref}/rebook', [MeController::class, 'rebook']);
     Route::get('/saved-names', [MeController::class, 'savedNames']);
+});
+
+// --- Referrals and ejen pages (§3.3), application (§3.6) ---
+Route::get('/referrals/{code}', [ReferralController::class, 'check'])->middleware('throttle:referrals');
+Route::get('/agents/{code}/page', [ReferralController::class, 'page']);
+Route::post('/agent-applications', [AgentController::class, 'apply'])->middleware('throttle:public-write');
+
+// --- Ejen portal (§3.7) ---
+Route::middleware(['auth:sanctum', 'role:agen'])->prefix('agen')->group(function () {
+    Route::get('/summary', [AgentController::class, 'summary']);
+    Route::get('/links', [AgentController::class, 'links']);
+    Route::get('/transactions', [AgentController::class, 'transactions']);
+    Route::get('/payouts', [AgentController::class, 'payouts']);
+    Route::get('/profile', [AgentController::class, 'profile']);
+    Route::patch('/profile', [AgentController::class, 'updateProfile']);
+    Route::get('/page', [AgentController::class, 'myPage']);
+    Route::put('/page/draft', [AgentController::class, 'savePageDraft']);
+    Route::delete('/page/draft', [AgentController::class, 'discardPageDraft']);
+    Route::post('/page/submit', [AgentController::class, 'submitPage']);
+    Route::post('/page/withdraw', [AgentController::class, 'withdrawPage']);
+});
+
+// --- Platform Admin: ejen (§3.9) ---
+Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
+    Route::get('/agent-applications', [AdminAgentController::class, 'applications']);
+    Route::post('/agent-applications/{id}/approve', [AdminAgentController::class, 'approve']);
+    Route::post('/agent-applications/{id}/reject', [AdminAgentController::class, 'reject']);
+    Route::get('/agents', [AdminAgentController::class, 'index']);
+    Route::get('/agents/{code}', [AdminAgentController::class, 'show']);
+    Route::post('/agents/{code}/suspend', [AdminAgentController::class, 'suspend']);
+    Route::post('/agents/{code}/reactivate', [AdminAgentController::class, 'reactivate']);
+    Route::patch('/agents/{code}/rate', [AdminAgentController::class, 'rate']);
+    Route::get('/agent-pages', [AdminAgentController::class, 'pages']);
+    foreach (['approve', 'reject', 'takedown', 'restore'] as $action) {
+        Route::post("/agent-pages/{code}/{$action}", [AdminAgentController::class, 'reviewPage'])->defaults('action', $action);
+    }
 });
 
 // --- Status page, lookup and certificates (§3.5) ---
@@ -55,6 +94,7 @@ Route::post('/webhooks/payments/{gateway}', [PaymentController::class, 'webhook'
 
 // --- Penganjur (§3.8) ---
 Route::middleware(['auth:sanctum', 'role:penganjur,admin'])->prefix('penganjur')->group(function () {
+    Route::get('/agents/performance', [AdminAgentController::class, 'performance']);
     Route::get('/programmes', [ProgrammeController::class, 'all']);
     Route::get('/programmes/{id}', [ProgrammeController::class, 'find']);
 });
