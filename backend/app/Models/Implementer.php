@@ -29,6 +29,7 @@ class Implementer extends Model
         ];
     }
 
+    /** @return BelongsToMany<Programme, $this> */
     public function programmes(): BelongsToMany
     {
         return $this->belongsToMany(Programme::class, 'programme_implementer');

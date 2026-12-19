@@ -50,31 +50,37 @@ class Booking extends Model
         return 'string';
     }
 
+    /** @return HasMany<BookingParticipant, $this> */
     public function participants(): HasMany
     {
         return $this->hasMany(BookingParticipant::class, 'booking_ref')->orderBy('position');
     }
 
+    /** @return BelongsTo<Programme, $this> */
     public function programme(): BelongsTo
     {
         return $this->belongsTo(Programme::class);
     }
 
+    /** @return BelongsTo<Customer, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }
 
+    /** @return BelongsTo<Agent, $this> */
     public function agent(): BelongsTo
     {
         return $this->belongsTo(Agent::class);
     }
 
+    /** @return HasMany<Payment, $this> */
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class, 'booking_ref');
     }
 
+    /** @return HasOne<Commission, $this> */
     public function commission(): HasOne
     {
         return $this->hasOne(Commission::class, 'booking_ref');

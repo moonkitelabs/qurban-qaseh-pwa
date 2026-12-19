@@ -38,16 +38,19 @@ class Agent extends Model
         ];
     }
 
+    /** @return HasMany<AgentDocument, $this> */
     public function documents(): HasMany
     {
         return $this->hasMany(AgentDocument::class);
     }
 
+    /** @return HasOne<AgentPage, $this> */
     public function page(): HasOne
     {
         return $this->hasOne(AgentPage::class);
     }
 
+    /** @return HasMany<ReferralLink, $this> */
     public function links(): HasMany
     {
         return $this->hasMany(ReferralLink::class);

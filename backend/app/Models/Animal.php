@@ -34,21 +34,25 @@ class Animal extends Model
         ];
     }
 
+    /** @return BelongsTo<Programme, $this> */
     public function programme(): BelongsTo
     {
         return $this->belongsTo(Programme::class);
     }
 
+    /** @return BelongsTo<Implementer, $this> */
     public function implementer(): BelongsTo
     {
         return $this->belongsTo(Implementer::class);
     }
 
+    /** @return HasMany<BookingParticipant, $this> */
     public function participants(): HasMany
     {
         return $this->hasMany(BookingParticipant::class);
     }
 
+    /** @return HasMany<MediaItem, $this> */
     public function media(): HasMany
     {
         return $this->hasMany(MediaItem::class);

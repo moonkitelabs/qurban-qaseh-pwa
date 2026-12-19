@@ -45,11 +45,13 @@ class CommissionPayout extends Model
         return 'string';
     }
 
+    /** @return BelongsTo<Agent, $this> */
     public function agent(): BelongsTo
     {
         return $this->belongsTo(Agent::class);
     }
 
+    /** @return HasMany<Commission, $this> */
     public function commissions(): HasMany
     {
         return $this->hasMany(Commission::class, 'payout_id');

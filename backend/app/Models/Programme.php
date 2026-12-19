@@ -47,21 +47,25 @@ class Programme extends Model
         ];
     }
 
+    /** @return HasMany<Package, $this> */
     public function packages(): HasMany
     {
         return $this->hasMany(Package::class);
     }
 
+    /** @return HasMany<Animal, $this> */
     public function animals(): HasMany
     {
         return $this->hasMany(Animal::class);
     }
 
+    /** @return BelongsTo<Implementer, $this> */
     public function implementer(): BelongsTo
     {
         return $this->belongsTo(Implementer::class);
     }
 
+    /** @return BelongsToMany<Implementer, $this> */
     public function implementers(): BelongsToMany
     {
         return $this->belongsToMany(Implementer::class, 'programme_implementer');

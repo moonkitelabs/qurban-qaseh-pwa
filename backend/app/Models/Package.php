@@ -30,6 +30,7 @@ class Package extends Model
         ];
     }
 
+    /** @return BelongsTo<Programme, $this> */
     public function programme(): BelongsTo
     {
         return $this->belongsTo(Programme::class);

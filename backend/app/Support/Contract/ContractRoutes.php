@@ -17,8 +17,16 @@ final class ContractRoutes
     public static function documented(): array
     {
         $md = (string) file_get_contents(self::contractPath());
-        preg_match_all('/`(GET|POST|PUT|PATCH|DELETE) (\/[^`?\s]*)/', $md, $m, PREG_SET_ORDER);
-        $out = array_map(fn ($x) => $x[1].' '.self::normalise($x[2]), $m);
+        // "`POST /a/{id}/publish` · `/close` · `/status`" lists alternatives for the last segment.
+        preg_match_all('/`(GET|POST|PUT|PATCH|DELETE) (\/[^`?\s]*)[^`]*`((?:\s*·\s*`\/[^`]+`)*)/', $md, $m, PREG_SET_ORDER);
+        $out = [];
+        foreach ($m as $x) {
+            $out[] = $x[1].' '.self::normalise($x[2]);
+            preg_match_all('/`(\/[^`?\s]+)`/', $x[3], $alts);
+            foreach ($alts[1] as $alt) {
+                $out[] = $x[1].' '.self::normalise(substr($x[2], 0, (int) strrpos($x[2], '/')).$alt);
+            }
+        }
 
         return array_values(array_unique($out));
     }

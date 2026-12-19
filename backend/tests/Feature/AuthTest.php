@@ -1,22 +1,11 @@
 <?php
 
 use App\Mail\OtpMail;
-use App\Models\Agent;
 use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use PragmaRX\Google2FA\Google2FA;
-
-function makeAgent(string $code = 'KGS01'): Agent
-{
-    return Agent::query()->create([
-        'code' => $code, 'org_type' => 'koperasi', 'org_name' => 'Koperasi Ujian', 'registration_no' => 'X1', 'state' => 'Selangor',
-        'est_members' => 100, 'contact_name' => 'Puan Ujian', 'contact_position' => 'Setiausaha', 'contact_phone' => '0123456789',
-        'contact_email' => 'ujian@example.com', 'bank_name' => 'Maybank', 'bank_account' => '123456789012', 'bank_account_last4' => '9012',
-        'bank_account_holder' => 'Koperasi Ujian', 'status' => 'aktif', 'applied_at' => now(),
-    ]);
-}
 
 beforeEach(function () {
     Route::middleware(['api', 'auth:sanctum', 'role:admin'])->prefix('api')->get('/_t/admin-only', fn () => ['data' => 'ok']);

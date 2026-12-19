@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Models\CustomerSession;
 use App\Models\User;
+use App\Payments\MockGateway;
+use App\Payments\PaymentGateway;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -13,7 +15,13 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    public function register(): void {}
+    public function register(): void
+    {
+        $this->app->singleton(PaymentGateway::class, fn () => match (config('services.payments.gateway')) {
+            'mock' => new MockGateway,
+            default => throw new \RuntimeException('Unknown PAYMENT_GATEWAY: '.config('services.payments.gateway')),
+        });
+    }
 
     public function boot(): void
     {

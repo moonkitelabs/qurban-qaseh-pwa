@@ -34,6 +34,7 @@ class ReferralLink extends Model
         return 'string';
     }
 
+    /** @return BelongsTo<Programme, $this> */
     public function programme(): BelongsTo
     {
         return $this->belongsTo(Programme::class);

@@ -16,3 +16,10 @@ Record here every place where `backend/` differs from `docs/api-contract.md` or 
 - **`customer_sessions` holds `pelanggan` tokens.** "Tempahan saya" accepts any email that passes the OTP, even with no booking yet (`name: null`), so the token cannot belong to a customer row.
 - **Admin two-factor enrolment is a command, not an endpoint.** The contract has no TOTP setup screen: `php artisan user:totp {email}`, then `--confirm=<code>`. Once enrolled (always in production), `POST /auth/login` needs `totp`; a missing or wrong code is `VALIDATION_ERROR` with `fields.totp`. The first admin is created with `php artisan user:create`.
 - **Demo OTP.** With `DEMO_ENDPOINTS=true` (never in production) every emailed code is `123456`, as on the prototype.
+
+## Phase 2
+
+- **Booking abuse protection is rate limits plus an optional honeypot.** The conversion brief asked for a `website` honeypot and a form-time token of at least 8 seconds; the front end sends neither yet. `POST /bookings` is limited to 10 a minute and 60 an hour per IP, refuses a non-empty `website`, and checks Cloudflare Turnstile (`turnstile_token`) only when `TURNSTILE_SECRET` is set. Adding the token and Turnstile widget is a front-end change.
+- **Booking refs follow the slaughter year.** `KK{yy}-{nnnn}` where `yy` is the programme's slaughter year (1448H → `KK27`), numbered per year like the seed.
+- **The mock gateway's payment page is the front end's `/bayar/{ref}`**, so `payment_url` is a path there; real gateways return their own absolute URL.
+- **Tags are unique across all programmes**, because the front end addresses animals by tag alone (`/penganjur/animals/{tag}`).

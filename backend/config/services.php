@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    // Payment gateway: mock until the client chooses ToyyibPay or Billplz (docs/backend-plan.md §11).
+    'payments' => [
+        'gateway' => env('PAYMENT_GATEWAY', 'mock'),
+        'webhook_secret' => env('PAYMENT_WEBHOOK_SECRET', 'change-me'),
+    ],
+
+    'turnstile' => [
+        'secret' => env('TURNSTILE_SECRET'),
+    ],
 ];

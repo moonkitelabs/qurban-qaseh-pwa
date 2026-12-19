@@ -34,11 +34,13 @@ class Customer extends Model
         ];
     }
 
+    /** @return HasMany<CustomerSavedName, $this> */
     public function savedNames(): HasMany
     {
         return $this->hasMany(CustomerSavedName::class);
     }
 
+    /** @return HasMany<Booking, $this> */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);

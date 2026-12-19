@@ -1,8 +1,7 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// docs/backend-plan.md §8. Run `php artisan schedule:work` locally; cron on the Droplet.
+Schedule::command('bookings:expire')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('programmes:close')->hourly();
