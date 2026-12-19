@@ -31,3 +31,10 @@ Record here every place where `backend/` differs from `docs/api-contract.md` or 
 - **A webhook whose amount differs from the booking is not applied.** It is recorded in the audit log for review.
 - **A payment that arrives after the booking expired or failed** is accepted when the quota still allows it; otherwise the payment is recorded as received and the audit log asks for a refund.
 - **Retrying a payment closes the previous open bill** (status `tamat`) and creates a new one.
+
+## Phase 4
+
+- **Media in `BookingStatusView` carry `url` and `thumbnail_url`** (signed, 15 minutes), which `types.ts` `MediaItem` does not list yet; the contract asks for "media with signed URLs".
+- **Status lookup OTP is keyed by the booking ref**, so five wrong codes lock that booking's lookup for 15 minutes, not the whole email.
+- **Resend link** sends a new email template, `pautan`, with the private status link.
+- **Certificates are JSON only** for now (`?format=pdf` is optional in the contract and is not built).

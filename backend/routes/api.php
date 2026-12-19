@@ -4,9 +4,11 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CustomerAuthController;
 use App\Http\Controllers\Api\DemoController;
+use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProgrammeController;
 use App\Http\Controllers\Api\SettingsController;
+use App\Http\Controllers\Api\StatusController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,6 +21,20 @@ Route::post('/auth/login', [AuthController::class, 'login'])->middleware('thrott
 Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 Route::post('/customers/otp', [CustomerAuthController::class, 'requestOtp'])->middleware('throttle:otp');
 Route::post('/customers/otp/verify', [CustomerAuthController::class, 'verify'])->middleware('throttle:otp-verify');
+
+Route::middleware(['auth:sanctum', 'role:pelanggan'])->prefix('me')->group(function () {
+    Route::get('/bookings', [MeController::class, 'bookings']);
+    Route::get('/bookings/{ref}', [MeController::class, 'booking']);
+    Route::get('/bookings/{ref}/rebook', [MeController::class, 'rebook']);
+    Route::get('/saved-names', [MeController::class, 'savedNames']);
+});
+
+// --- Status page, lookup and certificates (§3.5) ---
+Route::get('/status/{ref}-{token}', [StatusController::class, 'show'])->where(['ref' => 'KK\d{2}-\d{4}', 'token' => '[A-Za-z0-9]{6,10}']);
+Route::post('/status/lookup', [StatusController::class, 'lookup'])->middleware('throttle:otp');
+Route::post('/status/lookup/otp', [StatusController::class, 'lookupOtp'])->middleware('throttle:otp-verify');
+Route::post('/status/resend-link', [StatusController::class, 'resendLink'])->middleware('throttle:otp');
+Route::get('/certificates/{ref}/{n}', [StatusController::class, 'certificate'])->whereNumber('n');
 
 // --- Demo (§3.12, staging only) ---
 Route::post('/demo/login', [DemoController::class, 'login']);

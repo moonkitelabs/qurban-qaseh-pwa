@@ -80,6 +80,11 @@ class BookingMailer
         ]);
     }
 
+    public function statusLink(Booking $b): void
+    {
+        $this->send($b, 'pautan', "Pautan status tempahan {$b->ref}", ['ref' => $b->ref]);
+    }
+
     private function send(Booking $b, string $template, string $subject, array $data): void
     {
         $data += ['firstName' => Text::firstName($b->payer_name), 'statusUrl' => Text::siteUrl(Text::statusPath($b->ref, $b->token))];
