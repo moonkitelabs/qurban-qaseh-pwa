@@ -46,3 +46,6 @@ backend/Homestead.yaml
 
 # Client PDFs with personal data (consent pending); never commit
 docs/profiles/
+
+# Commercial documents (quotations): never commit
+docs/quotation*
