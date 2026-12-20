@@ -1,6 +1,6 @@
 # Korban Kasih
 
-Standalone Public product: overseas qurban programmes for everyone. One organiser, guest booking (name, email, phone; no account), full payment by FPX or DuitNow QR only, and referral agents that are registered organisations. There is no membership edition: do not reintroduce ANGKASA, membership numbers or member verification.
+Standalone Public product: overseas qurban programmes for everyone. One organiser, guest booking (name, email, phone; no account), full payment by FPX or DuitNow QR only, and referral agents (ejen) that are individuals verified by MyKad or registered organisations. There is no membership edition: do not reintroduce ANGKASA, membership numbers or member verification.
 
 Monorepo.
 

@@ -112,7 +112,7 @@ it('keeps applicant uploads private until approval, then publishes them in the p
     $app = [
         'org_type' => 'ngo', 'org_name' => 'NGO Ihsan', 'registration_no' => 'PPM-1', 'state' => 'Johor', 'est_members' => 50, 'suggested_code' => 'IHS01',
         'contact' => ['name' => 'Aisyah', 'position' => 'Pengerusi', 'phone' => '0123456789', 'email' => 'aisyah@ihsan.my'],
-        'bank_name' => 'Maybank', 'bank_account' => '123456789012', 'bank_account_holder' => 'NGO Ihsan', 'documents' => [['type' => 'registration_cert', 'file_name' => 'x.pdf']],
+        'bank_name' => 'Maybank', 'bank_account' => '123456789012', 'bank_account_holder' => 'NGO Ihsan', 'documents' => [['type' => 'registration_cert', 'file_name' => 'x.pdf'], ['type' => 'ic_copy', 'file_name' => 'mykad.pdf']],
         'terms_accepted' => true, 'page' => pageContent(['logo_url' => $url]),
     ];
     $id = $this->postJson('/api/agent-applications', $app)->assertCreated()->json('data.id');

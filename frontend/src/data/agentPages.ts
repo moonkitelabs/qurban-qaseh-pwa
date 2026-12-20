@@ -68,6 +68,16 @@ export function seedAgentPages(nowIso: string): AgentPage[] {
       tagline: 'Pertubuhan kebajikan di Pahang.',
       message: 'Sertai program qurban bersama kami.',
     }, approved),
+    {
+      agentCode: 'NHA08', status: 'menunggu_semakan', published: null, reviewNote: null, submittedAt: nowIso, publishedAt: null, reviewedBy: null,
+      draft: {
+        ...empty(),
+        logoUrl: monogramLogo('NH', '#6B2D5C'),
+        tagline: 'Ustazah dan guru KAFA di Alor Setar: qurban bersama keluarga dan jiran, untuk ummah di Chad.',
+        message: 'Saya berkongsi program qurban luar negara dengan keluarga, jiran dan ibu bapa murid. Tempah sendiri di laman ini; saya tidak mengutip wang qurban.',
+        signatory: { name: 'Nurul Huda binti Abdullah', position: 'Ejen individu' },
+      },
+    },
     ...(['PBPJ', 'MARB'] as const).map((agentCode): AgentPage => ({
       agentCode, status: 'menunggu_semakan', published: null, reviewNote: null, submittedAt: nowIso, publishedAt: null, reviewedBy: null,
       draft: {

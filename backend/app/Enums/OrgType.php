@@ -9,6 +9,7 @@ enum OrgType: string
 {
     use HasValues;
 
+    case Individu = 'individu';
     case Yayasan = 'yayasan';
     case Koperasi = 'koperasi';
     case Ngo = 'ngo';

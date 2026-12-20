@@ -6,7 +6,7 @@ This guide sets up the Laravel API (`backend/`) from nothing, in the Singapore r
 | --- | --- |
 | Front end (PWA) | Vercel, `korbankasih.com` (unchanged) |
 | API | One Droplet, `api.korbankasih.com`: nginx, PHP-FPM 8.3, queue workers (Supervisor), scheduler (cron), ffmpeg |
-| Database | DigitalOcean Managed MySQL 8, private network (VPC) only, SSL |
+| Database | Production: DigitalOcean Managed MySQL 8, private network (VPC) only, SSL. Staging: MySQL 8.4 in Docker on the staging Droplet (§2a) |
 | Files | One Spaces bucket with the CDN: `public/` (logos, covers, approved ejen images) and `private/` (videos, report photos, documents, applicant uploads) |
 | Mail | SMTP from the provider the client chooses |
 | Errors | Sentry |
@@ -26,16 +26,24 @@ This guide sets up the Laravel API (`backend/`) from nothing, in the Singapore r
    - Outbound: everything.
 4. **DNS:** an `A` record from `api.korbankasih.com` (staging: `api-staging.korbankasih.com`) to the Droplet's public IP.
 
-## 2. Managed MySQL
+## 2. Managed MySQL (production)
 
-1. Create a MySQL 8 cluster in SGP1, in the same VPC.
-   - Production: 1 GB RAM with a standby node once there is real traffic.
-   - Staging: the smallest.
+1. Create a MySQL 8 cluster in SGP1, in the same VPC: 1 GB RAM, adding a standby node once there is real traffic.
 2. **Trusted sources:** the Droplet only. Nothing else may reach the database.
 3. Create the database `korban` and the user `korban`. Use the cluster's **private** host and port 25060.
 4. Download the CA certificate to the Droplet as `/var/www/korban-kasih/shared/ca-certificate.crt` and set `MYSQL_ATTR_SSL_CA` to that path.
 5. Leave the cluster's time zone at UTC. The app pins its connection to `+08:00` (`config/database.php`).
 6. **Backups:** daily, kept 7 days, with point-in-time recovery. Note the cluster id for `DO_DATABASE_ID`.
+
+## 2a. MySQL in Docker (staging)
+
+Staging holds only demo data, which `DemoSeeder` rebuilds, so it runs MySQL in Docker on its own Droplet instead of a managed cluster. It has no backups and no standby.
+
+1. Install Docker as root: `apt -y install docker.io docker-compose-v2`.
+2. Copy `backend/deploy/staging-mysql.compose.yaml` to `/opt/korban-kasih-mysql/compose.yaml` and follow the steps at the top of the file. They generate the passwords into a `.env` that only root can read and start the container with `restart: unless-stopped`.
+3. The port is bound to `127.0.0.1` only. Docker's published ports skip `ufw`, so never change this to `0.0.0.0`.
+4. In the app's `.env`, use `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_DATABASE=korban`, `DB_USERNAME=korban` and `DB_PASSWORD` set to `MYSQL_PASSWORD`. Leave `MYSQL_ATTR_SSL_CA` empty: the connection never leaves the Droplet.
+5. To start from clean data: `php artisan migrate:fresh --force && php artisan db:seed --class=DemoSeeder --force`, or "Reset data demo" in the front end.
 
 ## 3. Spaces and the CDN
 
@@ -119,8 +127,8 @@ The nginx file clears `X-Forwarded-For`, so nobody can fake a client IP past the
    | `CORS_ALLOWED_ORIGINS` | `https://korbankasih.com,https://www.korbankasih.com` | the staging front end |
    | `CORS_ALLOWED_ORIGIN_PATTERNS` | empty | `^https://korban-kasih-[a-z0-9-]+\.vercel\.app$` for previews |
    | `LOG_STACK` / `LOG_LEVEL` | `daily` / `info` | `daily` / `debug` |
-   | `DB_*` | the private host, port 25060, `korban`, its password | the staging cluster |
-   | `MYSQL_ATTR_SSL_CA` | `/var/www/korban-kasih/shared/ca-certificate.crt` | same |
+   | `DB_*` | the private host, port 25060, `korban`, its password | `127.0.0.1`, 3306, `korban`, `MYSQL_PASSWORD` (§2a) |
+   | `MYSQL_ATTR_SSL_CA` | `/var/www/korban-kasih/shared/ca-certificate.crt` | empty |
    | `FILESYSTEM_DISK` | `spaces` | `spaces` |
    | `SPACES_*` | the bucket, key and CDN URL | the staging bucket |
    | `MAIL_*` | the provider's SMTP settings; `MAIL_FROM_ADDRESS` on the verified domain | the same, or Mailtrap |
@@ -140,6 +148,7 @@ The nginx file clears `X-Forwarded-For`, so nobody can fake a client IP past the
    - programmes close every hour;
    - payout drafts on the 1st of the month at 01:00;
    - OTP purge daily at 03:00;
+   - rejected ejen applications' documents and MyKad deleted after 90 days, daily at 03:20;
    - applicant upload pruning daily at 03:30;
    - backup check daily at 09:00.
 5. **Log rotation:** copy `backend/deploy/logrotate` to `/etc/logrotate.d/korban-kasih`.
@@ -205,14 +214,14 @@ Redeploy. Rolling back is the same switch: set `VITE_API_MODE=mock` and redeploy
 **Restore drill.** Do it once before go-live, then every six months, and record it in the table below.
 
 1. In the cluster, choose **Restore from backup** (or *Fork* to a point in time) into a new cluster named `kk-restore-test`.
-2. On the staging Droplet, point a copy of the staging `.env` at the new cluster: its host, password, and the CA file if the new cluster has a different one.
+2. On the staging Droplet, point a copy of the staging `.env` at the new cluster. Staging has no cluster of its own, so add the staging Droplet to `kk-restore-test`'s trusted sources and use the cluster's **public** host, its port, the `korban` password and its CA file in `MYSQL_ATTR_SSL_CA`.
 3. Run `php artisan migrate:status`. All migrations should show as run.
 4. Spot-check the data:
    - count bookings and paid bookings in Penganjur → Tempahan;
    - open one status page;
    - open one payout statement as an agent.
 5. Note how long the drill took and the data's latest time, which is your recovery point.
-6. Delete `kk-restore-test` and point staging back.
+6. Delete `kk-restore-test` and point staging back at its Docker MySQL (§2a).
 
 | Date | Backup time restored | Time taken | Checked by | Result |
 | --- | --- | --- | --- | --- |

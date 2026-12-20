@@ -53,8 +53,9 @@ export const packageShort: Record<string, string> = {
 }
 export const firstName = (full: string) => full.split(/\s+(bin|binti|a\/l|a\/p)\s+/i)[0].split(' ').slice(0, 2).join(' ')
 
-/** Agents are registered organisations of one of these types (never individuals). */
+/** Agents are individuals or registered organisations of one of these types. */
 export const orgTypeLabel: Record<string, string> = {
+  individu: 'Individu',
   yayasan: 'Yayasan',
   koperasi: 'Koperasi',
   ngo: 'NGO',
@@ -62,7 +63,9 @@ export const orgTypeLabel: Record<string, string> = {
   qariah_masjid: 'Qariah Masjid',
   lain_lain: 'Lain-lain',
 }
-export const ORG_TYPES = Object.keys(orgTypeLabel) as ('yayasan' | 'koperasi' | 'ngo' | 'persatuan' | 'qariah_masjid' | 'lain_lain')[]
+export const ORG_TYPES = Object.keys(orgTypeLabel) as ('individu' | 'yayasan' | 'koperasi' | 'ngo' | 'persatuan' | 'qariah_masjid' | 'lain_lain')[]
+/** Label for an agent's registration number: the MyKad for individuals. */
+export const regNoLabel = (t: string) => (t === 'individu' ? 'No. MyKad' : 'No. pendaftaran')
 
 /** "Chad", "Chad dan Nigeria", "Chad, Nigeria dan Tanzania" */
 export function joinList(items: string[]) {

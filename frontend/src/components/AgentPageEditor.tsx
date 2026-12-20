@@ -22,8 +22,10 @@ function Section({ title, sub, children }: { title: string; sub?: ReactNode; chi
   )
 }
 
-export function AgentPageEditor({ value: c, onChange, errors = {}, programmes, disabled }: {
+export function AgentPageEditor({ value: c, onChange, errors = {}, programmes, disabled, individual }: {
   value: AgentPageContent; onChange: (c: AgentPageContent) => void; errors?: Record<string, string>; programmes: ProgrammeCard[]; disabled?: boolean
+  /** An individual ejen shows a profile photo where an organisation shows its logo. */
+  individual?: boolean
 }) {
   const set = (patch: Partial<AgentPageContent>) => onChange({ ...c, ...patch })
   const setContact = (patch: Partial<AgentPageContent['contact']>) => set({ contact: { ...c.contact, ...patch } })
@@ -35,7 +37,7 @@ export function AgentPageEditor({ value: c, onChange, errors = {}, programmes, d
       <Section title="Identiti" sub="Nama, jenis dan negeri organisasi diambil daripada permohonan yang diluluskan.">
         <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
           <div>
-            <ImageField label="Logo organisasi *" value={c.logoUrl} onChange={(logoUrl) => set({ logoUrl })} purpose="agent_logo" aspect="aspect-square" accept="image/jpeg,image/png,image/webp,image/svg+xml" />
+            <ImageField label={individual ? 'Foto profil *' : 'Logo organisasi *'} hint={individual ? 'Dipaparkan kepada umum di halaman ejen dan poster anda. Gambar wajah yang jelas dan sopan.' : undefined} value={c.logoUrl} onChange={(logoUrl) => set({ logoUrl })} purpose="agent_logo" aspect="aspect-square" accept="image/jpeg,image/png,image/webp,image/svg+xml" />
             {errors.logoUrl && <p className="field-error mt-1">{errors.logoUrl}</p>}
           </div>
           <div>

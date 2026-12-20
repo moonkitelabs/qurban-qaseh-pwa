@@ -71,8 +71,10 @@ export type PayoutStatus = 'dijadualkan' | 'dibayar'
 export type MediaType = 'video' | 'photo'
 export type UploadState = 'dimuat_naik' | 'menunggu_internet' | 'memuat_naik'
 export type DocStatus = 'dimuat_naik' | 'disemak' | 'ditolak'
-export type OrgType = 'yayasan' | 'koperasi' | 'ngo' | 'persatuan' | 'qariah_masjid' | 'lain_lain'
-export type AgentDocType = 'registration_cert' | 'bank_statement' | 'authority_letter'
+/** `individu` is a person applying in their own name; every other value is a registered organisation. */
+export type OrgType = 'individu' | 'yayasan' | 'koperasi' | 'ngo' | 'persatuan' | 'qariah_masjid' | 'lain_lain'
+/** Organisations: registration_cert (required), bank_statement, authority_letter. Individuals: ic_copy, selfie_ic and bank_statement (all required). */
+export type AgentDocType = 'registration_cert' | 'bank_statement' | 'authority_letter' | 'ic_copy' | 'selfie_ic'
 
 // ---------- Entities ----------
 
@@ -174,7 +176,7 @@ export interface Agent {
   code: string
   orgName: string
   orgType: OrgType
-  /** SSM, ROS, SKM or mosque appointment letter number */
+  /** SSM, ROS, SKM or mosque appointment letter number. Individuals: the MyKad number, masked (••••••-••-1234) in every response. */
   registrationNo: string
   state: string
   /** estimated members or community size */

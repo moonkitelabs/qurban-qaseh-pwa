@@ -11,3 +11,6 @@ export function maskPhone(phone: string) {
 }
 /** Bank account: keep last 4 digits. */
 export const maskAccount = (acc: string) => `·····${acc.replace(/\D/g, '').slice(-4)}`
+
+/** "••••••-••-1234": individuals' MyKad numbers never leave the API in full. */
+export const maskMyKad = (raw: string) => `••••••-••-${raw.replace(/\D/g, '').slice(-4)}`

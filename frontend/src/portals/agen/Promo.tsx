@@ -77,7 +77,9 @@ export default function PromoPage() {
             <div className="bg-white p-5 text-ink">
               {(logoUrl || tagline) && (
                 <div className="mb-4 flex items-center gap-3 border-b border-line pb-4">
-                  {logoUrl && <img src={logoUrl} alt={`Logo ${prof.data?.orgName ?? ''}`} className="size-14 shrink-0 rounded-xl border border-line bg-white object-contain p-1" />}
+                  {logoUrl && (prof.data?.orgType === 'individu'
+                    ? <img src={logoUrl} alt={`Foto ${prof.data.orgName}`} className="size-14 shrink-0 rounded-full border border-line bg-white object-cover" />
+                    : <img src={logoUrl} alt={`Logo ${prof.data?.orgName ?? ''}`} className="size-14 shrink-0 rounded-xl border border-line bg-white object-contain p-1" />)}
                   <div className="min-w-0"><p className="text-xs text-text-3">Dikongsi oleh</p><p className="font-bold leading-snug">{prof.data?.orgName}</p>{tagline && <p className="mt-0.5 text-xs italic text-text-2">{tagline}</p>}</div>
                 </div>
               )}
@@ -88,7 +90,7 @@ export default function PromoPage() {
             </div>
             <p className="bg-gold px-5 py-2 text-center text-xs font-bold text-ink">Bayaran hanya di laman {brand.name}. Jangan bayar kepada individu.</p>
           </div>
-          {!logoUrl && <p className="mt-3 text-xs text-text-3">Logo organisasi anda akan dipaparkan pada poster selepas halaman {brand.agentLabel.toLowerCase()} anda diluluskan (menu Halaman saya).</p>}
+          {!logoUrl && <p className="mt-3 text-xs text-text-3">{prof.data?.orgType === 'individu' ? 'Foto profil' : 'Logo organisasi'} anda akan dipaparkan pada poster selepas halaman {brand.agentLabel.toLowerCase()} anda diluluskan (menu Halaman saya).</p>}
           <Button variant="outline" className="mt-3 w-full" icon={<Printer className="size-4" />} onClick={printPoster}>Cetak poster A4</Button>
         </div>
       </div>

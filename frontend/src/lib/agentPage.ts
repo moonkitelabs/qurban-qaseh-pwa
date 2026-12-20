@@ -28,7 +28,7 @@ export const emptyPageContent = (): AgentPageContent => ({
 /** Field errors (blocking). Keys: logoUrl, tagline, message, signatory, programmes, gallery, whatsapp, email, socials. */
 export function validatePageContent(c: AgentPageContent): Record<string, string> {
   const e: Record<string, string> = {}
-  if (!c.logoUrl) e.logoUrl = 'Muat naik logo organisasi'
+  if (!c.logoUrl) e.logoUrl = 'Muat naik logo atau foto profil'
   if (!c.tagline.trim()) e.tagline = 'Wajib diisi'
   else if (c.tagline.length > PAGE_LIMITS.tagline) e.tagline = `Maksimum ${PAGE_LIMITS.tagline} aksara`
   if (c.message.length > PAGE_LIMITS.message) e.message = `Maksimum ${PAGE_LIMITS.message} aksara`

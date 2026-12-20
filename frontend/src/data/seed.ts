@@ -17,7 +17,7 @@ import { computeCommissionSen } from '@/lib/commission'
 import { bookingRef, payoutId, randomToken } from '@/lib/ids'
 import { chance, int, mulberry32, pick, weighted, type Rand } from '@/lib/rng'
 
-export const SEED_VERSION = 10
+export const SEED_VERSION = 12
 
 export interface DB {
   version: number
@@ -165,7 +165,7 @@ export function createSeed(now = new Date()): DB {
   }
   const personById = Object.fromEntries(people.map((c) => [c.id, c]))
 
-  // --- Agents: registered organisations (never individuals) ---
+  // --- Agents: registered organisations, and individuals verified by MyKad ---
   const regNoFor = (t: OrgType) => t === 'koperasi' ? `SKM: ${pick(r, ['B', 'W', 'J', 'C'])}-${int(r, 1, 9)}-${int(r, 1000, 9999)}`
     : t === 'qariah_masjid' ? `MAIS/LANTIKAN/${int(r, 2015, 2024)}/${int(r, 100, 999)}`
     : t === 'yayasan' ? `SSM ${int(r, 201000000000, 201999999999)}`
@@ -173,7 +173,7 @@ export function createSeed(now = new Date()): DB {
   const doc = (type: Agent['documents'][number]['type'], fileName: string, status: Agent['documents'][number]['status'] = 'disemak') => ({ type, fileName, status })
   const docsFor = (code: string, status: Agent['documents'][number]['status'] = 'disemak') => [
     doc('registration_cert', `Sijil_Pendaftaran_${code}.pdf`, status),
-    doc('bank_statement', `Penyata_Bank_${code}_Sep2026.pdf`, status), doc('authority_letter', `Surat_Kuasa_${code}.pdf`, status),
+    doc('bank_statement', `Penyata_Bank_${code}_Sep2026.pdf`, status), doc('ic_copy', `MyKad_Pegawai_${code}.pdf`, status), doc('authority_letter', `Surat_Kuasa_${code}.pdf`, status),
   ]
   const agent = (a: Partial<Agent> & Pick<Agent, 'code' | 'orgName' | 'orgType' | 'state' | 'estMembers' | 'contact'>): Agent => ({
     id: `agt-${a.code.toLowerCase()}`, registrationNo: regNoFor(a.orgType),
@@ -188,7 +188,12 @@ export function createSeed(now = new Date()): DB {
     agent({ code: 'PPM04', orgName: 'Persatuan Pesara Malaysia', orgType: 'persatuan', state: 'Perak', estMembers: 9600, contact: { name: 'Hj. Kamarul bin Yusof', position: 'Pengerusi', phone: '05-241 7788', email: 'info@pesara.org.my' }, approvedAt: '2026-09-20T14:00:00+08:00' }),
     agent({ code: 'NGO05', orgName: 'Pertubuhan Insan Prihatin', orgType: 'ngo', state: 'Pahang', estMembers: 2400, status: 'digantung', contact: { name: 'Zulkifli bin Othman', position: 'Presiden', phone: '09-512 3344', email: 'urusan@insanprihatin.org' }, approvedAt: '2026-09-22T10:00:00+08:00' }),
     agent({ code: 'PBPJ', orgName: 'Persatuan Bekas Polis Negeri Johor', orgType: 'persatuan', state: 'Johor', estMembers: 3100, status: 'menunggu', approvedAt: null, approvedBy: null, appliedAt: iso(addDays(now, -3)), documents: docsFor('PBPJ', 'dimuat_naik'), contact: { name: 'Noraini binti Salleh', position: 'Setiausaha Kehormat', phone: '07-223 5566', email: 'setiausaha@bekaspolisjohor.org' } }),
-    agent({ code: 'MARB', orgName: 'Qariah Masjid Ar-Rahman Bangi', orgType: 'qariah_masjid', state: 'Selangor', estMembers: 3600, status: 'menunggu', approvedAt: null, approvedBy: null, appliedAt: iso(addDays(now, -1)), documents: docsFor('MARB', 'dimuat_naik').slice(0, 2), contact: { name: 'Ustaz Hairul bin Hamid', position: 'Pengerusi Qariah', phone: '03-8925 9900', email: 'qariah@masjidarrahman-bangi.my' } }),
+    // Built without the random generator, so the rest of the seed stays the same.
+    { id: 'agt-nha08', code: 'NHA08', orgName: 'Nurul Huda binti Abdullah', orgType: 'individu', registrationNo: '••••••-••-6342', state: 'Kedah', estMembers: 350,
+      contact: { name: 'Nurul Huda binti Abdullah', position: '', phone: '019-447 1208', email: 'nurulhuda.abdullah@gmail.com' }, bankName: 'Bank Islam', bankAccountMasked: '·····8814',
+      documents: [doc('ic_copy', 'MyKad_Nurul_Huda.pdf', 'dimuat_naik'), doc('selfie_ic', 'Foto_bersama_MyKad.jpg', 'dimuat_naik'), doc('bank_statement', 'Penyata_Bank_Islam_Nov2026.pdf', 'dimuat_naik')],
+      status: 'menunggu', specialRate: null, appliedAt: iso(addDays(now, -2)), approvedAt: null, approvedBy: null, rejectionReason: null },
+    agent({ code: 'MARB', orgName: 'Qariah Masjid Ar-Rahman Bangi', orgType: 'qariah_masjid', state: 'Selangor', estMembers: 3600, status: 'menunggu', approvedAt: null, approvedBy: null, appliedAt: iso(addDays(now, -1)), documents: docsFor('MARB', 'dimuat_naik').slice(0, 3), contact: { name: 'Ustaz Hairul bin Hamid', position: 'Pengerusi Qariah', phone: '03-8925 9900', email: 'qariah@masjidarrahman-bangi.my' } }),
   ]
   const agentByCode = Object.fromEntries(agents.map((a) => [a.code, a]))
 

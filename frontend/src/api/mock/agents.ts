@@ -1,8 +1,9 @@
 import { db, tx, nextId } from '@/store/db'
 import type { DB } from '@/data/seed'
 import { rateFor, summariseCommissions, nextPayoutDate } from '@/lib/commission'
-import { maskAccount } from '@/lib/mask'
-import { AGENT_CODE_RE } from '@/lib/validators'
+import { maskAccount, maskMyKad } from '@/lib/mask'
+import { AGENT_CODE_RE, MIN_AGENT_AGE, myKadAge, validMyKad } from '@/lib/validators'
+import { ORG_TYPES } from '@/lib/format'
 import { validatePageContent } from '@/lib/agentPage'
 import { siteUrl } from '@/brand'
 import type {
@@ -99,18 +100,24 @@ export async function applyAsAgent(input: AgentApplicationInput): Promise<{ id: 
   const code = input.suggestedCode.trim().toUpperCase()
   const fields: Record<string, string> = {}
   if (!AGENT_CODE_RE.test(code)) fields.suggestedCode = '4–8 huruf dan nombor'
-  if (!input.orgType) fields.orgType = 'Pilih jenis organisasi'
+  const individual = input.orgType === 'individu'
+  if (!ORG_TYPES.includes(input.orgType)) fields.orgType = 'Pilih jenis ejen'
   if (!input.registrationNo.trim()) fields.registrationNo = 'Wajib diisi'
+  else if (individual && !validMyKad(input.registrationNo)) fields.registrationNo = 'No. MyKad tidak sah'
+  else if (individual && myKadAge(input.registrationNo) < MIN_AGENT_AGE) fields.registrationNo = `Pemohon mesti berumur ${MIN_AGENT_AGE} tahun ke atas`
   if (!input.termsAccepted) fields.termsAccepted = 'Sila bersetuju dengan terma ejen'
-  if (!input.documents.some((x) => x.type === 'registration_cert')) fields.documents = 'Sijil pendaftaran organisasi wajib dimuat naik'
+  const has = (t: string) => input.documents.some((x) => x.type === t)
+  if (individual && !(has('ic_copy') && has('selfie_ic') && has('bank_statement'))) fields.documents = 'Salinan MyKad, foto diri bersama MyKad dan penyata bank wajib dimuat naik'
+  if (!individual && !(has('registration_cert') && has('ic_copy'))) fields.documents = 'Sijil pendaftaran organisasi dan salinan MyKad orang yang bertanggungjawab wajib dimuat naik'
   Object.assign(fields, validatePageContent(input.page))
   if (Object.keys(fields).length) fail('VALIDATION_ERROR', 'Sila semak maklumat permohonan.', 422, fields)
   return tx((d) => {
     if (d.agents.some((a) => a.code === code)) fail('VALIDATION_ERROR', 'Kod ini telah digunakan. Cadangkan kod lain.', 422, { suggestedCode: 'Kod telah digunakan' })
     const id = nextId(d, 'agt')
     d.agents.push({
-      id, code, orgName: input.orgName.trim(), orgType: input.orgType, registrationNo: input.registrationNo.trim(), state: input.state,
-      estMembers: input.estMembers, contact: input.contact, bankName: input.bankName, bankAccountMasked: maskAccount(input.bankAccount),
+      id, code, orgName: input.orgName.trim(), orgType: input.orgType, registrationNo: individual ? maskMyKad(input.registrationNo) : input.registrationNo.trim(), state: input.state,
+      // An individual is their own contact person.
+      estMembers: input.estMembers, contact: individual ? { ...input.contact, name: input.orgName.trim(), position: '' } : input.contact, bankName: input.bankName, bankAccountMasked: maskAccount(input.bankAccount),
       documents: input.documents.map((x) => ({ ...x, status: 'dimuat_naik' as const })), status: 'menunggu', specialRate: null,
       appliedAt: new Date().toISOString(), approvedAt: null, approvedBy: null, rejectionReason: null,
     })
@@ -185,7 +192,8 @@ export async function updateAgentProfile(input: { contact?: AgentContact; bankCh
   const code = myCode()
   return tx((d) => {
     const a = d.agents.find((x) => x.code === code)!
-    if (input.contact) a.contact = input.contact
+    // An individual is their own contact: the name stays the verified MyKad name.
+    if (input.contact) a.contact = a.orgType === 'individu' ? { ...input.contact, name: a.orgName, position: '' } : input.contact
     if (input.bankChangeRequest) audit(d, `Permintaan tukar akaun bank ${code}`, `${input.bankChangeRequest.bankName} ${maskAccount(input.bankChangeRequest.bankAccount)} · menunggu kelulusan admin`)
     return a
   })

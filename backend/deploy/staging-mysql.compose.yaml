@@ -1,0 +1,31 @@
+# Staging only: MySQL in Docker on the staging Droplet. Production uses DigitalOcean Managed MySQL.
+#
+# On the Droplet, as root:
+#   mkdir -p /opt/korban-kasih-mysql && cp staging-mysql.compose.yaml /opt/korban-kasih-mysql/compose.yaml
+#   cd /opt/korban-kasih-mysql
+#   printf 'MYSQL_ROOT_PASSWORD=%s\nMYSQL_PASSWORD=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > .env && chmod 600 .env
+#   docker compose up -d
+#
+# The app (PHP on the host) connects to 127.0.0.1:3306 with DB_PASSWORD = MYSQL_PASSWORD from .env.
+# The port is bound to 127.0.0.1 only, so nothing outside the Droplet can reach it.
+# The data is demo data: `php artisan db:seed --class=DemoSeeder --force` rebuilds it, so there are no backups.
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set it in .env}
+      MYSQL_DATABASE: korban
+      MYSQL_USER: korban
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set it in .env}
+    command: ["--innodb-buffer-pool-size=256M", "--max-connections=50"]
+    ports: ["127.0.0.1:3306:3306"]
+    volumes: ["mysql:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      retries: 10
+    logging: { driver: local, options: { max-size: 10m, max-file: "3" } }
+
+volumes:
+  mysql:

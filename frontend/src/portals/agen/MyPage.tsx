@@ -81,7 +81,7 @@ function Editor({ initial, programmes }: { initial: MyAgentPage; programmes: Pro
 
       <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
         <Card className="p-5 sm:p-6">
-          <AgentPageEditor value={c} onChange={setC} errors={errors} programmes={programmes} disabled={takenDown || pending} />
+          <AgentPageEditor value={c} onChange={setC} errors={errors} programmes={programmes} disabled={takenDown || pending} individual={m.orgType === 'individu'} />
           {pending && <p className="mt-4 text-sm text-text-3">Tarik balik penghantaran untuk menyunting.</p>}
         </Card>
         <div className="space-y-4 xl:sticky xl:top-4 xl:self-start">

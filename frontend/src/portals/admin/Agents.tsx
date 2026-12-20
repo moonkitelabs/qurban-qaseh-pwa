@@ -9,7 +9,7 @@ import { ORG_TYPE_OPTIONS } from '@/lib/orgFilter'
 import { StatusChip } from '@/components/StatusChip'
 import { BackLink } from '@/components/domain'
 import { Alert, Button, Card, CardHeader, DefinitionList, ErrorState, Modal, PageHeader, SkeletonPage, StatTile, TextArea } from '@/components/ui'
-import { fmtDate, fmtDateTime, money, num, packageLabel, pct, orgTypeLabel } from '@/lib/format'
+import { fmtDate, fmtDateTime, money, num, packageLabel, pct, orgTypeLabel, regNoLabel } from '@/lib/format'
 import { DOC_LABEL, DocViewer } from './Approvals'
 
 function SuspendModal({ code, name, onClose }: { code: string; name: string; onClose: () => void }) {
@@ -32,7 +32,7 @@ export function AgentsPage() {
   const cols: Column<AgentPerformance>[] = [
     { key: 'code', header: 'Kod', render: (a) => <span className="font-mono font-bold">{a.code}</span> },
     { key: 'org', header: 'Organisasi', render: (a) => <span className="font-semibold">{a.orgName}</span> },
-    { key: 'type', header: 'Jenis organisasi', hideOnMobile: true, render: (a) => <span className="whitespace-nowrap rounded-full bg-soft px-2.5 py-0.5 text-xs font-bold text-forest">{orgTypeLabel[a.orgType]}</span> },
+    { key: 'type', header: 'Jenis ejen', hideOnMobile: true, render: (a) => <span className="whitespace-nowrap rounded-full bg-soft px-2.5 py-0.5 text-xs font-bold text-forest">{orgTypeLabel[a.orgType]}</span> },
     { key: 'st', header: 'Status', render: (a) => <StatusChip status={a.status} /> },
     { key: 'cus', header: 'Pelanggan dirujuk', align: 'right', render: (a) => num(a.customers) },
     { key: 'sales', header: 'Jualan dibayar', align: 'right', render: (a) => money(a.salesSen) },
@@ -46,9 +46,9 @@ export function AgentsPage() {
   return (
     <>
       <Seo title="Ejen · Platform Admin" noindex />
-      <PageHeader title="Ejen" subtitle="Organisasi berdaftar yang diluluskan sebagai ejen. Klik baris untuk butiran." />
+      <PageHeader title="Ejen" subtitle="Individu dan organisasi berdaftar yang diluluskan sebagai ejen. Klik baris untuk butiran." />
       <DataTable rowKey={(a) => a.code} columns={cols} rows={q.data?.filter((a) => !orgType || a.orgType === orgType)} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()} onRowClick={(a) => nav(`/admin/agen/${a.code}`)}
-        toolbar={<FilterSelect label="Jenis organisasi" value={orgType} onChange={setOrgType} options={ORG_TYPE_OPTIONS} />} />
+        toolbar={<FilterSelect label="Jenis ejen" value={orgType} onChange={setOrgType} options={ORG_TYPE_OPTIONS} />} />
       {suspend && <SuspendModal code={suspend.code} name={suspend.orgName} onClose={() => setSuspend(null)} />}
     </>
   )
@@ -78,7 +78,7 @@ export function AgentDetailPage() {
       </div>
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card><CardHeader title="Profil organisasi" action={<Button variant="outline" size="sm" icon={<FileText className="size-4" />} onClick={() => setDocs(true)}>Dokumen</Button>} />
-          <div className="px-5 pb-3"><DefinitionList items={[['Jenis organisasi', orgTypeLabel[a.orgType]], ['No. pendaftaran', <span className="font-mono">{a.registrationNo}</span>], ['Anggaran ahli / komuniti', num(a.estMembers)], ['Orang hubungan', `${a.contact.name} (${a.contact.position})`], ['Telefon / e-mel', `${a.contact.phone} · ${a.contact.email}`], ['Akaun bank', `${a.bankName} ${a.bankAccountMasked}`], ['Dokumen', a.documents.map((d) => DOC_LABEL[d.type]).length + ' dimuat naik']]} /></div>
+          <div className="px-5 pb-3"><DefinitionList items={[['Jenis ejen', orgTypeLabel[a.orgType]], [regNoLabel(a.orgType), <span className="font-mono">{a.registrationNo}</span>], [a.orgType === 'individu' ? 'Anggaran rangkaian' : 'Anggaran ahli / komuniti', num(a.estMembers)], [a.orgType === 'individu' ? 'Hubungan' : 'Orang hubungan', a.contact.position ? `${a.contact.name} (${a.contact.position})` : a.contact.name], ['Telefon / e-mel', `${a.contact.phone} · ${a.contact.email}`], ['Akaun bank', `${a.bankName} ${a.bankAccountMasked}`], ['Dokumen', a.documents.map((d) => DOC_LABEL[d.type]).length + ' dimuat naik']]} /></div>
         </Card>
         <Card><CardHeader title="Pautan rujukan" />
           <ul className="divide-y divide-line">{links.map((l) => <li key={l.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm"><span className="min-w-0"><span className="font-semibold">{l.programmeTitle ?? 'Semua program'}</span><span className="block truncate font-mono text-xs text-text-3">{l.url}</span></span><span className="shrink-0 text-right text-xs text-text-2">{num(l.clicks)} klik<br />{l.paidBookings} dibayar</span></li>)}</ul>

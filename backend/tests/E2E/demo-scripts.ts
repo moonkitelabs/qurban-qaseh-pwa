@@ -160,7 +160,7 @@ await script('6. Agent onboarding (PTM06)', async () => {
     orgType: 'persatuan', orgName: 'Persatuan Penduduk Taman Melati', registrationNo: 'PPM-001-10-12345678', state: 'Selangor', estMembers: 300, suggestedCode: 'PTM06',
     contact: { name: 'Haslinda binti Ramli', position: 'Setiausaha', phone: '0123456789', email: 'ptm06.e2e@example.com' },
     bankName: 'Maybank', bankAccount: '512345678901', bankAccountHolder: 'Persatuan Penduduk Taman Melati',
-    documents: [{ type: 'registration_cert', fileName: 'sijil.pdf' }], termsAccepted: true,
+    documents: [{ type: 'registration_cert', fileName: 'sijil.pdf' }, { type: 'ic_copy', fileName: 'mykad.pdf' }], termsAccepted: true,
     page: { logoUrl: logo.url, coverUrl: null, tagline: 'Bersama penduduk Taman Melati menunaikan qurban.', message: 'Ahli dan jiran dijemput menyertai qurban di Chad.',
       signatory: { name: 'Haslinda binti Ramli', position: 'Setiausaha' }, programmes: [], gallery: [],
       contact: { showWhatsapp: false, whatsapp: '', showEmail: false, email: '' }, socials: [] },
@@ -178,6 +178,22 @@ await script('6. Agent onboarding (PTM06)', async () => {
   const json = JSON.stringify(pub)
   check(json.includes('Taman Melati menunaikan qurban'), '/e/PTM06 shows the published page')
   check(!json.includes('signature='), 'logo moved to public storage')
+
+  // An individual: verified by MyKad, which comes back masked only.
+  await guest()
+  const photo = await api.uploads.uploadApplicationFile(new File([PNG], 'foto.png', { type: 'image/png' }), 'agent_logo')
+  const person = await api.agents.applyAsAgent({
+    orgType: 'individu', orgName: 'Ahmad Faizal bin Rahman', registrationNo: '850312-10-5527', state: 'Selangor', estMembers: 400, suggestedCode: 'AFR07',
+    contact: { name: 'Ahmad Faizal bin Rahman', position: '', phone: '0132245871', email: 'afr07.e2e@example.com' },
+    bankName: 'Maybank', bankAccount: '162034519877', bankAccountHolder: 'Ahmad Faizal bin Rahman',
+    documents: [{ type: 'ic_copy', fileName: 'mykad.pdf' }, { type: 'selfie_ic', fileName: 'foto.jpg' }, { type: 'bank_statement', fileName: 'penyata.pdf' }], termsAccepted: true,
+    page: { logoUrl: photo.url, coverUrl: null, tagline: 'Guru al-Quran di Shah Alam: qurban untuk ummah di Chad.', message: 'Keluarga dan rakan dijemput menyertai qurban di Chad.',
+      signatory: null, programmes: [], gallery: [], contact: { showWhatsapp: false, whatsapp: '', showEmail: false, email: '' }, socials: [] },
+  })
+  await as('admin')
+  const listed = (await api.agents.listApplications()).find((a) => a.id === person.id)
+  check(listed?.orgType === 'individu' && listed.registrationNo === '••••••-••-5527', 'individual listed with a masked MyKad')
+  check(!JSON.stringify(listed).includes('850312'), 'full MyKad never returned')
 })
 
 await script('7. Suspension (PPM04)', async () => {

@@ -110,7 +110,7 @@ class AgentController extends Controller
         $data = $request->validate([
             'contact' => ['sometimes', 'array'],
             'contact.name' => ['required_with:contact', 'string', 'max:160'],
-            'contact.position' => ['required_with:contact', 'string', 'max:120'],
+            'contact.position' => ['nullable', 'string', 'max:120'],
             'contact.phone' => ['required_with:contact', 'string', 'max:30'],
             'contact.email' => ['required_with:contact', 'email', 'max:255'],
             'bank_change_request' => ['sometimes', 'array'],
@@ -121,8 +121,13 @@ class AgentController extends Controller
             if (! Text::phoneValid($data['contact']['phone'])) {
                 throw ApiException::validation(['contact.phone' => 'No. telefon tidak sah']);
             }
+            if ($a->org_type !== 'individu' && trim((string) ($data['contact']['position'] ?? '')) === '') {
+                throw ApiException::validation(['contact.position' => 'Wajib diisi']);
+            }
             $a->update([
-                'contact_name' => Text::squish($data['contact']['name']), 'contact_position' => trim($data['contact']['position']),
+                // An individual is their own contact: the name stays the verified MyKad name.
+                'contact_name' => $a->org_type === 'individu' ? $a->org_name : Text::squish($data['contact']['name']),
+                'contact_position' => $a->org_type === 'individu' ? '' : trim((string) $data['contact']['position']),
                 'contact_phone' => Text::intlPhone($data['contact']['phone']), 'contact_email' => mb_strtolower(trim($data['contact']['email'])),
             ]);
             $audit->record("Kemas kini hubungan ejen {$a->code}", $a->contact_name, $a);

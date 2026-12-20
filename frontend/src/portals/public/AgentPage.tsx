@@ -20,7 +20,9 @@ const SOCIAL_LABEL: Record<AgentSocialKind, string> = { facebook: 'Facebook', in
 
 const initials = (name: string) => name.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join('').slice(0, 3) || 'E'
 
-function AgentLogo({ name, url, className }: { name: string; url: string | null; className?: string }) {
+/** An organisation's logo, or an individual ejen's own photo (round, filling the frame). */
+function AgentLogo({ name, url, className, photo }: { name: string; url: string | null; className?: string; photo?: boolean }) {
+  if (url && photo) return <img src={url} alt={`Foto ${name}`} className={cx('shrink-0 rounded-full border-4 border-white bg-white object-cover shadow-md', className)} />
   if (url) return <img src={url} alt={`Logo ${name}`} className={cx('shrink-0 rounded-2xl border-4 border-white bg-white object-contain shadow-md', className)} />
   return <span className={cx('grid shrink-0 place-items-center rounded-2xl border-4 border-white bg-plum font-display text-2xl font-bold text-white shadow-md', className)} aria-hidden>{initials(name)}</span>
 }
@@ -86,7 +88,7 @@ export function ActivePage({ p, preview }: { p: Extract<AgentPublicPage, { activ
           <div className="absolute inset-0 bg-gradient-to-t from-forest-dark/80 to-transparent" aria-hidden />
         </div>
         <div className="container-page relative -mt-14 pb-10 sm:-mt-16">
-          <AgentLogo name={p.orgName} url={c.logoUrl} className="size-24 sm:size-28" />
+          <AgentLogo name={p.orgName} url={c.logoUrl} photo={p.orgType === 'individu'} className="size-24 sm:size-28" />
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <VerifiedAgentChip />
             <span className="text-sm text-white/80">{typeLine}</span>

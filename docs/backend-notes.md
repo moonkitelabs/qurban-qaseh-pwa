@@ -113,3 +113,13 @@ Record here every place where `backend/` differs from `docs/api-contract.md` or 
   - a real gateway sandbox;
   - mail deliverability (SPF, DKIM, DMARC);
   - the restore drill.
+
+## Individual ejen (2026-12-21)
+
+- **The mock does not enforce one account per MyKad.** It only stores the masked MyKad, so it cannot match a repeat application. The API checks it against `id_number_hash`, an HMAC of the digits keyed with `APP_KEY`. Rotating `APP_KEY` would break that check as well as the encrypted columns.
+- **The duplicate check is not locked.** Two applications with the same MyKad sent at the same moment could both pass. Admin reviews every application by hand, so this is left as is.
+- **Retention (decided 2026-12-21).** Documents are stored under `private/agent-documents/` and opened only by Platform Admin through signed links.
+  - Rejected applications: `agents:prune-rejected` deletes the documents, the encrypted MyKad, the bank account number and the unpublished page 90 days after rejection. Applications rejected before `rejected_at` existed fall back to `updated_at`.
+  - Ejen who leave: the privacy notice says documents are deleted 12 months after the account ends. There is no "end ejen" action yet (only suspend), so nothing to delete; build it together with that action.
+- **The age check uses the server's date.** A two-digit birth year after the current one is read as the 1900s, the same as the front end.
+- **Organisations send one MyKad copy, of the person in charge.** Their MyKad number is not collected.

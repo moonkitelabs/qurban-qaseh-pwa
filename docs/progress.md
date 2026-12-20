@@ -1,5 +1,36 @@
 # Progress
 
+## 2026-12-21: Individuals can be ejen
+
+The client decided (requirements list, A6) that individuals can be ejen as well as registered organisations, verified with personal documents.
+
+- **Application (`/agen/daftar`):** "Individu" is a new ejen type.
+  - Individuals give their full name as on the MyKad and their MyKad number. The number is checked: 12 digits starting with a valid date of birth.
+  - They upload a copy of their MyKad, a photo of themselves holding it, and a bank statement in their own name. Name and position fields are not asked: the applicant is the contact.
+  - The page editor asks for a profile photo instead of a logo.
+  - Organisations are unchanged.
+- **Privacy:** the full MyKad number is stored encrypted and never returned; every screen shows `••••••-••-1234`. One ejen account per MyKad, unless the earlier application was rejected.
+- **Follow-up decisions from the user (same day):**
+  - two photos for individuals: the selfie with MyKad is private (verification only); the profile photo is public and shows round, as a portrait, on the ejen page, the poster and in admin review;
+  - organisations must also upload the MyKad of the person in charge;
+  - individuals must be 18 or over, from the date of birth in the MyKad number;
+  - retention: a rejected application's documents, MyKad and bank account are deleted after 90 days (new daily job `agents:prune-rejected`). The privacy notice (PDPA) now covers ejen applicants and states the periods, including 12 months after an ejen account ends (that action is not built yet).
+- **Admin review:** an identity checklist for individuals (MyKad, selfie, bank statement) and a person icon. "Jenis organisasi" is now "Jenis ejen" in lists and filters.
+- **Wording:** Home, the ejen terms (Kelayakan), the application intro, the ejen profile and the commission-paid email no longer say individuals cannot apply.
+- **Data:** a new migration adds `agents.id_number` (encrypted), `id_number_hash`, `rejected_at` and `documents_purged_at`. Seed v12 adds a pending individual applicant, NHA08 (Nurul Huda binti Abdullah, Kedah), and a MyKad copy to each seeded organisation's documents; the rest of the seed is unchanged.
+- **Docs:** `docs/api-contract.md`, `docs/backend-plan.md`, `docs/backend-notes.md`, `README.md` and `CLAUDE.md`.
+- **Checks:**
+  - backend: 85 tests (6 new: individuals, age, organisation MyKad, retention), Pint, Larastan, strict contract check;
+  - end-to-end: 64 checks (2 new: an individual applies through the HTTP client and is listed with a masked MyKad);
+  - front end: build, lint (no new warnings);
+  - browser checks in mock mode: the individual application, admin review, profile photo preview, the age rule, the organisation MyKad and the privacy notice.
+
+## 2026-12-19: Staging database in Docker
+
+- Decision: production uses DigitalOcean Managed MySQL; staging runs MySQL 8.4 in Docker on the staging Droplet, because it holds only demo data that `DemoSeeder` rebuilds.
+- New `backend/deploy/staging-mysql.compose.yaml`: bound to `127.0.0.1` only, passwords in a root-only `.env`, restarts on reboot, no backups.
+- `docs/deploy-digitalocean.md`: new §2a; §2 is production only; the `.env` table and the restore drill (which now uses the restored cluster's public host from staging) match.
+
 ## 2026-12-19: Payments to other accounts
 
 - New statement, *"Cahaya Care Global tidak bertanggungjawab ke atas sebarang bayaran yang dibuat ke akaun selain akaun rasmi penganjur"*, added to the default anti-scam text (`frontend/src/brand.ts`, `backend/config/korban.php`). It therefore shows on the final payment step (above "Bayar"), the programme page, ejen pages and every email footer. Admin can still edit it in Tetapan → Hubungan.

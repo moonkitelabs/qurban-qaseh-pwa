@@ -115,8 +115,8 @@ The profile and the kit are edited as whole documents, so JSON columns are simpl
 
 | Table | Columns (main) | Notes |
 | --- | --- | --- |
-| `agents` | code (unique), org_type, org_name, registration_no, state, est_members, contact_name, contact_position, contact_phone, contact_email, bank_name, bank_account (encrypted), bank_account_holder, status, special_rate_bp?, approved_by?, approved_at?, rejection_reason?, suspended_reason? | `org_type`: yayasan, koperasi, ngo, persatuan, qariah_masjid, lain_lain |
-| `agent_documents` | agent_id, type (`registration_cert`/`bank_statement`/`authority_letter`), upload_id, status | |
+| `agents` | code (unique), org_type, org_name, registration_no, id_number? (encrypted MyKad, individuals), id_number_hash? (HMAC, one account per MyKad), state, est_members, contact_name, contact_position, contact_phone, contact_email, bank_name, bank_account (encrypted), bank_account_holder, status, special_rate_bp?, approved_by?, approved_at?, rejection_reason?, suspended_reason? | `org_type`: individu, yayasan, koperasi, ngo, persatuan, qariah_masjid, lain_lain. For individuals `registration_no` holds the masked MyKad |
+| `agent_documents` | agent_id, type (`registration_cert`/`bank_statement`/`authority_letter`; organisations also `ic_copy` of the person in charge; individuals `ic_copy`/`selfie_ic`/`bank_statement`), upload_id, status | |
 | `agent_bank_change_requests` | agent_id, bank_name, bank_account (encrypted), status, reviewed_by? | |
 | `agent_pages` | agent_id (unique), status, published (json)?, draft (json)?, review_note?, submitted_at?, published_at?, reviewed_by? | `AgentPage` and `AgentPageContent` shapes. Status: `draf`, `menunggu_semakan`, `diterbitkan`, `ditolak`, `diturunkan` |
 | `referral_links` | agent_id, programme_id? | One "all programmes" link plus one per open programme |
@@ -236,6 +236,7 @@ Each phase ends with its tests green, Pint and Larastan clean, a commit, and a s
 | Close programmes past `closes_at` | Hourly |
 | Draft monthly commission payouts | 1st of the month, 01:00 MYT |
 | Purge expired OTPs | Daily |
+| Delete the documents, MyKad and bank account of ejen applications rejected more than 90 days ago (`agents:prune-rejected`) | Daily |
 | Delete unreferenced applicant uploads older than 30 days | Daily |
 | Backup check (last backup time via the DigitalOcean API; email the admin) | Daily |
 

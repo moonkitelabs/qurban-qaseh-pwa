@@ -81,7 +81,7 @@ class ManageAgents
             if (! $a || $a->status !== 'menunggu') {
                 throw ApiException::notFound('Permohonan tidak dijumpai.');
             }
-            $a->update(['status' => 'ditolak', 'rejection_reason' => $reason]);
+            $a->update(['status' => 'ditolak', 'rejection_reason' => $reason, 'rejected_at' => now()]);
             AgentPage::query()->where('agent_id', $a->id)->update(['status' => 'ditolak', 'review_note' => $reason]);
             $this->audit->record("Tolak permohonan ejen {$a->code}", "{$a->org_name} · {$reason}", $a);
 

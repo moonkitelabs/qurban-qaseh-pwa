@@ -44,7 +44,9 @@ export function FaqPage() {
 
 const POLICIES: Record<string, { title: string; sections: [string, string][] }> = {
   privasi: { title: 'Notis privasi (PDPA)', sections: [
-    ['Data yang dikumpul', 'Nama, e-mel dan nombor telefon pembayar, nama peserta qurban, persetujuan pemasaran dan rekod transaksi. Tiada nombor kad pengenalan dikumpul.'],
+    ['Data yang dikumpul', 'Nama, e-mel dan nombor telefon pembayar, nama peserta qurban, persetujuan pemasaran dan rekod transaksi. Tiada nombor kad pengenalan pelanggan dikumpul.'],
+    ['Pemohon ejen', 'Untuk mengesahkan identiti dan membayar komisen, kami mengumpul nama, nombor dan salinan MyKad (pemohon individu, atau orang yang bertanggungjawab bagi organisasi), foto diri bersama MyKad (individu), butiran akaun bank dan dokumen pendaftaran organisasi. Nombor MyKad disimpan secara tersulit dan hanya 4 digit terakhir dipaparkan kepada kakitangan. Dokumen ini tidak dipaparkan kepada umum.'],
+    ['Tempoh simpanan', 'Dokumen dan nombor MyKad bagi permohonan ejen yang ditolak dipadam 90 hari selepas penolakan. Bagi ejen berdaftar, dokumen disimpan sepanjang tempoh menjadi ejen dan dipadam 12 bulan selepas akaun ejen ditamatkan. Rekod transaksi dan komisen disimpan mengikut tempoh yang dikehendaki undang-undang.'],
     ['Tujuan', 'Memproses tempahan dan bayaran, melaksanakan qurban, menghantar resit, status, video dan sijil, serta mematuhi keperluan undang-undang.'],
     ['Pendedahan', 'Data dikongsi dengan gerbang bayaran berlesen dan rakan pelaksana (nama peserta sahaja). Ejen tidak menerima data peribadi pelanggan.'],
     ['Keselamatan', 'Akses ke Tempahan saya dan semakan status dilindungi dengan kod sekali guna (OTP) ke e-mel anda. Akses kakitangan dikawal mengikut peranan dan direkodkan dalam log audit.'],
@@ -63,7 +65,7 @@ const POLICIES: Record<string, { title: string; sections: [string, string][] }> 
     ['Bayaran berganda', 'Jika anda tertempah dua kali, hubungi kami dengan kedua-dua rujukan tempahan.'],
   ] },
   'terma-agen': { title: 'Terma ejen', sections: [
-    ['Kelayakan', 'Ejen mesti organisasi berdaftar: yayasan, koperasi, NGO, persatuan, qariah masjid atau organisasi lain yang sah, dengan akaun bank atas nama organisasi. Individu tidak layak.'],
+    ['Kelayakan', 'Ejen boleh seorang individu atau organisasi berdaftar (yayasan, koperasi, NGO, persatuan, qariah masjid atau organisasi lain yang sah). Individu mesti berumur 18 tahun ke atas, mengesahkan identiti dengan MyKad dan foto diri bersama MyKad, dan mempunyai akaun bank atas nama sendiri. Organisasi mesti mempunyai akaun bank atas nama organisasi dan mengemukakan salinan MyKad orang yang bertanggungjawab. Seorang individu hanya boleh mendaftar satu akaun ejen.'],
     ['Peranan', 'Ejen hanya berkongsi pautan rujukan dan kod QR. Ejen tidak menempah bagi pihak orang lain.'],
     ['Larangan kutipan wang', 'Ejen tidak sekali-kali boleh mengutip bayaran qurban daripada orang ramai. Pelanggaran akan menyebabkan penggantungan serta-merta.'],
     ['Komisen', 'Komisen dikira sebagai peratusan daripada tempahan yang dibayar melalui pautan atau kod ejen, dan dibayar setiap bulan ke akaun bank atas nama organisasi. Kadar lalai 5%; kadar khas boleh ditetapkan oleh Platform Admin. Komisen ditarik balik jika tempahan dipulangkan.'],

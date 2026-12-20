@@ -111,7 +111,13 @@ Rules: `payer.email` must equal `payer.email_confirmation` (case-insensitive) an
 | --- | --- | --- | --- |
 | `agents.applyAsAgent` | `POST /agent-applications` | `AgentApplicationInput` `{ org_type, org_name, registration_no, state, est_members, suggested_code, contact, bank_name, bank_account, bank_account_holder, documents[], terms_accepted, page: AgentPageContent }` (multipart in production: documents as files; the prototype sends `{ type, file_name }`; page images are URLs from `POST /applications/uploads`) | `{ id, code }`. `page` is validated like `PUT /agen/page/draft` (field errors share its keys) and stored as an `AgentPage` with `status = menunggu_semakan`. |
 
-Agents are registered organisations, never individuals. `org_type` is one of `yayasan`, `koperasi`, `ngo`, `persatuan`, `qariah_masjid`, `lain_lain`. `registration_no` is the SSM, ROS or SKM number, or the mosque appointment letter number. `bank_account_holder` must be the organisation. Document types: `registration_cert` (required), `bank_statement`, `authority_letter` (letter of authority or meeting resolution). Terms include never collecting qurban payments from the public. `suggested_code` must match `^[A-Z0-9]{4,8}$` and be unique. Status is `menunggu` until approved.
+Agents are individuals or registered organisations. `org_type` is `individu` or one of `yayasan`, `koperasi`, `ngo`, `persatuan`, `qariah_masjid`, `lain_lain`.
+
+- **Organisations:** `registration_no` is the SSM, ROS or SKM number, or the mosque appointment letter number. `bank_account_holder` must be the organisation. Document types: `registration_cert` and `ic_copy` (the MyKad of the person in charge) are required (`Sijil pendaftaran organisasi dan salinan MyKad orang yang bertanggungjawab wajib dimuat naik`); `bank_statement` and `authority_letter` (letter of authority or meeting resolution) are optional.
+- **Individuals (`individu`):** `org_name` is the full name as on the MyKad and `registration_no` is the MyKad number: 12 digits, dashes and spaces ignored, starting with a valid YYMMDD date (`No. MyKad tidak sah`). The applicant must be 18 or over by that date of birth (`Pemohon mesti berumur 18 tahun ke atas`); a two-digit year after the current one means the 1900s. The server keeps the number encrypted and returns only `••••••-••-1234` in `registration_no`, in every response. One ejen account per MyKad: a second application is refused (`No. MyKad ini sudah didaftarkan sebagai ejen`) unless the earlier one was rejected. The applicant is their own contact: `contact.name` is set to `org_name` and `contact.position` is empty (neither is required). `bank_account_holder` must be the applicant. Required documents: `ic_copy` (MyKad, front and back), `selfie_ic` (a photo of the applicant holding the MyKad) and `bank_statement`. On `PATCH /agen/profile` an individual can change phone and email only; the name stays the verified one.
+- **Retention (PDPA):** 90 days after an application is rejected, the daily job `agents:prune-rejected` deletes its documents, the encrypted MyKad number, the bank account number and the unpublished page. The masked MyKad, name and rejection reason stay.
+
+ Terms include never collecting qurban payments from the public. `suggested_code` must match `^[A-Z0-9]{4,8}$` and be unique. Status is `menunggu` until approved.
 
 ### 3.7 Agent portal (role `agen`; subject = agent code)
 
@@ -184,7 +190,7 @@ Suspended agents can still sign in and see history; their links stop crediting. 
 | `agents.listApplications` | `GET /admin/agent-applications` | none | `Agent[]` (status `menunggu`; with `org_type` and `registration_no`) |
 | `agents.approveAgent` | `POST /admin/agent-applications/{id}/approve` | `ApproveAgentInput` `{ code, special_rate \| null }` | `Agent` (links active immediately, approval email sent). The application's page draft is published (`diterbitkan`) and moves to the approved code. |
 | `agents.rejectAgent` | `POST /admin/agent-applications/{id}/reject` | `{ reason }` | `Agent`. The page becomes `ditolak` with the reason as its note. |
-| `agents.listAgents` | `GET /admin/agents` | none | `AgentPerformance[]` (with `org_type`; the front end filters by "Jenis organisasi") |
+| `agents.listAgents` | `GET /admin/agents` | none | `AgentPerformance[]` (with `org_type`; the front end filters by "Jenis ejen") |
 | `agents.getAgentDetail` | `GET /admin/agents/{code}` | none | `AgentDetail` (agent, performance, links, transactions, payouts) |
 | `agents.suspendAgent` | `POST /admin/agents/{code}/suspend` | `{ reason }` | `Agent` (takes effect at once) |
 | `agents.reactivateAgent` | `POST /admin/agents/{code}/reactivate` | none | `Agent` |

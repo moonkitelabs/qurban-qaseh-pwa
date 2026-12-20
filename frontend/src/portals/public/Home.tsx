@@ -164,7 +164,7 @@ export default function Home() {
       <section id="agen" className="scroll-mt-20 bg-forest py-14 text-white">
         <div className="container-page grid gap-10 lg:grid-cols-2 lg:items-center">
           <div>
-            <SectionTitle light eyebrow="Untuk organisasi" title={`Jadi ${brand.agentLabel.toLowerCase()} ${brand.name}`} sub="Untuk organisasi berdaftar: yayasan, koperasi, NGO, persatuan dan qariah masjid. Bersama sebarkan kebaikan dan jana dana organisasi: kongsi pautan kepada ahli dan komuniti anda, dan terima komisen atas setiap tempahan yang dibayar." />
+            <SectionTitle light eyebrow="Untuk individu dan organisasi" title={`Jadi ${brand.agentLabel.toLowerCase()} ${brand.name}`} sub="Untuk individu dan organisasi berdaftar: yayasan, koperasi, NGO, persatuan dan qariah masjid. Bersama sebarkan kebaikan: kongsi pautan kepada keluarga, kenalan, ahli dan komuniti anda, dan terima komisen atas setiap tempahan yang dibayar." />
             <ButtonLink to="/agen/daftar" variant="accent" size="lg">Mohon jadi {brand.agentLabel.toLowerCase()}</ButtonLink>
             <p className="mt-3 text-sm text-white/75">Setiap permohonan disemak dan diluluskan oleh Platform Admin.</p>
           </div>

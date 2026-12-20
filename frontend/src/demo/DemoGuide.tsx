@@ -38,7 +38,7 @@ export const SCRIPTS: Script[] = [
   { n: 6, title: 'Pendaftaran ejen', persona: 'pelanggan-tetamu', start: '/agen/daftar', steps: [
     'Sebagai tetamu, mohon sebagai agen: Persatuan → "Persatuan Penduduk Taman Melati", kod PTM06 (atau tekan "Isi contoh").',
     'Langkah "Halaman ejen" sudah berisi logo, slogan dan mesej; tekan Pratonton.',
-    'Tukar ke Platform Admin, semak jenis organisasi, no. pendaftaran, dokumen dan pratonton halaman, kemudian luluskan pada 5%.',
+    'Tukar ke Platform Admin, semak jenis ejen, no. pendaftaran, dokumen dan pratonton halaman, kemudian luluskan pada 5%.',
     'Buka /e/PTM06: halaman yang dihantar bersama permohonan kini diterbitkan.',
     'Sebagai Platform Admin, buka Halaman ejen: YIK02 menunggu semakan dengan 3 perkara ditanda (arahan bayaran, nombor telefon, harga). Tolak dengan catatan, atau luluskan perubahan KGS01 selepas Ejen KGS01 menghantar suntingan di Halaman saya.'] },
   { n: 7, title: 'Penggantungan', persona: 'admin', start: '/admin/agen', steps: [

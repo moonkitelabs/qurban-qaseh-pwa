@@ -15,7 +15,7 @@ export default function AgentPerformancePage() {
   const rows = q.data?.filter((a) => !orgType || a.orgType === orgType)
   const cols: Column<AgentPerformance>[] = [
     { key: 'c', header: 'Ejen', render: (a) => <span><span className="font-mono font-bold">{a.code}</span><span className="block text-xs text-text-3">{a.orgName}</span></span> },
-    { key: 't', header: 'Jenis organisasi', hideOnMobile: true, render: (a) => orgTypeLabel[a.orgType] },
+    { key: 't', header: 'Jenis ejen', hideOnMobile: true, render: (a) => orgTypeLabel[a.orgType] },
     { key: 's', header: 'Status', render: (a) => <StatusChip status={a.status} /> },
     { key: 'cl', header: 'Klik', align: 'right', render: (a) => num(a.clicks) },
     { key: 'v', header: 'Tempahan dimulakan', align: 'right', render: (a) => num(a.bookingsStarted) },
@@ -34,7 +34,7 @@ export default function AgentPerformancePage() {
         <div className="p-5"><HBars items={(rows ?? []).map((a, i) => ({ label: `${a.code} · ${a.orgName}`, value: a.salesSen, highlight: i === 0, sub: `${a.paidBookings} tempahan · ${a.customers} pelanggan` }))} /></div>
       </Card>
       <DataTable rowKey={(a) => a.code} columns={cols} rows={rows} loading={q.isFetching} error={q.error} onRetry={() => q.refetch()}
-        toolbar={<FilterSelect label="Jenis organisasi" value={orgType} onChange={setOrgType} options={ORG_TYPE_OPTIONS} />} />
+        toolbar={<FilterSelect label="Jenis ejen" value={orgType} onChange={setOrgType} options={ORG_TYPE_OPTIONS} />} />
     </>
   )
 }

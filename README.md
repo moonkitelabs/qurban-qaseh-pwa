@@ -1,6 +1,6 @@
 # Korban Kasih: clickable prototype
 
-Overseas qurban programmes for everyone. Customers book as guests (name, email, phone), pay in full by FPX or DuitNow QR to the organiser, and follow their qurban through video, a distribution report and a digital certificate. Registered organisations (yayasan, koperasi, NGO, persatuan, qariah masjid) can become referral agents and earn commission. This is a **front-end-only prototype** for confirming requirements with the client. It runs entirely in the browser on seeded sample data. A Laravel API will later replace the mock layer without screen changes (see `docs/api-contract.md`).
+Overseas qurban programmes for everyone. Customers book as guests (name, email, phone), pay in full by FPX or DuitNow QR to the organiser, and follow their qurban through video, a distribution report and a digital certificate. Individuals (verified by MyKad) and registered organisations (yayasan, koperasi, NGO, persatuan, qariah masjid) can become referral agents and earn commission. This is a **front-end-only prototype** for confirming requirements with the client. It runs entirely in the browser on seeded sample data. A Laravel API will later replace the mock layer without screen changes (see `docs/api-contract.md`).
 
 Portals:
 
@@ -9,7 +9,7 @@ Portals:
 | Public site | `/`, `/program`, `/p/:slug`, `/tempah/:slug`, `/tempahan-saya`, `/semak-status`, `/s/:ref-:token` | Anyone; no account needed |
 | Platform Admin | `/admin` | Platform operator |
 | Penganjur | `/penganjur` | Organiser (collects payments, runs programmes) |
-| Agen | `/agen` (apply at `/agen/daftar`) | Registered organisations acting as referral agents |
+| Agen | `/agen` (apply at `/agen/daftar`) | Individuals and registered organisations acting as referral agents |
 | Pelaksana field app | `/pelaksana` (mobile, offline-capable) | Implementing partners overseas |
 | Demo guide | `/demo` | Walkthrough scripts, sample data, email previews |
 

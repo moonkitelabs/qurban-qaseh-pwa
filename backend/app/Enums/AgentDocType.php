@@ -12,4 +12,6 @@ enum AgentDocType: string
     case RegistrationCert = 'registration_cert';
     case BankStatement = 'bank_statement';
     case AuthorityLetter = 'authority_letter';
+    case IcCopy = 'ic_copy';
+    case SelfieIc = 'selfie_ic';
 }

@@ -28,7 +28,7 @@ final class AgentPageRules
         'gallery' => ['gallery', 'Foto komuniti'], 'contact' => ['contact', 'Hubungi'], 'socials' => ['socials', 'Media sosial'],
     ];
 
-    public const ORG_TYPE_LABEL = ['yayasan' => 'Yayasan', 'koperasi' => 'Koperasi', 'ngo' => 'NGO', 'persatuan' => 'Persatuan', 'qariah_masjid' => 'Qariah Masjid', 'lain_lain' => 'Lain-lain'];
+    public const ORG_TYPE_LABEL = ['individu' => 'Individu', 'yayasan' => 'Yayasan', 'koperasi' => 'Koperasi', 'ngo' => 'NGO', 'persatuan' => 'Persatuan', 'qariah_masjid' => 'Qariah Masjid', 'lain_lain' => 'Lain-lain'];
 
     private const PHONE_RE = '(?:\+?6)?01\d[\s-]?\d{3,4}[\s-]?\d{4}';
 
@@ -94,7 +94,7 @@ final class AgentPageRules
         $e = [];
         $len = fn (string $s) => mb_strlen($s);
         if (! $c['logo_url']) {
-            $e['logo_url'] = 'Muat naik logo organisasi';
+            $e['logo_url'] = 'Muat naik logo atau foto profil';
         }
         if (trim($c['tagline']) === '') {
             $e['tagline'] = 'Wajib diisi';
