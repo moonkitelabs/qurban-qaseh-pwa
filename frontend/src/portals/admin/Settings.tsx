@@ -92,7 +92,7 @@ export default function SettingsPage() {
               <TextField label="Label musim" value={s.platform.seasonLabel} onChange={(e) => up('platform', { seasonLabel: e.target.value })} />
               <TextField label="Musim bermula" type="date" value={s.platform.seasonStart} onChange={(e) => up('platform', { seasonStart: e.target.value })} />
               <TextField label="Musim tamat" type="date" value={s.platform.seasonEnd} onChange={(e) => up('platform', { seasonEnd: e.target.value })} />
-              <div className="md:col-span-3"><p className="field-label">Status pengirim e-mel (korbankasih.com)</p><div className="flex flex-wrap gap-2"><Chip ok={s.platform.emailSender.spf} label="SPF" /><Chip ok={s.platform.emailSender.dkim} label="DKIM" /><Chip ok={s.platform.emailSender.dmarc} label="DMARC" /></div></div>
+              <div className="md:col-span-3"><p className="field-label">Status pengirim e-mel (korbankasih.my)</p><div className="flex flex-wrap gap-2"><Chip ok={s.platform.emailSender.spf} label="SPF" /><Chip ok={s.platform.emailSender.dkim} label="DKIM" /><Chip ok={s.platform.emailSender.dmarc} label="DMARC" /></div></div>
             </div>
             <div className="border-t border-line p-4"><Button loading={busy} onClick={() => save('platform')}>Simpan</Button></div>
           </Card>

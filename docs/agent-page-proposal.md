@@ -22,7 +22,7 @@ An ejen's referral link opens **their own page**: who the organisation is, why t
 
 ## 3. Proposed customer experience
 
-**New URL:** `/e/{CODE}`, for example `korbankasih.com/e/KGS01`. It is short, fits a QR code, and is already unique.
+**New URL:** `/e/{CODE}`, for example `korbankasih.my/e/KGS01`. It is short, fits a QR code, and is already unique.
 
 - A programme-specific link becomes `/e/KGS01/chad-2027`. It opens the same ejen page with that programme highlighted at the top.
 - **Old links keep working.** `/p/chad-2027?ref=KGS01` and `/?ref=KGS01` still attribute as today, because posters and QR codes are already printed. Those pages also gain a small "Dikongsi oleh Koperasi Guru Selangor · Lihat halaman" strip that links to the ejen page.

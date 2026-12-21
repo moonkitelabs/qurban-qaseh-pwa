@@ -17,7 +17,7 @@ import { computeCommissionSen } from '@/lib/commission'
 import { bookingRef, payoutId, randomToken } from '@/lib/ids'
 import { chance, int, mulberry32, pick, weighted, type Rand } from '@/lib/rng'
 
-export const SEED_VERSION = 12
+export const SEED_VERSION = 13
 
 export interface DB {
   version: number
@@ -104,7 +104,7 @@ export function createSeed(now = new Date()): DB {
 
   // --- Implementers ---
   const implementers: Implementer[] = [
-    { id: 'imp-td', name: "Rakan Pelaksana N'Djamena", country: 'Chad', contactName: 'Abakar Mahamat Saleh', contactEmail: 'chad@pelaksana.korbankasih.com', contactPhone: '+235 66 12 34 56', loginEmail: 'chad@pelaksana.korbankasih.com', programmeIds: ['prg-td27', 'prg-td27b', 'prg-td26'], lastActiveAt: iso(addHours(now, -5)) },
+    { id: 'imp-td', name: "Rakan Pelaksana N'Djamena", country: 'Chad', contactName: 'Abakar Mahamat Saleh', contactEmail: 'chad@pelaksana.korbankasih.my', contactPhone: '+235 66 12 34 56', loginEmail: 'chad@pelaksana.korbankasih.my', programmeIds: ['prg-td27', 'prg-td27b', 'prg-td26'], lastActiveAt: iso(addHours(now, -5)) },
   ]
 
   // --- Programmes ---
@@ -387,9 +387,9 @@ export function createSeed(now = new Date()): DB {
 
   // --- Users ---
   const users: User[] = [
-    { id: 'usr-admin', name: 'Farah Nadia binti Ismail', email: 'admin@korbankasih.com', role: 'admin', linkedId: null, active: true, lastLoginAt: iso(addHours(now, -3)) },
-    { id: 'usr-pgj', name: 'Hafiz bin Rahman', email: 'operasi@korbankasih.com', role: 'penganjur', linkedId: null, active: true, lastLoginAt: iso(addHours(now, -1)) },
-    { id: 'usr-pgj2', name: 'Nurul Izzati binti Hamid', email: 'kewangan@korbankasih.com', role: 'penganjur', linkedId: null, active: true, lastLoginAt: iso(addDays(now, -2)) },
+    { id: 'usr-admin', name: 'Farah Nadia binti Ismail', email: 'admin@korbankasih.my', role: 'admin', linkedId: null, active: true, lastLoginAt: iso(addHours(now, -3)) },
+    { id: 'usr-pgj', name: 'Hafiz bin Rahman', email: 'operasi@korbankasih.my', role: 'penganjur', linkedId: null, active: true, lastLoginAt: iso(addHours(now, -1)) },
+    { id: 'usr-pgj2', name: 'Nurul Izzati binti Hamid', email: 'kewangan@korbankasih.my', role: 'penganjur', linkedId: null, active: true, lastLoginAt: iso(addDays(now, -2)) },
     ...agents.filter((a) => a.status !== 'menunggu').map((a) => ({ id: `usr-${a.code.toLowerCase()}`, name: a.contact.name, email: a.contact.email, role: 'agen' as const, linkedId: a.code, active: a.status === 'aktif', lastLoginAt: iso(addDays(now, -int(r, 0, 9))) })),
     ...implementers.map((im) => ({ id: `usr-${im.id}`, name: im.contactName, email: im.loginEmail, role: 'pelaksana' as const, linkedId: im.id, active: true, lastLoginAt: im.lastActiveAt })),
   ]

@@ -40,8 +40,8 @@ Copy `frontend/.env.example` to `frontend/.env` to change settings:
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `VITE_API_MODE` | `mock` | `mock` runs on in-browser demo data; `http` calls the Laravel API |
-| `VITE_API_BASE_URL` | `https://api.korbankasih.com` | API host for `http` mode |
-| `VITE_SITE_URL` | `https://korbankasih.com` | Public origin used in share links, status links and QR codes |
+| `VITE_API_BASE_URL` | `https://api.korbankasih.my` | API host for `http` mode |
+| `VITE_SITE_URL` | `https://korbankasih.my` | Public origin used in share links, status links and QR codes |
 
 ## Using the demo
 
@@ -106,7 +106,7 @@ Screens never touch the store directly; they call `api.*`. Every mutation invali
 
 ```bash
 cd frontend
-VITE_API_MODE=http VITE_API_BASE_URL=https://api.staging.korbankasih.com npm run dev
+VITE_API_MODE=http VITE_API_BASE_URL=https://api.staging.korbankasih.my npm run dev
 ```
 
 `httpApi` has the same TypeScript type as `mockApi`, so the compiler catches drift. Both modes build cleanly. The endpoint list is in `docs/api-contract.md`.
@@ -118,7 +118,7 @@ The front end is a static SPA plus one small function for ejen link previews; th
 1. Import the repo in Vercel and set **Root Directory** to `frontend`. `frontend/vercel.json` sets the Vite preset, `npm run build` and output `dist`.
 2. Add the environment variables `VITE_API_MODE` (`mock` for the demo, `http` for the API), `VITE_API_BASE_URL` and `VITE_SITE_URL` (the deployed origin, so share and status links point at it).
 3. Deploy. `vercel.json` rewrites every route to `index.html`, so deep links such as `/tempahan-saya` or `/s/KK27-0158-…` work on refresh. Hashed files under `/assets/` are cached for a year (`immutable`); `index.html` and `sw.js` are always revalidated so new releases reach users. `/e/*` (ejen links) goes to the function `frontend/api/e.ts` instead, which adds the ejen's name, tagline and image to the link preview when `VITE_API_MODE=http`; otherwise it serves the plain `index.html`.
-4. Point `korbankasih.com` at the project in Vercel → Domains.
+4. Point `korbankasih.my` at the project in Vercel → Domains.
 
 For Netlify or Cloudflare Pages, `frontend/public/_redirects` does the same rewrite. The PWA manifest starts at `/pelaksana` so partners can install the field app to their home screen.
 

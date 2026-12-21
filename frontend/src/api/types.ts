@@ -748,7 +748,7 @@ export interface AgentSummary {
 }
 
 export interface AgentLinkView extends ReferralLink {
-  /** Public URL to share: the ejen page, e.g. https://korbankasih.com/e/KGS01/chad-2027 */
+  /** Public URL to share: the ejen page, e.g. https://korbankasih.my/e/KGS01/chad-2027 */
   url: string
   /** Same link as an in-app path (used by the demo to open it locally). */
   path: string

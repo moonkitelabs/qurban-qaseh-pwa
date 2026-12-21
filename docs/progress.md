@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-21: Domain is korbankasih.my
+
+The client chose `korbankasih.my` (requirements list, A3). It is the only domain for now; `korbankasih.com` is not used.
+
+- **Code:** `frontend/src/brand.ts` (the domain shown in links), the default `FRONTEND_URL` in `backend/config/korban.php`, `server_name` in `backend/deploy/nginx-api.conf`, `MAIL_FROM_ADDRESS` in `backend/.env.example`, `frontend/.env.example`, and the email-sender label in Admin > Tetapan.
+- **Seed v13:** the demo staff and pelaksana emails use `@korbankasih.my` (`admin@`, `operasi@`, `kewangan@`, `chad@pelaksana.`). Nothing else in the seed changed.
+- **Docs:** `README.md`, `docs/api-contract.md`, `docs/backend-plan.md`, `docs/deploy-digitalocean.md` and `docs/agent-page-proposal.md`. The historical briefs in `docs/prompts/` are unchanged.
+- **Checks:** backend 85 tests, Pint, Larastan, strict contract check; front end build and lint (no new warnings).
+
 ## 2026-12-21: Individuals can be ejen
 
 The client decided (requirements list, A6) that individuals can be ejen as well as registered organisations, verified with personal documents.

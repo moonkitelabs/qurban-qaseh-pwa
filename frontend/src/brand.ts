@@ -6,7 +6,7 @@
  */
 export const brand = {
   name: 'Korban Kasih',
-  domain: 'korbankasih.com',
+  domain: 'korbankasih.my',
   tagline: 'Program qurban luar negara untuk semua',
   /** Display label for referral agents (organisations). Code, roles and routes keep `agen`. */
   agentLabel: 'Ejen',

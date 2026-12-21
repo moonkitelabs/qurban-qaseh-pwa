@@ -4,8 +4,8 @@ This guide sets up the Laravel API (`backend/`) from nothing, in the Singapore r
 
 | Part | Where |
 | --- | --- |
-| Front end (PWA) | Vercel, `korbankasih.com` (unchanged) |
-| API | One Droplet, `api.korbankasih.com`: nginx, PHP-FPM 8.3, queue workers (Supervisor), scheduler (cron), ffmpeg |
+| Front end (PWA) | Vercel, `korbankasih.my` (unchanged) |
+| API | One Droplet, `api.korbankasih.my`: nginx, PHP-FPM 8.3, queue workers (Supervisor), scheduler (cron), ffmpeg |
 | Database | Production: DigitalOcean Managed MySQL 8, private network (VPC) only, SSL. Staging: MySQL 8.4 in Docker on the staging Droplet (§2a) |
 | Files | One Spaces bucket with the CDN: `public/` (logos, covers, approved ejen images) and `private/` (videos, report photos, documents, applicant uploads) |
 | Mail | SMTP from the provider the client chooses |
@@ -24,7 +24,7 @@ This guide sets up the Laravel API (`backend/`) from nothing, in the Singapore r
 3. **Cloud firewall** on the Droplet:
    - Inbound: SSH (22) from your office or VPN addresses only; HTTP (80) and HTTPS (443) from anywhere.
    - Outbound: everything.
-4. **DNS:** an `A` record from `api.korbankasih.com` (staging: `api-staging.korbankasih.com`) to the Droplet's public IP.
+4. **DNS:** an `A` record from `api.korbankasih.my` (staging: `api-staging.korbankasih.my`) to the Droplet's public IP.
 
 ## 2. Managed MySQL (production)
 
@@ -48,13 +48,13 @@ Staging holds only demo data, which `DemoSeeder` rebuilds, so it runs MySQL in D
 ## 3. Spaces and the CDN
 
 1. **Bucket:** create `korban-kasih` (staging: `korban-kasih-staging`) in SGP1. Keep file listing **restricted**: objects are private unless the app writes them as public.
-2. **CDN:** turn on the CDN for the bucket. Optionally give it a subdomain such as `media.korbankasih.com` with a certificate. Set `SPACES_URL` to the CDN origin (`https://korban-kasih.sgp1.cdn.digitaloceanspaces.com`) or to the subdomain.
+2. **CDN:** turn on the CDN for the bucket. Optionally give it a subdomain such as `media.korbankasih.my` with a certificate. Set `SPACES_URL` to the CDN origin (`https://korban-kasih.sgp1.cdn.digitaloceanspaces.com`) or to the subdomain.
 3. **CORS** (Settings → CORS): Pelaksana upload videos straight from the browser with pre-signed URLs, so the bucket must accept the front end's origins.
 
    | Origin | Methods | Headers | Max age |
    | --- | --- | --- | --- |
-   | `https://korbankasih.com` | GET, PUT, HEAD | `*` | 3000 |
-   | `https://www.korbankasih.com` | GET, PUT, HEAD | `*` | 3000 |
+   | `https://korbankasih.my` | GET, PUT, HEAD | `*` | 3000 |
+   | `https://www.korbankasih.my` | GET, PUT, HEAD | `*` | 3000 |
 
    For staging, add the staging front-end origin. The UI cannot set `ExposeHeaders: ETag`; if multipart upload is added later, set it with `s3cmd setcors` or the S3 API.
 4. **Access key:** create a Spaces key limited to this bucket. Use it for `SPACES_KEY` and `SPACES_SECRET`.
@@ -100,7 +100,7 @@ cp backend/deploy/nginx-api.conf /etc/nginx/sites-available/korban-kasih-api   #
 ln -s /etc/nginx/sites-available/korban-kasih-api /etc/nginx/sites-enabled/
 rm -f /etc/nginx/sites-enabled/default
 nginx -t && systemctl reload nginx
-certbot --nginx -d api.korbankasih.com --redirect -m <ops email> --agree-tos -n
+certbot --nginx -d api.korbankasih.my --redirect -m <ops email> --agree-tos -n
 ```
 
 The nginx file clears `X-Forwarded-For`, so nobody can fake a client IP past the rate limits. Set `TRUSTED_PROXIES` only if a load balancer is ever put in front.
@@ -122,9 +122,9 @@ The nginx file clears `X-Forwarded-For`, so nobody can fake a client IP past the
    | --- | --- | --- |
    | `APP_ENV` / `APP_DEBUG` | `production` / `false` | `staging` / `false` |
    | `APP_KEY` | `php artisan key:generate --show`, once, then keep it safe: it encrypts agent bank accounts and TOTP secrets | its own key |
-   | `APP_URL` | `https://api.korbankasih.com` | the staging API URL |
-   | `FRONTEND_URL` | `https://korbankasih.com` | the staging front end |
-   | `CORS_ALLOWED_ORIGINS` | `https://korbankasih.com,https://www.korbankasih.com` | the staging front end |
+   | `APP_URL` | `https://api.korbankasih.my` | the staging API URL |
+   | `FRONTEND_URL` | `https://korbankasih.my` | the staging front end |
+   | `CORS_ALLOWED_ORIGINS` | `https://korbankasih.my,https://www.korbankasih.my` | the staging front end |
    | `CORS_ALLOWED_ORIGIN_PATTERNS` | empty | `^https://korban-kasih-[a-z0-9-]+\.vercel\.app$` for previews |
    | `LOG_STACK` / `LOG_LEVEL` | `daily` / `info` | `daily` / `debug` |
    | `DB_*` | the private host, port 25060, `korban`, its password | `127.0.0.1`, 3306, `korban`, `MYSQL_PASSWORD` (§2a) |
@@ -176,12 +176,12 @@ Then load the data, once:
 - **Production:** run `php artisan db:seed --class=ProductionSeeder --force`. It creates the admin from `FIRST_ADMIN_EMAIL` and prints a set-password link that is valid for 60 minutes.
   1. Open the link and set a password (at least 10 characters).
   2. Enrol two-step sign-in, which production requires for admins: run `php artisan user:totp <email>`, scan the code, then run `php artisan user:totp <email> --confirm=<code>`.
-  3. Sign in at `https://korbankasih.com/admin`:
+  3. Sign in at `https://korbankasih.my/admin`:
      - fill in Tetapan (organiser details, payment, contact, platform);
      - invite Penganjur under Pengguna;
      - have Penganjur add the implementer and the programmes.
 
-Check: `curl -s https://api.korbankasih.com/up` gives 200, and `curl -s https://api.korbankasih.com/api/settings/public` gives the settings.
+Check: `curl -s https://api.korbankasih.my/up` gives 200, and `curl -s https://api.korbankasih.my/api/settings/public` gives the settings.
 
 ## 8. Switch the front end to the API
 
@@ -190,14 +190,14 @@ In Vercel → Project → Settings → Environment Variables (Production; Previe
 | Variable | Value |
 | --- | --- |
 | `VITE_API_MODE` | `http` |
-| `VITE_API_BASE_URL` | `https://api.korbankasih.com` (the client calls `{base}/api/...`) |
-| `VITE_SITE_URL` | `https://korbankasih.com` |
+| `VITE_API_BASE_URL` | `https://api.korbankasih.my` (the client calls `{base}/api/...`) |
+| `VITE_SITE_URL` | `https://korbankasih.my` |
 
 Redeploy. Rolling back is the same switch: set `VITE_API_MODE=mock` and redeploy.
 
 ## 9. Payments and mail
 
-- **Gateway:** set the callback or webhook URL in the gateway's dashboard to `https://api.korbankasih.com/api/webhooks/payments/<gateway>` (for example `toyyibpay`), and set the return URL the app sends to the front end's `/bayar/{ref}/keputusan`. Payment is confirmed only by the signed webhook or by the reconciliation job, never by the browser. Test it in the gateway's sandbox with `gateway_mode` = `sandbox` in Tetapan → Bayaran before going live.
+- **Gateway:** set the callback or webhook URL in the gateway's dashboard to `https://api.korbankasih.my/api/webhooks/payments/<gateway>` (for example `toyyibpay`), and set the return URL the app sends to the front end's `/bayar/{ref}/keputusan`. Payment is confirmed only by the signed webhook or by the reconciliation job, never by the browser. Test it in the gateway's sandbox with `gateway_mode` = `sandbox` in Tetapan → Bayaran before going live.
 - **Mail domain:** add the provider's SPF and DKIM records, and a DMARC record (start with `p=none`, then move to `quarantine`). Tick the three boxes in Tetapan → Platform once they pass. Send a test booking and check that the receipt arrives and is not marked as spam.
 
 ## 10. Backups and the restore drill
@@ -235,7 +235,7 @@ Redeploy. Rolling back is the same switch: set `VITE_API_MODE=mock` and redeploy
   - disk above 80%;
   - memory above 90%;
   - database CPU and connections.
-- **Uptime check:** add one on `https://api.korbankasih.com/up` (DigitalOcean Uptime) that emails the team.
+- **Uptime check:** add one on `https://api.korbankasih.my/up` (DigitalOcean Uptime) that emails the team.
 - **Admin → Ringkasan** shows the gateway mode, the mail queue (pending, and failed in 24 hours), storage and the database.
 - **Failed jobs:** `php artisan queue:failed`; retry with `php artisan queue:retry all` after fixing the cause.
 

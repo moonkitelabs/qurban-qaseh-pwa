@@ -9,7 +9,7 @@
 return [
     'brand' => [
         'name' => 'Korban Kasih',
-        'site_url' => rtrim((string) env('FRONTEND_URL', 'https://korbankasih.com'), '/'),
+        'site_url' => rtrim((string) env('FRONTEND_URL', 'https://korbankasih.my'), '/'),
     ],
 
     'settings_defaults' => [

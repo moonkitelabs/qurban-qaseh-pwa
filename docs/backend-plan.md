@@ -218,7 +218,7 @@ Each phase ends with its tests green, Pint and Larastan clean, a commit, and a s
 | 7 | **Pelaksana field app** | Assigned animals, names for lafaz, forward-only status, pre-signed and multipart media uploads, `complete` and thumbnails, idempotent reports (`client_uuid`) moving animals to `diagihkan` | §3.10 | 4 |
 | 8 | **Admin, content and branding** | Admin summary and health, users, transactions with totals and CSV, commission settings, settings groups (payment confirmation code, branding contrast check), audit log search, organisation profile (public filter, totals), closing kit, uploads endpoint (purposes, SVG sanitising, size and type limits), brand-contrast parity fixtures | §3.3, §3.8, §3.9 | 5 |
 | 9 | **Seeders** | `DemoSeeder` mirroring `frontend/src/data/seed.ts` (seed v9: Chad programmes without Kambing, ~180 customers, Siti, ~200 bookings, KGS01–NGO05 with their pages, two pending applications with pages, YIK02's flagged draft, profile and kit content); `ProductionSeeder` (roles, organiser, default settings, one admin from env) | — | 3 |
-| 10 | **Deployment** | `docs/deploy-digitalocean.md`: Droplet (SGP1), Managed MySQL over VPC with SSL, Spaces and CDN with CORS, Supervisor, cron, backups and a restore drill, Sentry, `api.korbankasih.com`; Vercel env switch (`VITE_API_MODE=http`, `VITE_API_BASE_URL`, `VITE_SITE_URL`) | §4 | 3 |
+| 10 | **Deployment** | `docs/deploy-digitalocean.md`: Droplet (SGP1), Managed MySQL over VPC with SSL, Spaces and CDN with CORS, Supervisor, cron, backups and a restore drill, Sentry, `api.korbankasih.my`; Vercel env switch (`VITE_API_MODE=http`, `VITE_API_BASE_URL`, `VITE_SITE_URL`) | §4 | 3 |
 | 11 | **End-to-end acceptance** | The front end in `http` mode against staging: all 10 demo scripts, the browser checks used for the prototype, link previews for `/e/*` (check the page source and Facebook's Sharing Debugger), contract differences recorded | all | 3 |
 
 **Total: about 54 working days (roughly 11 weeks)** for one developer, plus review. Phases 5–8 can run in parallel with two developers once phase 3 is done.
@@ -291,7 +291,7 @@ Coverage: at least 80% of lines on `app/Actions` and `app/Services`.
 | Email provider and sending domain (SPF, DKIM, DMARC) | Phase 3 | SMTP to a test inbox (e.g. Mailpit) on staging |
 | CCG legal entity name, registration and licence numbers, bank, email | Phase 9 (production seed), receipts | Placeholders from `frontend/src/brand.ts` |
 | Consent for names and photos in the profile PDFs (`docs/profiles/`, not in git) | Before go-live | Seed labelled placeholders only |
-| Domain and DNS (`korbankasih.com`, `api.` subdomain) | Phase 10 | Staging subdomain |
+| Domain and DNS (`korbankasih.my`, `api.` subdomain) | Phase 10 | Staging subdomain |
 | Turnstile on bookings | Phase 2 | Off unless `TURNSTILE_SECRET` is set |
 | Hosting budget (Droplet size, Managed MySQL standby) | Phase 10 | 2 vCPU / 4 GB Droplet; 1 GB MySQL with standby before go-live |
 | Who reviews and merges backend pull requests | Phase 0 | — |

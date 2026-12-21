@@ -10,7 +10,7 @@ export default function LoginPage() {
   const { t } = useT()
   const { lang, setLang } = useLang()
   const nav = useNavigate()
-  const [email, setEmail] = useState('chad@pelaksana.korbankasih.com')
+  const [email, setEmail] = useState('chad@pelaksana.korbankasih.my')
   const [pw, setPw] = useState('')
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)

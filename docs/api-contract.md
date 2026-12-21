@@ -12,7 +12,7 @@ Sources of truth in this repo:
 
 | Topic | Rule |
 | --- | --- |
-| Base URL | `VITE_API_BASE_URL` is the API host, e.g. `https://api.korbankasih.com`. The client calls `{base}/api{path}`, so all paths below are relative to `/api`. |
+| Base URL | `VITE_API_BASE_URL` is the API host, e.g. `https://api.korbankasih.my`. The client calls `{base}/api{path}`, so all paths below are relative to `/api`. |
 | Case | JSON is **snake_case** on the wire. The front end converts to camelCase in one place (`frontend/src/api/http/client.ts`). Every field in `types.ts` maps mechanically: `registrationNo` ↔ `registration_no`, `amountSen` ↔ `amount_sen`. |
 | Success | `{ "data": … }`. Lists add `"meta": { "page", "per_page", "total" }`. |
 | Errors | `{ "error": { "code", "message", "fields"? } }` with a real HTTP status (table in §2). `message` is shown to users as is, so it is written in Bahasa Melayu (English for `/pelaksana/*`). |
@@ -250,7 +250,7 @@ The field app queues media and reports in IndexedDB while offline and sends them
 ## 4. Running the front end against the API
 
 ```bash
-VITE_API_MODE=http VITE_API_BASE_URL=https://api.staging.korbankasih.com npm run dev
+VITE_API_MODE=http VITE_API_BASE_URL=https://api.staging.korbankasih.my npm run dev
 ```
 
 Screens do not change between modes: `src/api/index.ts` picks `mockApi` or `httpApi`, and both have the same type (`type Api = typeof mockApi`), so the compiler flags any drift.
